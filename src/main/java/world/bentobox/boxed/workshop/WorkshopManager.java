@@ -20,6 +20,7 @@ import java.util.function.IntConsumer;
 import java.util.stream.Stream;
 
 import org.bukkit.Bukkit;
+import org.bukkit.ChunkSnapshot;
 import org.bukkit.Difficulty;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
@@ -31,7 +32,12 @@ import org.bukkit.entity.Player;
 import org.bukkit.entity.SpawnCategory;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
-import org.bukkit.structure.Structure;
+import org.bukkit.entity.Enemy;
+import org.bukkit.entity.Entity;
+import org.bukkit.generator.structure.Structure;
+import io.papermc.paper.registry.RegistryAccess;
+import io.papermc.paper.registry.RegistryKey;
+import java.util.Objects;
 import world.bentobox.boxed.listeners.NewAreaListener;
 import world.bentobox.boxed.objects.ToBePlacedStructures.StructureRecord;
 import org.bukkit.WorldBorder;
@@ -98,6 +104,16 @@ public class WorkshopManager {
      */
     private static final String SCRATCH = "_tmp_";
     private static final String CANNOT_CHANGE = "The workshop cannot be changed now";
+    /**
+     * Section of a structures file that lists whole structures, and the one for their monsters
+     */
+    public static final String WHOLE = "whole";
+    public static final String MOBS = "mobs";
+    /**
+     * How far around a place the land is loaded before the game builds a whole structure
+     * there, in chunks. Villages and mansions reach about a hundred blocks.
+     */
+    private static final int WHOLE_REACH = 9;
     /**
      * How far a structure is taken to reach from where it starts if it cannot be measured
      */
@@ -232,6 +248,11 @@ public class WorkshopManager {
                     List<PlacedStructure> list = readStructures(listed, env, w.getCentre(env));
                     w.setStructures(env, list);
                     w.setToShow(env, !list.isEmpty());
+                    // Whole structures are part of the land, so they only come with land that
+                    // is copied. Land that is made again from the seed does not have them.
+                    if (biomesFile.equals(area.biomes())) {
+                        w.setWholeStructures(env, readWholeStructures(listed, env, w.getCentre(env)));
+                    }
                 }
             }
         }
@@ -477,6 +498,146 @@ public class WorkshopManager {
     }
 
     /**
+     * @return the game's names for the whole structures it can build, without a namespace
+     */
+    public static List<String> getWholeStructureIds() {
+        return RegistryAccess.registryAccess().getRegistry(RegistryKey.STRUCTURE).stream()
+                .map(s -> RegistryAccess.registryAccess().getRegistry(RegistryKey.STRUCTURE).getKey(s))
+                .filter(Objects::nonNull).map(NamespacedKey::getKey).sorted().toList();
+    }
+
+    /**
+     * @param env dimension
+     * @return the whole structures the game has built on the land, oldest first
+     */
+    public List<WholeStructure> getWholeStructures(Environment env) {
+        return workshop == null ? List.of() : workshop.getWholeStructures(env);
+    }
+
+    /**
+     * Has the game build a whole structure, such as a village, the way it does when it makes
+     * a world: the pieces are chosen and fitted to the land by the game's own rules. The
+     * land around the place is loaded first, which takes a few seconds.
+     * @param env dimension. Its world must have been made.
+     * @param id the game's name for the structure, for example village_plains
+     * @param x block x
+     * @param y block y. The game decides the height of most structures itself.
+     * @param z block z
+     * @return the structure that was built. Completes on the main thread, with an error if
+     *         the game would not build it there.
+     */
+    public CompletableFuture<WholeStructure> placeWhole(Environment env, String id, int x, int y, int z) {
+        World world = worlds.get(env);
+        NamespacedKey key = NamespacedKey.fromString(id.toLowerCase(Locale.ENGLISH));
+        Structure structure = key == null ? null
+                : RegistryAccess.registryAccess().getRegistry(RegistryKey.STRUCTURE).get(key);
+        if (world == null || busy || closing || structure == null) {
+            return CompletableFuture.failedFuture(new IllegalStateException(
+                    structure == null ? "There is no structure called " + id : CANNOT_CHANGE));
+        }
+        busy = true;
+        Workshop w = workshop;
+        List<CompletableFuture<?>> chunks = new ArrayList<>();
+        List<int[]> held = new ArrayList<>();
+        for (int cx = (x >> 4) - WHOLE_REACH; cx <= (x >> 4) + WHOLE_REACH; cx++) {
+            for (int cz = (z >> 4) - WHOLE_REACH; cz <= (z >> 4) + WHOLE_REACH; cz++) {
+                world.addPluginChunkTicket(cx, cz, addon.getPlugin());
+                held.add(new int[] { cx, cz });
+                chunks.add(world.getChunkAtAsync(cx, cz));
+            }
+        }
+        CompletableFuture<WholeStructure> result = new CompletableFuture<>();
+        result.whenComplete((s, error) -> {
+            busy = false;
+            held.forEach(c -> world.removePluginChunkTicket(c[0], c[1], addon.getPlugin()));
+        });
+        CompletableFuture.allOf(chunks.toArray(CompletableFuture[]::new))
+                .whenComplete((v, error) -> Bukkit.getScheduler().runTask(addon.getPlugin(), () -> {
+                    if (error != null || workshop != w || worlds.get(env) != world) {
+                        result.completeExceptionally(error != null ? error : new IllegalStateException(CANNOT_CHANGE));
+                        return;
+                    }
+                    build(w, env, world, structure, new int[] { x, y, z }, held, result);
+                }));
+        return result;
+    }
+
+    /**
+     * Has the game build the structure and works out where it put it. The game does not
+     * say, so the land is compared with how it was. Call on the main thread with the land
+     * loaded.
+     */
+    private void build(Workshop w, Environment env, World world, Structure structure, int[] at, List<int[]> chunks,
+            CompletableFuture<WholeStructure> result) {
+        String id = structure.getKey().getKey();
+        Map<Long, ChunkSnapshot> before = snapshots(world, chunks);
+        // A peaceful world will not take the monsters that live in a structure, so it is made
+        // less peaceful for the moment it takes to see which they are and where
+        List<WholeStructure.Mob> monsters = new ArrayList<>();
+        world.setDifficulty(Difficulty.EASY);
+        try {
+            // There is no other way to ask the game to do this than its own command
+            Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "execute in " + world.getKey()
+                    + " run place structure " + structure.getKey() + " " + at[0] + " " + at[1] + " " + at[2]);
+            for (Entity e : world.getEntities()) {
+                if (e instanceof Enemy) {
+                    monsters.add(new WholeStructure.Mob(e.getType().getKey().getKey(), e.getLocation().getBlockX(),
+                            e.getLocation().getBlockY(), e.getLocation().getBlockZ()));
+                    e.remove();
+                }
+            }
+        } finally {
+            world.setDifficulty(Difficulty.PEACEFUL);
+        }
+        Map<Long, ChunkSnapshot> after = snapshots(world, chunks);
+        int minY = world.getMinHeight();
+        int maxY = world.getMaxHeight();
+        Bukkit.getScheduler().runTaskAsynchronously(addon.getPlugin(), () -> {
+            int[] box = LandDiff.changed(before, after, minY, maxY);
+            Bukkit.getScheduler().runTask(addon.getPlugin(), () -> {
+                if (box == null) {
+                    result.completeExceptionally(new IllegalStateException("The game would not build " + id + " there"));
+                    return;
+                }
+                WholeStructure whole = new WholeStructure(id, box[0], box[1], box[2], box[3], box[4], box[5],
+                        monsters.stream().filter(m -> m.x() >= box[0] && m.x() <= box[3] && m.z() >= box[2]
+                                && m.z() <= box[5]).toList());
+                if (workshop == w) {
+                    List<WholeStructure> list = new ArrayList<>(w.getWholeStructures(env));
+                    list.add(whole);
+                    w.setWholeStructures(env, list);
+                    save();
+                }
+                result.complete(whole);
+            });
+        });
+    }
+
+    private static Map<Long, ChunkSnapshot> snapshots(World world, List<int[]> chunks) {
+        Map<Long, ChunkSnapshot> map = new HashMap<>();
+        chunks.forEach(c -> map.put(LandDiff.key(c[0], c[1]),
+                world.getChunkAt(c[0], c[1]).getChunkSnapshot(false, false, false)));
+        return map;
+    }
+
+    /**
+     * Takes a whole structure away: the land it stood on is made again as the seed has it.
+     * @param env dimension. Its world must have been made.
+     * @param index position of the structure in the list of whole structures
+     * @return how many blocks changed. Completes on the main thread.
+     */
+    public CompletableFuture<Integer> removeWhole(Environment env, int index) {
+        if (worlds.get(env) == null || busy || closing) {
+            return CompletableFuture.failedFuture(new IllegalStateException(CANNOT_CHANGE));
+        }
+        List<WholeStructure> list = new ArrayList<>(workshop.getWholeStructures(env));
+        WholeStructure removed = list.remove(index);
+        workshop.setWholeStructures(env, list);
+        save();
+        return remake(env, removed.centreX(), removed.centreZ(), removed.reach());
+    }
+
+    /**
      * Lists the structures as a structures file has them: places are measured from the
      * middle of the box. Structures outside the box are left out, which happens when the
      * middle is moved after they were placed.
@@ -490,10 +651,22 @@ public class WorkshopManager {
         int distance = addon.getSettings().getIslandDistance();
         for (Environment env : List.of(Environment.NORMAL, Environment.NETHER)) {
             int[] origin = origin(workshop.getCentre(env));
+            String name = env.name().toLowerCase(Locale.ENGLISH);
             for (PlacedStructure s : workshop.getStructures(env)) {
                 if (Math.abs(s.x() - origin[0]) <= distance && Math.abs(s.z() - origin[1]) <= distance) {
-                    config.set(env.name().toLowerCase(Locale.ENGLISH) + "." + s.key(origin[0], origin[1]), s.value());
+                    config.set(name + "." + s.key(origin[0], origin[1]), s.value());
                 }
+            }
+            // Whole structures are part of the land. What is listed is where each is and the
+            // monsters that live in it.
+            List<WholeStructure> inBox = workshop.getWholeStructures(env).stream()
+                    .filter(s -> Math.abs(s.centreX() - origin[0]) <= distance
+                            && Math.abs(s.centreZ() - origin[1]) <= distance)
+                    .toList();
+            if (!inBox.isEmpty()) {
+                config.set(WHOLE + "." + name, inBox.stream().map(s -> s.zone(origin[0], origin[1])).toList());
+                config.set(MOBS + "." + name,
+                        inBox.stream().flatMap(s -> s.mobLines(origin[0], origin[1]).stream()).toList());
             }
         }
         return config;
@@ -519,6 +692,34 @@ public class WorkshopManager {
     }
 
     /**
+     * Reads the whole structures of one dimension from a structures file, each with the
+     * monsters that are inside it.
+     */
+    static List<WholeStructure> readWholeStructures(YamlConfiguration config, Environment env, int[] centre) {
+        String name = env.name().toLowerCase(Locale.ENGLISH);
+        int[] origin = origin(centre);
+        List<WholeStructure.Mob> mobs = new ArrayList<>();
+        for (String line : config.getStringList(MOBS + "." + name)) {
+            String[] p = line.split(",");
+            try {
+                mobs.add(new WholeStructure.Mob(p[0].strip(), Integer.parseInt(p[1].strip()) + origin[0],
+                        Integer.parseInt(p[2].strip()), Integer.parseInt(p[3].strip()) + origin[1]));
+            } catch (NumberFormatException | ArrayIndexOutOfBoundsException _) {
+                // Not a monster
+            }
+        }
+        List<WholeStructure> list = new ArrayList<>();
+        for (String zone : config.getStringList(WHOLE + "." + name)) {
+            WholeStructure bare = WholeStructure.ofZone(zone, origin[0], origin[1], List.of());
+            if (bare != null) {
+                list.add(WholeStructure.ofZone(zone, origin[0], origin[1],
+                        mobs.stream().filter(m -> bare.contains(m.x(), m.z())).toList()));
+            }
+        }
+        return list;
+    }
+
+    /**
      * The middle of a box in the game world is the corner of a chunk, so that is the place
      * structures are measured from here too.
      */
@@ -531,7 +732,7 @@ public class WorkshopManager {
      * @return false if there is no such structure
      */
     private boolean put(World world, PlacedStructure s) {
-        Structure structure = load(s);
+        org.bukkit.structure.Structure structure = load(s);
         if (structure == null) {
             addon.logWarning("There is no structure called " + s.name());
             return false;
@@ -543,8 +744,7 @@ public class WorkshopManager {
         return true;
     }
 
-    @Nullable
-    private static Structure load(PlacedStructure s) {
+    private static org.bukkit.structure.@Nullable Structure load(PlacedStructure s) {
         NamespacedKey key = NamespacedKey.fromString(s.name());
         return key == null ? null : Bukkit.getStructureManager().loadStructure(key);
     }
@@ -553,7 +753,7 @@ public class WorkshopManager {
      * @return how far the structure can reach from where it starts, whichever way it is turned
      */
     private static int reach(PlacedStructure s) {
-        Structure structure = load(s);
+        org.bukkit.structure.Structure structure = load(s);
         return structure == null ? DEFAULT_REACH
                 : Math.max(structure.getSize().getBlockX(), structure.getSize().getBlockZ());
     }

@@ -33,6 +33,14 @@ public final class StructureIds {
         String name = piece.toLowerCase(Locale.ENGLISH).replaceFirst("^minecraft:", "");
         String[] parts = name.split("/");
         Set<String> ids = new LinkedHashSet<>();
+        if (parts.length == 1) {
+            // A whole structure that the game built: it has the name advancements use already
+            ids.add(name);
+            if (name.equals("bastion_remnant")) {
+                ids.add("bastion");
+            }
+            return ids;
+        }
         switch (parts[0]) {
         // village/common is shared by every kind of village, and belongs to none
         case "village" -> villageKind(parts).ifPresent(kind -> ids.add("village_" + kind));

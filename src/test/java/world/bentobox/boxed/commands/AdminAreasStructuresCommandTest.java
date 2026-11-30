@@ -158,4 +158,19 @@ class AdminAreasStructuresCommandTest extends CommonTestSetup {
         assertEquals(List.of("1"),
                 cmd.tabComplete(user, "structures", List.of("areas", "structures", "remove", "")).orElseThrow());
     }
+
+    @Test
+    void testWholeStructuresAreListedAndRemovedAfterTheSingleOnes() {
+        world.bentobox.boxed.workshop.WholeStructure village = new world.bentobox.boxed.workshop.WholeStructure(
+                "village_plains", 0, 60, 0, 158, 90, 92, List.of());
+        when(manager.getWholeStructures(Environment.NORMAL)).thenReturn(List.of(village));
+        when(manager.removeWhole(any(), anyInt())).thenReturn(CompletableFuture.completedFuture(10));
+        assertTrue(cmd.execute(user, "structures", List.of()));
+        verify(user).sendMessage(PREFIX + "entry-whole", NUMBER, "2", "[name]", "village_plains", "[xyz]", "79,46",
+                "[size]", "160", "[mobs]", "0");
+        assertTrue(cmd.execute(user, "structures", List.of("remove", "2")));
+        verify(manager).removeWhole(Environment.NORMAL, 0);
+        verify(manager, never()).removeStructure(any(), anyInt());
+        assertFalse(cmd.execute(user, "structures", List.of("remove", "3")));
+    }
 }

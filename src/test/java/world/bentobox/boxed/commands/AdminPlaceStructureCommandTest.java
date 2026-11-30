@@ -96,7 +96,7 @@ class AdminPlaceStructureCommandTest extends CommonTestSetup {
 
     @Test
     void testUnknownStructure() {
-        assertFalse(cmd.canExecute(user, "place", List.of("mansion")));
+        assertFalse(cmd.canExecute(user, "place", List.of("castle")));
         verify(user).sendMessage("boxed.commands.boxadmin.place.unknown-structure");
     }
 
@@ -319,5 +319,42 @@ class AdminPlaceStructureCommandTest extends CommonTestSetup {
         when(manager.getWorld(Environment.NORMAL)).thenReturn(null);
         assertFalse(cmd.execute(user, "place", List.of("igloo", "1", "2", "3")));
         verify(user, times(3)).sendMessage("boxed.commands.boxadmin.place.console");
+    }
+
+    @Test
+    void testAWholeStructureIsKnownButCannotBeTurned() {
+        // A mansion is one of the game's whole structures, not a piece
+        assertTrue(cmd.canExecute(user, "place", List.of("mansion")));
+        assertTrue(cmd.canExecute(user, "place", List.of("mansion", "10", "70", "~")));
+        assertFalse(cmd.canExecute(user, "place", List.of("mansion", "x", "70", "1")));
+        assertFalse(cmd.canExecute(user, "place", List.of("mansion", "10", "70", "20", "CLOCKWISE_90")));
+        verify(user).sendMessage("boxed.commands.boxadmin.place.whole-no-turning");
+    }
+
+    @Test
+    void testAWholeStructureIsOnlyBuiltInTheWorkshop() {
+        when(user.isPlayer()).thenReturn(true);
+        when(user.getWorld()).thenReturn(world);
+        assertFalse(cmd.execute(user, "place", List.of("mansion")));
+        verify(user).sendMessage("boxed.commands.boxadmin.place.whole-workshop-only", "[label]", "boxadmin");
+    }
+
+    @Test
+    void testAWholeStructureIsBuiltByTheGameInTheWorkshop() {
+        WorkshopManager manager = inWorkshop();
+        world.bentobox.boxed.workshop.WholeStructure mansion = new world.bentobox.boxed.workshop.WholeStructure(
+                "mansion", 0, 60, -40, 78, 92, 20, List.of());
+        when(manager.placeWhole(Environment.NORMAL, "mansion", 10, 70, -21))
+                .thenReturn(CompletableFuture.completedFuture(mansion));
+        assertTrue(cmd.execute(user, "place", List.of("mansion")));
+        verify(manager).placeWhole(Environment.NORMAL, "mansion", 10, 70, -21);
+        verify(manager, org.mockito.Mockito.never()).placeStructure(any(), any());
+        verify(user).sendMessage("boxed.commands.boxadmin.place.whole-placed", "[name]", "mansion", "[xyz]", "39,-10",
+                "[number]", "80", "[mobs]", "0", "[label]", "boxadmin");
+        // The game may refuse
+        when(manager.placeWhole(Environment.NORMAL, "mansion", 5, 64, 6))
+                .thenReturn(CompletableFuture.failedFuture(new IllegalStateException("no")));
+        assertTrue(cmd.execute(user, "place", List.of("mansion", "5", "64", "6")));
+        verify(user).sendMessage("boxed.commands.boxadmin.place.whole-failed", "[name]", "mansion");
     }
 }

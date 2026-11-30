@@ -35,6 +35,7 @@ import org.bukkit.block.structure.StructureRotation;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.EntityType;
+import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -59,6 +60,8 @@ import world.bentobox.bentobox.database.objects.Island;
 import world.bentobox.bentobox.util.Pair;
 import world.bentobox.bentobox.util.Util;
 import world.bentobox.boxed.Boxed;
+import world.bentobox.boxed.workshop.WorkshopManager;
+import world.bentobox.boxed.workshop.WholeStructure;
 import world.bentobox.boxed.advancements.StructureIds;
 import world.bentobox.boxed.objects.BoxedJigsawBlock;
 import world.bentobox.boxed.objects.BoxedStructureBlock;
@@ -115,6 +118,10 @@ public class NewAreaListener implements Listener {
     private static final Gson gson = new Gson();
     private static final String TODO = "ToDo";
     private static final String MINECRAFT = "minecraft:";
+    /**
+     * Marks a pending record as a monster to spawn, not a structure to place
+     */
+    private static final String MOB = "mob:";
     private static final String COULD_NOT_LOAD = "Could not load ";
     // Database handler for structure data
     private final Database<IslandStructures> handler;
@@ -191,6 +198,10 @@ public class NewAreaListener implements Listener {
      * @param item The structure record to place.
      */
     private void placeStructure(StructureRecord item) {
+        if (item.structure().startsWith(MOB)) {
+            spawnMob(item);
+            return;
+        }
         if (isPlaced(item)) {
             return;
         }
@@ -247,6 +258,16 @@ public class NewAreaListener implements Listener {
     private boolean chunksLoaded(StructureRecord item) {
         World world = item.location().getWorld();
         if (world == null) {
+            return true;
+        }
+        if (item.structure().startsWith(MOB)) {
+            // A monster only needs the land it stands on
+            int cx = item.location().getBlockX() >> 4;
+            int cz = item.location().getBlockZ() >> 4;
+            if (!world.isChunkLoaded(cx, cz)) {
+                pending.computeIfAbsent(new Pair<>(cx, cz), k -> new ArrayList<>()).add(item);
+                return false;
+            }
             return true;
         }
         Structure structure = Bukkit.getStructureManager().loadStructure(NamespacedKey.fromString(item.structure()));
@@ -481,6 +502,23 @@ public class NewAreaListener implements Listener {
      * @param player The player to award.
      * @param string The advancement criteria string.
      */
+    /**
+     * Spawns a monster that lives in one of an area's whole structures. It stays until it is
+     * killed, as the ones the game puts in a structure do.
+     */
+    private void spawnMob(StructureRecord item) {
+        EntityType type = Enums.getIfPresent(EntityType.class,
+                item.structure().substring(MOB.length()).toUpperCase(Locale.ENGLISH)).orNull();
+        World world = item.location().getWorld();
+        if (type == null || world == null || !type.isSpawnable()) {
+            addon.logWarning("Cannot spawn " + item.structure() + " from a structures file");
+            return;
+        }
+        if (world.spawnEntity(item.location(), type) instanceof LivingEntity living) {
+            living.setRemoveWhenFarAway(false);
+        }
+    }
+
     private void giveAdvFromCriteria(Player player, String string) {
         // Give every advancement that requires a bastion
         Bukkit.advancementIterator().forEachRemaining(ad -> {
@@ -576,13 +614,80 @@ public class NewAreaListener implements Listener {
         YamlConfiguration config = YamlConfiguration.loadConfiguration(addon.getStructuresFile(island.getCenter()));
         for (String env : config.getKeys(false)) {
             Environment e = Enums.getIfPresent(Environment.class, env.toUpperCase(Locale.ENGLISH)).orNull();
-            if (e == null) {
-                addon.logError("Error in structures.yml - unknown environment " + env);
-            } else {
+            if (e != null) {
                 place(config.getConfigurationSection(env), center, e);
+            } else if (!env.equals(WorkshopManager.WHOLE) && !env.equals(WorkshopManager.MOBS)) {
+                addon.logError("Error in structures.yml - unknown environment " + env);
             }
         }
+        for (Environment e : List.of(Environment.NORMAL, Environment.NETHER)) {
+            String name = e.name().toLowerCase(Locale.ENGLISH);
+            addWholeStructures(island, config.getStringList(WorkshopManager.WHOLE + "." + name), center, e);
+            addMobs(config.getStringList(WorkshopManager.MOBS + "." + name), center, e);
+        }
         savePending();
+    }
+
+    /**
+     * Notes where the whole structures of an area are in a new box. They are part of the
+     * land, so nothing is placed: the box only has to know where they are, to tell when a
+     * player is in one.
+     * @param island the box
+     * @param zones each structure's name, then its corners with x and z from the middle of the box
+     * @param center middle of the box
+     * @param env dimension
+     */
+    private void addWholeStructures(Island island, List<String> zones, Location center, Environment env) {
+        if (zones.isEmpty()) {
+            return;
+        }
+        IslandStructures data = getIslandStructData(island.getUniqueId());
+        for (String zone : zones) {
+            WholeStructure whole = WholeStructure.ofZone(zone, center.getBlockX(), center.getBlockZ(), List.of());
+            if (whole == null) {
+                addon.logError("Structure file syntax error: " + zone);
+                continue;
+            }
+            BoundingBox box = new BoundingBox(whole.minX(), whole.minY(), whole.minZ(), whole.maxX() + 1D,
+                    whole.maxY() + 1D, whole.maxZ() + 1D);
+            if (env == Environment.NETHER) {
+                data.addNetherStructure(box, whole.id());
+            } else {
+                data.addStructure(box, whole.id());
+            }
+        }
+        handler.saveObjectAsync(data);
+    }
+
+    /**
+     * Queues the monsters that live in an area's whole structures. Each is spawned when the
+     * land it stands on is loaded.
+     * @param mobs each monster's kind, then x, y and z with x and z from the middle of the box
+     * @param center middle of the box
+     * @param env dimension
+     */
+    private void addMobs(List<String> mobs, Location center, Environment env) {
+        World world = env == Environment.NORMAL ? addon.getOverWorld() : addon.getNetherWorld();
+        if (world == null) {
+            return;
+        }
+        for (String line : mobs) {
+            String[] p = line.split(",");
+            try {
+                int x = Integer.parseInt(p[1].strip()) + center.getBlockX();
+                int z = Integer.parseInt(p[3].strip()) + center.getBlockZ();
+                Location location = new Location(world, x + 0.5, Integer.parseInt(p[2].strip()), z + 0.5);
+                String name = MOB + p[0].strip().toLowerCase(Locale.ENGLISH);
+                Pair<Integer, Integer> chunk = new Pair<>(x >> 4, z >> 4);
+                pending.computeIfAbsent(chunk, k -> new ArrayList<>()).add(new StructureRecord(name, name, location,
+                        StructureRotation.NONE, Mirror.NONE, false, Collections.emptyMap()));
+                if (world.isChunkLoaded(x >> 4, z >> 4)) {
+                    queueLoaded(world, chunk);
+                }
+            } catch (NumberFormatException | ArrayIndexOutOfBoundsException _) {
+                addon.logError("Structure file syntax error: " + line);
+            }
+        }
     }
 
     /**

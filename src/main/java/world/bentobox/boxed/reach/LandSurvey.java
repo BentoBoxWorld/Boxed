@@ -4,6 +4,7 @@ import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.IdentityHashMap;
 import java.util.Locale;
+import java.util.List;
 import java.util.Map;
 import java.util.regex.Pattern;
 
@@ -27,6 +28,8 @@ import world.bentobox.boxed.generators.template.TemplateChunk;
  * @author tastybento
  */
 public class LandSurvey {
+
+    private static final String WHOLE = "whole";
 
     /**
      * The kinds of thing a survey records. The nether has its own kinds because a resource
@@ -257,6 +260,57 @@ public class LandSurvey {
                 add(Kind.BLOCK, name, sizeFor(pos.getBlockX(), pos.getBlockZ()), 1);
             }
         });
+    }
+
+    /**
+     * Records the whole structures that are part of an area's land. Each counts as the
+     * pieces it is made of, so that what asks for a village house is met by a village.
+     * @param zones each structure's name, then its corners with x and z from the middle of the box
+     * @param nether true if they are in the nether
+     */
+    public void addWholeStructures(List<String> zones, boolean nether) {
+        for (String zone : zones) {
+            String[] p = zone.split(",");
+            try {
+                // The box reaches the structure when it reaches its nearest edge
+                int x = nearest(Integer.parseInt(p[1].trim()), Integer.parseInt(p[4].trim()));
+                int z = nearest(Integer.parseInt(p[3].trim()), Integer.parseInt(p[6].trim()));
+                for (String name : piecesOf(p[0].trim())) {
+                    add(nether ? Kind.NETHER_STRUCTURE : Kind.STRUCTURE, name, sizeFor(x, z), 1);
+                }
+            } catch (NumberFormatException | ArrayIndexOutOfBoundsException _) {
+                // Not a structure entry
+            }
+        }
+    }
+
+    private static int nearest(int min, int max) {
+        return min <= 0 && max >= 0 ? 0 : Math.min(Math.abs(min), Math.abs(max));
+    }
+
+    /**
+     * @param id the game's name for a whole structure
+     * @return names in the style of the pieces it is built from, which is what the rules
+     *         about structures are written in
+     */
+    static List<String> piecesOf(String id) {
+        if (id.startsWith("village_")) {
+            String kind = "village/" + id.substring(8) + "/";
+            return List.of(kind + WHOLE, kind + "villagers/" + WHOLE, "village/common/iron_golem",
+                    "village/common/animals/cat_" + WHOLE, "village/common/animals/horses_" + WHOLE,
+                    "village/common/animals/cows_" + WHOLE, "village/common/animals/pigs_" + WHOLE,
+                    "village/common/animals/sheep_" + WHOLE);
+        }
+        String folder = switch (id) {
+        case "mansion" -> "woodland_mansion";
+        case "bastion_remnant" -> "bastion";
+        case "ocean_ruin_cold", "ocean_ruin_warm" -> "underwater_ruin";
+        case "shipwreck_beached" -> "shipwreck";
+        case "nether_fossil" -> "nether_fossils";
+        default -> id.startsWith("ruined_portal") ? "ruined_portal"
+                : id.startsWith("abandoned_camp") ? "abandoned_camp" : id;
+        };
+        return List.of(folder + "/" + WHOLE);
     }
 
     /**
