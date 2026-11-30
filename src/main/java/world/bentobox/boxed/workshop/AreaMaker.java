@@ -15,6 +15,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.World.Environment;
+import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.eclipse.jdt.annotation.Nullable;
 
@@ -285,18 +286,27 @@ public class AreaMaker {
      * the place of any that were listed before, which stood on the land as it was.
      */
     private void writeStructures(File file) throws IOException {
-        YamlConfiguration listed = manager.getStructuresConfig();
         YamlConfiguration config = file.exists() ? YamlConfiguration.loadConfiguration(file) : new YamlConfiguration();
         config.options().setHeader(List.of("This file is written by the /boxadmin place command"));
-        for (Environment env : List.of(Environment.NORMAL, Environment.NETHER)) {
-            String key = env.name().toLowerCase(Locale.ENGLISH);
-            config.set(key, null);
-            var section = listed.getConfigurationSection(key);
-            if (section != null) {
-                section.getKeys(false).forEach(k -> config.set(key + "." + k, section.getString(k)));
-            }
-        }
+        replaceStructures(config, manager.getStructuresConfig());
         config.save(file);
+    }
+
+    /**
+     * Puts the workshop's structures into a structures file in place of the ones it had:
+     * the single ones of each dimension, the whole ones and their monsters.
+     * @param config the structures file
+     * @param listed the workshop's structures
+     */
+    static void replaceStructures(YamlConfiguration config, YamlConfiguration listed) {
+        for (String key : List.of("normal", "nether", WorkshopManager.WHOLE, WorkshopManager.MOBS)) {
+            config.set(key, null);
+        }
+        listed.getValues(true).forEach((path, value) -> {
+            if (!(value instanceof ConfigurationSection)) {
+                config.set(path, value);
+            }
+        });
     }
 
     /**

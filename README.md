@@ -327,7 +327,24 @@ Structures such as village houses, igloos and bastion pieces are placed in the w
 
 The structure appears on the land so you can see how it sits, and it is listed with the area being worked on. When the area is made, the list becomes the area's structures file, and every box gets the structures.
 
-Things to know:
+**Whole structures.** A village, a woodland mansion or an ancient city is made of dozens of pieces, which is too fiddly to place one at a time. Give the name of a whole structure instead and the game builds it by its own rules, choosing the pieces and fitting them to the land as it does when it makes a world:
+
+```
+/boxadmin place village_plains
+/boxadmin place mansion 150 70 -150
+```
+
+Tab offers the names: the five kinds of village, `mansion`, `pillager_outpost`, `ancient_city`, `trial_chambers`, `igloo`, `shipwreck`, the ocean ruins, the ruined portals, `trail_ruins`, the abandoned camps and, in the Nether, `bastion_remnant` and `nether_fossil`. It takes a few seconds, because the land around is loaded first.
+
+* A whole structure becomes part of the land, so every box has it. Boxed remembers where it is, so players are told when they are in it, and which monsters came with it, such as a mansion's evokers. The workshop is too peaceful to keep monsters, so they are put in each box when it is made.
+* Grass, flowers, snow and trees are taken off the land around the place first and put back afterwards wherever nothing was built. The game lays a village's paths on whatever is on top, and would otherwise lay them on the grass, a block too high, or over the top of a tree. A tree that the village is built through does not come back, as if the village had been there first.
+* It cannot be turned, mirrored or sized. The game decides.
+* The game may refuse: some structures only fit certain land. Try another place.
+* It can only be done in the workshop. A box in the game world is a copy of land, and the game needs the real thing to build on.
+* A few structures cannot be built this way because the game needs to make them along with the land: fortresses, ocean monuments, strongholds, mineshafts, temples and buried treasure.
+* Putting a biome patch over a whole structure makes the land again and the structure goes. Remove it from the list and build it again.
+
+Things to know about single pieces:
 
 * **Mobs come later.** The workshop has no villagers, piglins or other mobs from structures. They are made when a player's box is made, unless you placed the structure with `NO_MOBS`.
 * **Biome patches do not remove structures.** When land is made again for a patch, the structures on it are put back.
@@ -337,8 +354,9 @@ Things to know:
 | Command | Description |
 |---------|-------------|
 | `/boxadmin place <structure> [x y z] [ROTATION] [MIRROR] [NO_MOBS]` | Places a structure where you stand, or at x, y, z. |
-| `/boxadmin place undo` | Takes away the structure placed last. |
-| `/boxadmin areas structures` | Lists the structures with their numbers. |
+| `/boxadmin place <whole structure> [x y z]` | Has the game build a whole structure where you stand, or at x, y, z. |
+| `/boxadmin place undo` | Takes away the single structure placed last. |
+| `/boxadmin areas structures` | Lists the structures with their numbers, single ones first. |
 | `/boxadmin areas structures remove <number>` | Takes one away. |
 
 Taking a structure away makes the land it stood on again, which takes a few seconds, so anything built by hand right there goes too.

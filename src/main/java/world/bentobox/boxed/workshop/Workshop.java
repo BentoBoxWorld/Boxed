@@ -42,6 +42,7 @@ public class Workshop {
     private static final String NETHER_LAYOUT_KEY = "nether-layout";
     private static final String STRUCTURES_KEY = "structures";
     private static final String SHOW_KEY = "structures-to-show";
+    private static final String WHOLE_KEY = "whole-structures";
 
     /**
      * A place that could be the middle of every box.
@@ -71,6 +72,7 @@ public class Workshop {
     private final Map<Environment, List<BiomePatch>> patches = new EnumMap<>(Environment.class);
     private final Map<Environment, List<PlacedStructure>> structures = new EnumMap<>(Environment.class);
     private final Set<Environment> toShow = EnumSet.noneOf(Environment.class);
+    private final Map<Environment, List<WholeStructure>> wholes = new EnumMap<>(Environment.class);
 
     /**
      * @param seed world seed of the land
@@ -246,6 +248,22 @@ public class Workshop {
 
     /**
      * @param env dimension
+     * @return the whole structures the game has built on the land, oldest first
+     */
+    public List<WholeStructure> getWholeStructures(Environment env) {
+        return List.copyOf(wholes.getOrDefault(env, List.of()));
+    }
+
+    /**
+     * @param env dimension
+     * @param list the whole structures on the land, oldest first
+     */
+    public void setWholeStructures(Environment env, List<WholeStructure> list) {
+        wholes.put(env, new ArrayList<>(list));
+    }
+
+    /**
+     * @param env dimension
      * @return true if the structures of the dimension are listed but have not been put in
      *         its world yet. This is so when work starts from an area.
      */
@@ -284,6 +302,8 @@ public class Workshop {
         structures.forEach((env, p) -> config.set(STRUCTURES_KEY + "." + env.name().toLowerCase(Locale.ENGLISH),
                 p.stream().map(PlacedStructure::text).toList()));
         config.set(SHOW_KEY, toShow.stream().map(Environment::name).toList());
+        wholes.forEach((env, list) -> config.set(WHOLE_KEY + "." + env.name().toLowerCase(Locale.ENGLISH),
+                list.stream().map(WholeStructure::text).toList()));
         File parent = file.getParentFile();
         if (parent != null) {
             parent.mkdirs();
@@ -319,6 +339,14 @@ public class Workshop {
         }
         workshop.loadPatches(config.getConfigurationSection(PATCHES_KEY));
         workshop.loadStructures(config.getConfigurationSection(STRUCTURES_KEY));
+        ConfigurationSection whole = config.getConfigurationSection(WHOLE_KEY);
+        if (whole != null) {
+            for (String key : whole.getKeys(false)) {
+                Enums.getIfPresent(Environment.class, key.toUpperCase(Locale.ENGLISH)).toJavaUtil()
+                        .ifPresent(env -> workshop.setWholeStructures(env, whole.getStringList(key).stream()
+                                .map(WholeStructure::parse).filter(Objects::nonNull).toList()));
+            }
+        }
         for (String name : config.getStringList(SHOW_KEY)) {
             Enums.getIfPresent(Environment.class, name).toJavaUtil().ifPresent(workshop.toShow::add);
         }

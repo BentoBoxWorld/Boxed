@@ -7,6 +7,7 @@ import java.util.regex.Pattern;
 import java.util.regex.Matcher;
 import java.io.File;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
@@ -119,43 +120,35 @@ public class AdminPlaceStructureCommand extends CompositeCommand {
 
         // First arg must always be the structure name
         List<String> options = Bukkit.getStructureManager().getStructures().keySet().stream().map(NamespacedKey::getKey).toList();
+        if (isWhole(args.get(0))) {
+            return canPlaceWhole(user, args);
+        }
         if (!options.contains(args.get(0).toLowerCase(Locale.ENGLISH))) {
             user.sendMessage("boxed.commands.boxadmin.place.unknown-structure");
             return false;
         }
 
         // If that is all we have, we're done
-        if (args.size() == 1) {
-            return true;
-        }
+        return args.size() == 1 || canPlaceAt(user, args);
+    }
 
+    /**
+     * Checks what comes after the name of a single structure: where it goes, then how it is
+     * turned and mirrored, then whether its mobs are left out.
+     */
+    private boolean canPlaceAt(User user, List<String> args) {
         // Next come the coordinates - there must be at least 3 of them
         if (!isCoordinate(args.get(1)) || !(isCoordinate(args.get(2)) || isGroundLevel(args.get(2)))
                 || !isCoordinate(args.get(3))) {
             user.sendMessage("boxed.commands.boxadmin.place.use-integers");
             return false;
         }
-
-        // If that is all we have, we're done
-        if (args.size() == 4) {
-            return true;
-        }
-
-        // Handle rotation
-        if (!parseRotation(user, args.get(4))) {
+        if (args.size() >= 5 && !parseRotation(user, args.get(4))) {
             return false;
         }
-
-        if (args.size() == 5) {
-            return true;
-        }
-
-        // Handle mirror
-        if (!parseMirror(user, args.get(5))) {
+        if (args.size() >= 6 && !parseMirror(user, args.get(5))) {
             return false;
         }
-
-        // Handle NO_MOBS
         return args.size() < 7 || parseNoMobs(user, args.get(6));
     }
 
@@ -267,6 +260,11 @@ public class AdminPlaceStructureCommand extends CompositeCommand {
         if (!user.isPlayer()) {
             return executeFromConsole(user, workshop, args);
         }
+        if (!isUndo(args) && isWhole(args.get(0))) {
+            // The game fits a whole structure to real land, which a box is only a copy of
+            user.sendMessage("boxed.commands.boxadmin.place.whole-workshop-only", TextVariables.LABEL, getTopLabel());
+            return false;
+        }
         if (isUndo(args)) {
             return undoLastPlacement(user);
         }
@@ -350,6 +348,57 @@ public class AdminPlaceStructureCommand extends CompositeCommand {
     }
 
     /**
+     * @return true if the name is one of the game's whole structures, and not a single piece
+     */
+    private static boolean isWhole(String name) {
+        String id = name.toLowerCase(Locale.ENGLISH).replace("minecraft:", "");
+        return Bukkit.getStructureManager().getStructures().keySet().stream().map(NamespacedKey::getKey)
+                .noneMatch(id::equals) && WorkshopManager.getWholeStructureIds().contains(id);
+    }
+
+    /**
+     * A whole structure, such as a village, takes a name and maybe a place. The game turns
+     * and fits it itself.
+     */
+    private boolean canPlaceWhole(User user, List<String> args) {
+        if (args.size() == 4 && !(isCoordinate(args.get(1)) && isCoordinate(args.get(3)))) {
+            user.sendMessage("boxed.commands.boxadmin.place.use-integers");
+            return false;
+        }
+        if (args.size() != 1 && args.size() != 4) {
+            user.sendMessage("boxed.commands.boxadmin.place.whole-no-turning");
+            return false;
+        }
+        return true;
+    }
+
+    /**
+     * Has the game build a whole structure in the workshop, by its own rules.
+     */
+    private boolean placeWhole(User user, WorkshopManager workshop, World world, List<String> args) {
+        Location at = user.isPlayer() ? user.getLocation() : new Location(world, 0, 64, 0);
+        int x = args.size() == 1 || args.get(1).equals("~") ? at.getBlockX() : Integer.parseInt(args.get(1).trim());
+        int z = args.size() == 1 || args.get(3).equals("~") ? at.getBlockZ() : Integer.parseInt(args.get(3).trim());
+        // The game decides the height of most structures itself
+        int y = args.size() == 1 || !Util.isInteger(args.get(2).trim(), true) ? at.getBlockY()
+                : Integer.parseInt(args.get(2).trim());
+        String id = args.get(0).toLowerCase(Locale.ENGLISH).replace("minecraft:", "");
+        user.sendMessage("boxed.commands.boxadmin.place.whole-placing", TextVariables.NAME, id);
+        workshop.placeWhole(world.getEnvironment(), id, x, y, z).whenComplete((whole, error) -> {
+            if (error != null) {
+                getAddon().logWarning("Could not place " + id + ": " + error.getMessage());
+                user.sendMessage("boxed.commands.boxadmin.place.whole-failed", TextVariables.NAME, id);
+            } else {
+                user.sendMessage("boxed.commands.boxadmin.place.whole-placed", TextVariables.NAME, id,
+                        TextVariables.XYZ, whole.centreX() + "," + whole.centreZ(), TextVariables.NUMBER,
+                        String.valueOf(whole.reach() * 2), "[mobs]", String.valueOf(whole.mobs().size()),
+                        TextVariables.LABEL, getTopLabel());
+            }
+        });
+        return true;
+    }
+
+    /**
      * In the workshop a structure is put on the land and listed with the area being worked
      * on. It goes into the area's structures file when the area is made.
      */
@@ -358,6 +407,9 @@ public class AdminPlaceStructureCommand extends CompositeCommand {
         if (workshop.isBusy()) {
             user.sendMessage("boxed.commands.boxadmin.areas.biome.busy");
             return false;
+        }
+        if (!isUndo(args) && isWhole(args.get(0))) {
+            return placeWhole(user, workshop, world, args);
         }
         if (isUndo(args)) {
             return undoInWorkshop(user, workshop, env);
@@ -479,7 +531,10 @@ public class AdminPlaceStructureCommand extends CompositeCommand {
         }
         String lastArg = !args.isEmpty() ? args.get(args.size() - 1) : "";
         if (args.size() == 2) {
-            return Optional.of(Util.tabLimit(Bukkit.getStructureManager().getStructures().keySet().stream().map(NamespacedKey::getKey).toList(), lastArg));
+            List<String> names = new ArrayList<>(WorkshopManager.getWholeStructureIds());
+            Bukkit.getStructureManager().getStructures().keySet().stream().map(NamespacedKey::getKey)
+                    .forEach(names::add);
+            return Optional.of(Util.tabLimit(names, lastArg));
         } else if (args.size() == 3) {
             return Optional.of(List.of(String.valueOf(user.getLocation().getBlockX()), "~"));
         } else if (args.size() == 4) {

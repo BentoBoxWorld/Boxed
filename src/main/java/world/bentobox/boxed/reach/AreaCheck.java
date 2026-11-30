@@ -101,6 +101,8 @@ public class AreaCheck {
         starter.addTo(survey);
         survey.addStructures(structures.getConfigurationSection("normal"), false);
         survey.addStructures(structures.getConfigurationSection("nether"), true);
+        survey.addWholeStructures(structures.getStringList("whole.normal"), false);
+        survey.addWholeStructures(structures.getStringList("whole.nether"), true);
         requirements.applyTo(survey);
         GrowthSimulator.Result result = new GrowthSimulator(survey, requirements, scores, startSize).run();
         return new Outcome(survey, result, ReachReport.summary(result), starter, fromBounty(),
