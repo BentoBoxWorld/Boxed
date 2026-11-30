@@ -173,8 +173,8 @@ class WholeStructureTest {
         Mockito.when(chunk.getHighestBlockYAt(3, 4)).thenReturn(64);
         Mockito.when(chunk.getHighestBlockYAt(0, 0)).thenReturn(64);
         Mockito.when(chunk.getHighestBlockYAt(5, 5)).thenReturn(65);
-        Mockito.when(chunk.getBlockData(Mockito.anyInt(), Mockito.anyInt(), Mockito.anyInt()))
-                .thenReturn(Mockito.mock(org.bukkit.block.data.BlockData.class));
+        org.bukkit.block.data.BlockData data = Mockito.mock(org.bukkit.block.data.BlockData.class);
+        Mockito.when(chunk.getBlockData(Mockito.anyInt(), Mockito.anyInt(), Mockito.anyInt())).thenReturn(data);
         List<SurfacePlants.Plant> plants = SurfacePlants.find(List.of(chunk), 60, 320);
         // The two halves of the rose bush, lower first, and the grass that grows on the log
         assertEquals(3, plants.size());
