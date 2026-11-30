@@ -75,6 +75,27 @@ public class BuiltInAdvancements implements Listener {
     }
 
     /**
+     * Lists the advancements that come with Boxed, with any the admin has added.
+     * @param addon Boxed
+     * @return each advancement's id, and true if it is the first of its tab
+     */
+    public static Map<String, Boolean> list(Boxed addon) {
+        Map<String, Boolean> ids = new HashMap<>();
+        try {
+            AdvancementFiles.read(addon.getFile(), addon.getDataFolder()).forEach((path, text) -> {
+                String[] parts = path.substring(0, path.length() - ".json".length()).split("/", 2);
+                if (!path.startsWith(TAGS) && parts.length == 2) {
+                    // The first of a tab is the one that follows on from nothing
+                    ids.put(parts[0] + ":" + parts[1], !text.contains("\"parent\""));
+                }
+            });
+        } catch (IOException | RuntimeException e) {
+            addon.logWarning("Could not read the advancements that come with Boxed: " + e.getMessage());
+        }
+        return ids;
+    }
+
+    /**
      * Registers every advancement the server does not have yet.
      * @return how many were registered
      */

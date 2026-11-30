@@ -83,6 +83,41 @@ public final class ReachReport {
         return out;
     }
 
+    /**
+     * Writes the curve of what comes within reach as a box grows, for a spreadsheet or a chart.
+     * @param curve the curve
+     * @return lines of comma separated values, with a heading
+     */
+    public static List<String> curveLines(List<ReachSizes.Step> curve) {
+        List<String> out = new ArrayList<>();
+        out.add("box size,advancements within reach,points within reach");
+        curve.forEach(s -> out.add(s.size() + "," + s.within() + "," + s.points()));
+        return out;
+    }
+
+    /**
+     * Describes where a box would run dry: the sizes at which everything within reach has
+     * been earned and the next advancement is some way off.
+     * @param curve the curve
+     * @param startSize size of a new box
+     * @return a line for each such size, with how far away the next advancement is
+     */
+    public static List<String> dryPoints(List<ReachSizes.Step> curve, int startSize) {
+        List<String> out = new ArrayList<>();
+        for (int i = 0; i < curve.size() - 1; i++) {
+            ReachSizes.Step step = curve.get(i);
+            int reached = startSize + step.points();
+            int next = curve.get(i + 1).size();
+            // A box that has earned everything up to here is this big. If the next thing is
+            // further out than that, there is nothing left to earn.
+            if (next > reached && next > step.size()) {
+                out.add("At box size " + reached + ", after " + step.within() + " advancements, the next is at size "
+                        + next + ": " + (next - reached) + " blocks out of reach");
+            }
+        }
+        return out;
+    }
+
     private static String describe(Map<String, Integer> things) {
         return things.entrySet().stream().map(en -> en.getValue() + " " + en.getKey())
                 .collect(java.util.stream.Collectors.joining(", "));

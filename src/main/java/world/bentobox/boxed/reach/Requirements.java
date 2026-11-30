@@ -119,22 +119,39 @@ public class Requirements {
 
     private void addNeeds(String line, ConfigurationSection sets, List<Need> list, Consumer<String> errorLog) {
         String trimmed = line.trim();
-        if (trimmed.startsWith("set:")) {
+        if (trimmed.startsWith("set:") && !trimmed.contains("||")) {
             String set = trimmed.substring(4).trim();
             if (sets == null || !sets.isList(set)) {
                 errorLog.accept("requirements.yml: there is no set called '" + set + "'");
                 return;
             }
             // Sets cannot hold other sets, which keeps them from going round in circles
-            sets.getStringList(set).forEach(l -> addNeed(l, list, errorLog));
+            sets.getStringList(set).forEach(l -> addNeed(l, sets, list, errorLog));
         } else {
-            addNeed(trimmed, list, errorLog);
+            addNeed(trimmed, sets, list, errorLog);
         }
     }
 
-    private void addNeed(String line, List<Need> list, Consumer<String> errorLog) {
+    private void addNeed(String line, ConfigurationSection sets, List<Need> list, Consumer<String> errorLog) {
         List<Alternative> alternatives = new ArrayList<>();
         for (String part : line.split("\\|\\|")) {
+            if (part.trim().startsWith("set:")) {
+                // A set can be one of several ways if it is a single need itself
+                String set = part.trim().substring(4).trim();
+                List<String> lines = sets == null ? List.of() : sets.getStringList(set);
+                if (lines.size() != 1 || lines.get(0).contains("set:")) {
+                    errorLog.accept("requirements.yml: the set '" + set + "' cannot be used after || in '"
+                            + line.trim() + "' because it is not a single need");
+                    continue;
+                }
+                for (String inner : lines.get(0).split("\\|\\|")) {
+                    Alternative a = alternative(inner, errorLog);
+                    if (a != null) {
+                        alternatives.add(a);
+                    }
+                }
+                continue;
+            }
             Alternative a = alternative(part, errorLog);
             if (a != null) {
                 alternatives.add(a);
