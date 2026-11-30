@@ -136,30 +136,39 @@ public class Requirements {
         List<Alternative> alternatives = new ArrayList<>();
         for (String part : line.split("\\|\\|")) {
             if (part.trim().startsWith("set:")) {
-                // A set can be one of several ways if it is a single need itself
-                String set = part.trim().substring(4).trim();
-                List<String> lines = sets == null ? List.of() : sets.getStringList(set);
-                if (lines.size() != 1 || lines.get(0).contains("set:")) {
-                    errorLog.accept("requirements.yml: the set '" + set + "' cannot be used after || in '"
-                            + line.trim() + "' because it is not a single need");
-                    continue;
+                alternatives.addAll(setAlternatives(part.trim().substring(4).trim(), line, sets, errorLog));
+            } else {
+                Alternative a = alternative(part, errorLog);
+                if (a != null) {
+                    alternatives.add(a);
                 }
-                for (String inner : lines.get(0).split("\\|\\|")) {
-                    Alternative a = alternative(inner, errorLog);
-                    if (a != null) {
-                        alternatives.add(a);
-                    }
-                }
-                continue;
-            }
-            Alternative a = alternative(part, errorLog);
-            if (a != null) {
-                alternatives.add(a);
             }
         }
         if (!alternatives.isEmpty()) {
             list.add(new Need(line.trim(), alternatives));
         }
+    }
+
+    /**
+     * A set can be one of several ways of meeting a need if it is a single need itself.
+     * @return the ways the set can be met, or nothing if it cannot be used like this
+     */
+    private static List<Alternative> setAlternatives(String set, String line, ConfigurationSection sets,
+            Consumer<String> errorLog) {
+        List<String> lines = sets == null ? List.of() : sets.getStringList(set);
+        if (lines.size() != 1 || lines.get(0).contains("set:")) {
+            errorLog.accept("requirements.yml: the set '" + set + "' cannot be used after || in '" + line.trim()
+                    + "' because it is not a single need");
+            return List.of();
+        }
+        List<Alternative> alternatives = new ArrayList<>();
+        for (String inner : lines.get(0).split("\\|\\|")) {
+            Alternative a = alternative(inner, errorLog);
+            if (a != null) {
+                alternatives.add(a);
+            }
+        }
+        return alternatives;
     }
 
     /**
