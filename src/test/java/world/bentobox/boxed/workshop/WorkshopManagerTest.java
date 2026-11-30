@@ -80,6 +80,8 @@ class WorkshopManagerTest extends CommonTestSetup {
         super.setUp();
         AreaManager areaManager = mock(AreaManager.class);
         when(addon.getAreas()).thenReturn(areaManager);
+        when(areaManager.getDefaultArea())
+                .thenReturn(new Area(Area.DEFAULT, 1L, "biomes.yml", "structures.yml", 0, true, null, 0, 0, 0, 0, 0));
         File data = new File(folder, "data");
         worldFolder = new File(folder, "boxed_world");
         workshopFile = new File(data, "areas/workshop.yml");
