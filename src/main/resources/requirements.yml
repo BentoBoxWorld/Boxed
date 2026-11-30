@@ -827,6 +827,7 @@ advancements:
     - 'entity:axolotl'
   bentobox:caving/mushroom_block:
     - 'block:brown_mushroom_block|red_mushroom_block || nether-block:brown_mushroom_block|red_mushroom_block || set:wood'
+    - 'after:story/enchant_item'
   bentobox:caving/mushrooms:
     - 'block:brown_mushroom|brown_mushroom_block|potted_brown_mushroom || nether-block:brown_mushroom|brown_mushroom_block|potted_brown_mushroom'
     - 'block:potted_red_mushroom|red_mushroom|red_mushroom_block || nether-block:potted_red_mushroom|red_mushroom|red_mushroom_block || entity:zombie'

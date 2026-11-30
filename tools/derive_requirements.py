@@ -729,6 +729,9 @@ IMPOSSIBLE_TRIGGER = {
     # Not really impossible triggers, but too particular to trace
     'bentobox:village/complete_catalogue': ['entity:cat', 'set:villager'],
     'bentobox:caving/activate_shrieker': ['structure:ancient_city/* || block:sculk_shrieker'],
+    # Has to be harvested with Silk Touch
+    'bentobox:caving/mushroom_block': ['block:brown_mushroom|red_mushroom|brown_mushroom_block|red_mushroom_block',
+                                       'after:story/enchant_item'],
     'bentobox:caving/dripstone': ['block:pointed_dripstone'],
     'bentobox:caving/in_gravel': ['block:gravel'],
     'bentobox:nether_structures/loot_bastion': ['nether-structure:bastion/*'],
