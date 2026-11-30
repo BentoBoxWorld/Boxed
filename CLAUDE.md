@@ -72,7 +72,7 @@ Because advancements are per-world in vanilla but Boxed runs multiple worlds on 
 
 ### Structures
 
-`NewAreaListener` plus `objects/IslandStructures.java`, `BoxedJigsawBlock`, `BoxedStructureBlock`, and `ToBePlacedStructures` handle placing/tracking vanilla structures inside player boxes. `AdminPlaceStructureCommand` is the admin-side hook for manual placement. If you're adding structure logic, both the "captured from seed world" pathway and the "placed into player box" pathway need to stay in sync.
+`NewAreaListener` plus `objects/IslandStructures.java`, `BoxedJigsawBlock`, `BoxedStructureBlock`, and `ToBePlacedStructures` handle placing/tracking vanilla structures inside player boxes. `AdminPlaceStructureCommand` is the admin-side hook for manual placement. The game cannot tell that a player is in a structure that was placed piece by piece, so `NewAreaListener.checkStructures` grants structure advancements itself when a player steps into a placed piece's bounding box (once per player and structure per server run). `advancements/StructureIds` turns a piece name (`village/plains/...`, `underwater_ruin/...`, `woodland_mansion/...`) into the names advancements use (`village_plains`, `ocean_ruin_cold`, `mansion`). Vanilla advancements name the criterion after the structure and are found by that name; Boxed's own name it anything, so `BuiltInAdvancements.findStructureCriteria` indexes them by the `structures` they ask for. If you're adding structure logic, both the "captured from seed world" pathway and the "placed into player box" pathway need to stay in sync.
 
 ### Flags
 

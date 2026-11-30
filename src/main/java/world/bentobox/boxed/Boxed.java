@@ -101,6 +101,7 @@ public class Boxed extends GameModeAddon {
     private AbstractBoxedChunkGenerator netherGen;
     private AreaManager areas;
     private WorkshopManager workshop;
+    private BuiltInAdvancements builtIn;
 
 
     private final Config<Settings> configObject = new Config<>(this, Settings.class);
@@ -199,7 +200,7 @@ public class Boxed extends GameModeAddon {
         workshop.load();
         this.registerListener(new WorkshopListener(this, workshop));
         // The advancements that come with Boxed, so that no data pack is needed
-        BuiltInAdvancements builtIn = new BuiltInAdvancements(this);
+        builtIn = new BuiltInAdvancements(this);
         this.registerListener(builtIn);
         log("Registered " + builtIn.register() + " advancements of Boxed's own");
 
@@ -430,6 +431,13 @@ public class Boxed extends GameModeAddon {
      */
     public AreaManager getAreas() {
         return areas;
+    }
+
+    /**
+     * @return the advancements that come with Boxed, or null if Boxed has not been enabled
+     */
+    public BuiltInAdvancements getBuiltIn() {
+        return builtIn;
     }
 
     /**

@@ -26,20 +26,25 @@
 # The advancement that has to be earned before anything in the nether counts
 nether-advancement: minecraft:story/enter_the_nether
 
-# Mobs that turn up in any box, once the box is big enough to give them room. Boxed does not
-# let mobs spawn outside a box, and the game does not spawn a mob within 24 blocks of a
-# player, so a small box has none. The number is the box size at which the mob can be
-# counted on. These are estimates: correct them for your server.
+# Monsters that turn up in any box, with the box size at which they can be counted on. The
+# game spawns a monster more than 24 blocks from the nearest player, in any direction, and
+# Boxed does not let one spawn outside a box. So a small box has monsters as soon as its
+# player digs down: they spawn on top at night and come down after the player. They need
+# little more than a few blocks of floor. These sizes are estimates: correct them for your
+# server.
+# Farm animals are not here. They are rare in a box: only the ones the land came with, and
+# the ones placed with a structure such as boxed/bee, are counted.
 always:
-  zombie: 16
-  skeleton: 16
-  spider: 16
-  creeper: 16
-  enderman: 24
-  witch: 24
-  bat: 24
+  zombie: 3
+  skeleton: 3
+  creeper: 3
+  # Wider than the others
+  spider: 4
+  enderman: 4
+  witch: 4
+  bat: 4
   # Needs three nights without sleep and open sky
-  phantom: 8
+  phantom: 3
   wandering_trader: 12
   # Swamps and a few chunks elsewhere
   slime: 32
