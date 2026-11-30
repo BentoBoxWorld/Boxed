@@ -117,7 +117,7 @@ Notes:
 
 ### The End (work in progress)
 
-The End is off unless `world.end.generate` is `true` in `config.yml`. With it on, every area gets its own End, made at the next start: the game's main End island, copied for every box the same way as the overworld and the Nether. An end portal in a box leads to that box's own End.
+The End is on unless `world.end.generate` is `false` in `config.yml` (a server that already has a `config.yml` keeps what it says). With it on, every area gets its own End, made at the next start: the game's main End island, copied for every box the same way as the overworld and the Nether. An end portal in a box leads to that box's own End.
 
 Not built yet: the dragon, the end crystals on the pillars, the portal home and an End city. Until then a player who goes to the End has to use `/box go` to get back.
 
