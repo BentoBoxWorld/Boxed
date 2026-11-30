@@ -24,6 +24,8 @@ import world.bentobox.boxed.generators.template.Template;
  */
 public class AreaCheck {
 
+    private static final String MINECRAFT = "minecraft:";
+
     private static final String REQUIREMENTS_FILE = "requirements.yml";
 
     /**
@@ -129,7 +131,7 @@ public class AreaCheck {
         YamlConfiguration config = YamlConfiguration.loadConfiguration(new File(folder, "advancements.yml"));
         ConfigurationSection adv = config.getConfigurationSection("advancements");
         if (adv != null) {
-            adv.getKeys(false).forEach(k -> scores.put(k.contains(":") ? k : "minecraft:" + k, adv.getInt(k)));
+            adv.getKeys(false).forEach(k -> scores.put(k.contains(":") ? k : MINECRAFT + k, adv.getInt(k)));
         }
         // Boxed's own advancements score what an unlisted advancement does, unless they are
         // listed, which is by the part of the name after the colon
@@ -140,8 +142,8 @@ public class AreaCheck {
             int score = adv != null && adv.contains(name) ? adv.getInt(name) : unlisted;
             scores.put(id, Boolean.TRUE.equals(isRoot) ? root : score);
             // A listed name was taken above for one of the game's own. It is this one instead.
-            if (!id.startsWith("minecraft:") && !builtIn.containsKey("minecraft:" + name)) {
-                scores.remove("minecraft:" + name);
+            if (!id.startsWith(MINECRAFT) && !builtIn.containsKey(MINECRAFT + name)) {
+                scores.remove(MINECRAFT + name);
             }
         });
         return scores;
