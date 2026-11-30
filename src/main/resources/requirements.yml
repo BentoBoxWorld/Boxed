@@ -539,6 +539,85 @@ advancements:
   end/respawn_dragon:
     - never:there is no End in Boxed
 
+  # ---- Newer advancements of the game's own. Written by hand, expect to correct them ----
+  adventure/minecraft_trials_edition:
+    - 'structure:trial_chambers/*'
+  adventure/under_lock_and_key:
+    - 'structure:trial_chambers/*'
+  adventure/revaulting:
+    - 'structure:trial_chambers/*'
+    - 'entity:pillager'
+  adventure/lighten_up:
+    - 'structure:trial_chambers/* || set:copper'
+  adventure/who_needs_rockets:
+    - 'entity:breeze'
+  adventure/blowback:
+    - 'entity:breeze'
+  adventure/overoverkill:
+    - 'structure:trial_chambers/*'
+    - 'entity:breeze'
+  adventure/heart_transplanter:
+    - 'biome:pale_garden'
+  adventure/crafters_crafting_crafters:
+    - 'after:story/smelt_iron'
+    - 'set:redstone'
+  adventure/read_power_of_chiseled_bookshelf:
+    - 'set:wood'
+    - 'set:redstone'
+    - 'nether-block:nether_quartz_ore'
+  adventure/brush_armadillo:
+    - 'entity:armadillo'
+    - 'entity:chicken'
+    - 'block:copper_ore|deepslate_copper_ore'
+  adventure/trim_with_any_armor_pattern:
+    - 'after:story/smelt_iron'
+    - 'structure:pillager_outpost/* || structure:shipwreck/* || structure:woodland_mansion/* || structure:ancient_city/* || structure:trial_chambers/* || structure:trail_ruins/* || nether-structure:bastion/* || nether-block:nether_bricks'
+  adventure/trim_with_all_exclusive_armor_patterns:
+    - 'never:needs the spire pattern from an End city, and there is no End in Boxed'
+  adventure/use_lodestone:
+    - 'after:story/smelt_iron'
+    - 'set:redstone'
+  adventure/spear_many_mobs:
+    - 'set:wood'
+    - 'entity:zombie'
+    - 'size:16'
+  adventure/salvage_sherd:
+    - 'block:suspicious_sand|suspicious_gravel'
+    - 'entity:chicken'
+    - 'block:copper_ore|deepslate_copper_ore'
+  adventure/craft_decorated_pot_using_only_sherds:
+    - 'after:adventure/salvage_sherd'
+  husbandry/remove_wolf_armor:
+    - 'entity:armadillo'
+    - 'entity:wolf'
+    - 'set:iron'
+  husbandry/repair_wolf_armor:
+    - 'entity:armadillo'
+    - 'entity:wolf'
+  husbandry/whole_pack:
+    - 'entity:wolf'
+    - 'biome:taiga'
+    - 'biome:forest'
+    - 'biome:snowy_taiga'
+    - 'biome:old_growth_pine_taiga'
+    - 'biome:old_growth_spruce_taiga'
+    - 'biome:sparse_jungle'
+    - 'biome:savanna_plateau'
+    - 'biome:wooded_badlands'
+    - 'biome:grove'
+  husbandry/obtain_sniffer_egg:
+    - 'block:sniffer_egg|suspicious_sand'
+  husbandry/feed_snifflet:
+    - 'after:husbandry/obtain_sniffer_egg'
+  husbandry/plant_any_sniffer_seed:
+    - 'after:husbandry/obtain_sniffer_egg'
+  husbandry/place_dried_ghast_in_water:
+    - 'block:water'
+    - 'nether-block:dried_ghast || set:ghast'
+  husbandry/uh_oh:
+    - 'entity:sulfur_cube'
+    - 'entity:creeper'
+
   # ---------------------------------------------------------------------------------------
   # Boxed's own advancements. These entries were worked out by tools/derive_requirements.py
   # from what each advancement asks for, the game's recipes and its loot tables. They take

@@ -2,7 +2,6 @@ package world.bentobox.boxed.reach;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -215,7 +214,9 @@ class GrowthSimulatorTest {
         YamlConfiguration adv = YamlConfiguration.loadConfiguration(new java.io.File("src/main/resources/advancements.yml"));
         for (String key : adv.getConfigurationSection("advancements").getKeys(false)) {
             if (adv.getInt("advancements." + key) > 0) {
-                assertNotNull(shipped.getNeeds("minecraft:" + key), key + " is missing from requirements.yml");
+                // The scores file leaves the namespace off, so the entry may be under either
+                assertTrue(shipped.getNeeds("minecraft:" + key) != null || shipped.getNeeds("bentobox:" + key) != null,
+                        key + " is missing from requirements.yml");
             }
         }
     }

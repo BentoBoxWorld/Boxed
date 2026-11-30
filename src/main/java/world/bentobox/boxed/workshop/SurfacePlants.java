@@ -207,16 +207,11 @@ final class SurfacePlants {
         }
         while (!queue.isEmpty()) {
             Plant from = queue.poll();
-            for (int dx = -1; dx <= 1; dx++) {
-                for (int dy = -1; dy <= 1; dy++) {
-                    for (int dz = -1; dz <= 1; dz++) {
-                        long k = key(from.x() + dx, from.y() + dy, from.z() + dz);
-                        Plant next = trunks.get(k);
-                        if (next != null && !back.contains(k) && put(world, next)) {
-                            back.add(k);
-                            queue.add(next);
-                        }
-                    }
+            for (long k : around(from)) {
+                Plant next = trunks.get(k);
+                if (next != null && !back.contains(k) && put(world, next)) {
+                    back.add(k);
+                    queue.add(next);
                 }
             }
         }
@@ -224,25 +219,37 @@ final class SurfacePlants {
     }
 
     /**
+     * @return the places next to a block, corners included
+     */
+    private static List<Long> around(Plant p) {
+        List<Long> keys = new ArrayList<>();
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dy = -1; dy <= 1; dy++) {
+                for (int dz = -1; dz <= 1; dz++) {
+                    keys.add(key(p.x() + dx, p.y() + dy, p.z() + dz));
+                }
+            }
+        }
+        return keys;
+    }
+
+    /**
      * Puts back the leaves that can still hang from wood that was put back.
      * @return how many were put back
      */
     private static int restoreLeaves(World world, Map<Long, Plant> leaves, Set<Long> wood) {
-        Map<Long, Integer> reached = new HashMap<>();
+        Set<Long> looked = new HashSet<>();
         Deque<long[]> queue = new ArrayDeque<>();
         wood.forEach(k -> queue.add(new long[] { k, 0 }));
         int restored = 0;
         while (!queue.isEmpty()) {
             long[] from = queue.poll();
-            if (from[1] >= LEAF_REACH) {
-                continue;
-            }
-            for (int[] side : SIDES) {
-                long k = key(x(from[0]) + side[0], y(from[0]) + side[1], z(from[0]) + side[2]);
-                Plant leaf = leaves.get(k);
-                if (leaf != null && !reached.containsKey(k)) {
-                    reached.put(k, (int) from[1] + 1);
-                    if (put(world, leaf)) {
+            if (from[1] < LEAF_REACH) {
+                for (int[] side : SIDES) {
+                    long k = key(x(from[0]) + side[0], y(from[0]) + side[1], z(from[0]) + side[2]);
+                    Plant leaf = leaves.get(k);
+                    // Each leaf is tried once, from the wood nearest to it
+                    if (leaf != null && looked.add(k) && put(world, leaf)) {
                         restored++;
                         queue.add(new long[] { k, from[1] + 1 });
                     }
