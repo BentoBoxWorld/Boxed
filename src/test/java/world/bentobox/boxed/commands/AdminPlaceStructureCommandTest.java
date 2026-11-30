@@ -348,7 +348,7 @@ class AdminPlaceStructureCommandTest extends CommonTestSetup {
                 .thenReturn(CompletableFuture.completedFuture(mansion));
         assertTrue(cmd.execute(user, "place", List.of("mansion")));
         verify(manager).placeWhole(Environment.NORMAL, "mansion", 10, 70, -21);
-        verify(manager, org.mockito.Mockito.never()).placeStructure(any(), any());
+        verify(manager, never()).placeStructure(any(), any());
         verify(user).sendMessage("boxed.commands.boxadmin.place.whole-placed", "[name]", "mansion", "[xyz]", "39,-10",
                 "[number]", "80", "[mobs]", "0", "[label]", "boxadmin");
         // The game may refuse

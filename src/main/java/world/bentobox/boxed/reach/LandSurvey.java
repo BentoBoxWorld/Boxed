@@ -307,10 +307,22 @@ public class LandSurvey {
         case "ocean_ruin_cold", "ocean_ruin_warm" -> "underwater_ruin";
         case "shipwreck_beached" -> "shipwreck";
         case "nether_fossil" -> "nether_fossils";
-        default -> id.startsWith("ruined_portal") ? "ruined_portal"
-                : id.startsWith("abandoned_camp") ? "abandoned_camp" : id;
+        default -> family(id);
         };
         return List.of(folder + "/" + WHOLE);
+    }
+
+    /**
+     * Ruined portals and abandoned camps come in a kind for each sort of land, and all of a
+     * kind are built from the same pieces.
+     */
+    private static String family(String id) {
+        for (String family : List.of("ruined_portal", "abandoned_camp")) {
+            if (id.startsWith(family)) {
+                return family;
+            }
+        }
+        return id;
     }
 
     /**

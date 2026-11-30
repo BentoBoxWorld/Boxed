@@ -19,6 +19,8 @@ import java.util.Set;
 public final class StructureIds {
 
     private static final String RUINED_PORTAL = "ruined_portal";
+    private static final String BASTION = "bastion";
+    private static final String BASTION_REMNANT = "bastion_remnant";
 
     private StructureIds() {
     }
@@ -36,8 +38,8 @@ public final class StructureIds {
         if (parts.length == 1) {
             // A whole structure that the game built: it has the name advancements use already
             ids.add(name);
-            if (name.equals("bastion_remnant")) {
-                ids.add("bastion");
+            if (name.equals(BASTION_REMNANT)) {
+                ids.add(BASTION);
             }
             return ids;
         }
@@ -46,9 +48,9 @@ public final class StructureIds {
         case "village" -> villageKind(parts).ifPresent(kind -> ids.add("village_" + kind));
         case "underwater_ruin" -> ids.add(name.contains("warm") ? "ocean_ruin_warm" : "ocean_ruin_cold");
         case "woodland_mansion" -> ids.add("mansion");
-        case "bastion" -> {
-            ids.add("bastion_remnant");
-            ids.add("bastion");
+        case BASTION -> {
+            ids.add(BASTION_REMNANT);
+            ids.add(BASTION);
         }
         case "shipwreck" -> {
             ids.add("shipwreck");

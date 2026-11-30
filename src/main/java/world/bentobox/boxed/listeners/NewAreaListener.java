@@ -122,6 +122,7 @@ public class NewAreaListener implements Listener {
      * Marks a pending record as a monster to spawn, not a structure to place
      */
     private static final String MOB = "mob:";
+    private static final String SYNTAX_ERROR = "Structure file syntax error: ";
     private static final String COULD_NOT_LOAD = "Could not load ";
     // Database handler for structure data
     private final Database<IslandStructures> handler;
@@ -497,12 +498,6 @@ public class NewAreaListener implements Listener {
     }
 
     /**
-     * Gives a player all advancements that have the specified string as a named criteria.
-     * 
-     * @param player The player to award.
-     * @param string The advancement criteria string.
-     */
-    /**
      * Spawns a monster that lives in one of an area's whole structures. It stays until it is
      * killed, as the ones the game puts in a structure do.
      */
@@ -519,6 +514,12 @@ public class NewAreaListener implements Listener {
         }
     }
 
+    /**
+     * Gives a player all advancements that have the specified string as a named criteria.
+     * 
+     * @param player The player to award.
+     * @param string The advancement criteria string.
+     */
     private void giveAdvFromCriteria(Player player, String string) {
         // Give every advancement that requires a bastion
         Bukkit.advancementIterator().forEachRemaining(ad -> {
@@ -645,7 +646,7 @@ public class NewAreaListener implements Listener {
         for (String zone : zones) {
             WholeStructure whole = WholeStructure.ofZone(zone, center.getBlockX(), center.getBlockZ(), List.of());
             if (whole == null) {
-                addon.logError("Structure file syntax error: " + zone);
+                addon.logError(SYNTAX_ERROR + zone);
                 continue;
             }
             BoundingBox box = new BoundingBox(whole.minX(), whole.minY(), whole.minZ(), whole.maxX() + 1D,
@@ -685,7 +686,7 @@ public class NewAreaListener implements Listener {
                     queueLoaded(world, chunk);
                 }
             } catch (NumberFormatException | ArrayIndexOutOfBoundsException _) {
-                addon.logError("Structure file syntax error: " + line);
+                addon.logError(SYNTAX_ERROR + line);
             }
         }
     }
@@ -744,7 +745,7 @@ public class NewAreaListener implements Listener {
                     queueLoaded(world, chunkCoords);
                 }
             } else {
-                addon.logError("Structure file syntax error: " + vector + ": " + Arrays.toString(coords));
+                addon.logError(SYNTAX_ERROR + vector + ": " + Arrays.toString(coords));
             }
         }
     }

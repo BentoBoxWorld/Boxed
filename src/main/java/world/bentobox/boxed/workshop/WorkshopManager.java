@@ -20,6 +20,7 @@ import java.util.function.IntConsumer;
 import java.util.stream.Stream;
 
 import org.bukkit.Bukkit;
+import org.bukkit.Chunk;
 import org.bukkit.ChunkSnapshot;
 import org.bukkit.Difficulty;
 import org.bukkit.GameMode;
@@ -537,15 +538,8 @@ public class WorkshopManager {
         }
         busy = true;
         Workshop w = workshop;
-        List<CompletableFuture<?>> chunks = new ArrayList<>();
         List<int[]> held = new ArrayList<>();
-        for (int cx = (x >> 4) - WHOLE_REACH; cx <= (x >> 4) + WHOLE_REACH; cx++) {
-            for (int cz = (z >> 4) - WHOLE_REACH; cz <= (z >> 4) + WHOLE_REACH; cz++) {
-                world.addPluginChunkTicket(cx, cz, addon.getPlugin());
-                held.add(new int[] { cx, cz });
-                chunks.add(world.getChunkAtAsync(cx, cz));
-            }
-        }
+        List<CompletableFuture<Chunk>> chunks = hold(world, x >> 4, z >> 4, held);
         CompletableFuture<WholeStructure> result = new CompletableFuture<>();
         result.whenComplete((s, error) -> {
             busy = false;
@@ -557,7 +551,7 @@ public class WorkshopManager {
                         result.completeExceptionally(error != null ? error : new IllegalStateException(CANNOT_CHANGE));
                         return;
                     }
-                    build(w, env, world, structure, new int[] { x, y, z }, held, result);
+                    build(w, env, world, key, new int[] { x, y, z }, held, result);
                 }));
         return result;
     }
@@ -567,9 +561,9 @@ public class WorkshopManager {
      * say, so the land is compared with how it was. Call on the main thread with the land
      * loaded.
      */
-    private void build(Workshop w, Environment env, World world, Structure structure, int[] at, List<int[]> chunks,
-            CompletableFuture<WholeStructure> result) {
-        String id = structure.getKey().getKey();
+    private void build(Workshop w, Environment env, World world, NamespacedKey structure, int[] at,
+            List<int[]> chunks, CompletableFuture<WholeStructure> result) {
+        String id = structure.getKey();
         Map<Long, ChunkSnapshot> before = snapshots(world, chunks);
         // A peaceful world will not take the monsters that live in a structure, so it is made
         // less peaceful for the moment it takes to see which they are and where
@@ -578,7 +572,7 @@ public class WorkshopManager {
         try {
             // There is no other way to ask the game to do this than its own command
             Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "execute in " + world.getKey()
-                    + " run place structure " + structure.getKey() + " " + at[0] + " " + at[1] + " " + at[2]);
+                    + " run place structure " + structure + " " + at[0] + " " + at[1] + " " + at[2]);
             for (Entity e : world.getEntities()) {
                 if (e instanceof Enemy) {
                     monsters.add(new WholeStructure.Mob(e.getType().getKey().getKey(), e.getLocation().getBlockX(),
@@ -611,6 +605,23 @@ public class WorkshopManager {
                 result.complete(whole);
             });
         });
+    }
+
+    /**
+     * Loads the land around a chunk and holds it there.
+     * @param held filled with the chunks that are held, so that they can be let go
+     * @return the chunks as they load
+     */
+    private List<CompletableFuture<Chunk>> hold(World world, int chunkX, int chunkZ, List<int[]> held) {
+        List<CompletableFuture<Chunk>> chunks = new ArrayList<>();
+        for (int cx = chunkX - WHOLE_REACH; cx <= chunkX + WHOLE_REACH; cx++) {
+            for (int cz = chunkZ - WHOLE_REACH; cz <= chunkZ + WHOLE_REACH; cz++) {
+                world.addPluginChunkTicket(cx, cz, addon.getPlugin());
+                held.add(new int[] { cx, cz });
+                chunks.add(world.getChunkAtAsync(cx, cz));
+            }
+        }
+        return chunks;
     }
 
     private static Map<Long, ChunkSnapshot> snapshots(World world, List<int[]> chunks) {
