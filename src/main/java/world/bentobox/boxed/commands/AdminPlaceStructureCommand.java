@@ -129,37 +129,26 @@ public class AdminPlaceStructureCommand extends CompositeCommand {
         }
 
         // If that is all we have, we're done
-        if (args.size() == 1) {
-            return true;
-        }
+        return args.size() == 1 || canPlaceAt(user, args);
+    }
 
+    /**
+     * Checks what comes after the name of a single structure: where it goes, then how it is
+     * turned and mirrored, then whether its mobs are left out.
+     */
+    private boolean canPlaceAt(User user, List<String> args) {
         // Next come the coordinates - there must be at least 3 of them
         if (!isCoordinate(args.get(1)) || !(isCoordinate(args.get(2)) || isGroundLevel(args.get(2)))
                 || !isCoordinate(args.get(3))) {
             user.sendMessage("boxed.commands.boxadmin.place.use-integers");
             return false;
         }
-
-        // If that is all we have, we're done
-        if (args.size() == 4) {
-            return true;
-        }
-
-        // Handle rotation
-        if (!parseRotation(user, args.get(4))) {
+        if (args.size() >= 5 && !parseRotation(user, args.get(4))) {
             return false;
         }
-
-        if (args.size() == 5) {
-            return true;
-        }
-
-        // Handle mirror
-        if (!parseMirror(user, args.get(5))) {
+        if (args.size() >= 6 && !parseMirror(user, args.get(5))) {
             return false;
         }
-
-        // Handle NO_MOBS
         return args.size() < 7 || parseNoMobs(user, args.get(6));
     }
 
