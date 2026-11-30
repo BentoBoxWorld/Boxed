@@ -565,6 +565,11 @@ public class WorkshopManager {
             List<int[]> chunks, CompletableFuture<WholeStructure> result) {
         String id = structure.getKey();
         Map<Long, ChunkSnapshot> before = snapshots(world, chunks);
+        // The game builds on bare ground when it makes a world. Here it would take grass and
+        // flowers for the ground and lay its paths on top of them, so they are taken off first.
+        List<SurfacePlants.Plant> plants = SurfacePlants.find(before.values(), world.getMinHeight(),
+                world.getMaxHeight());
+        SurfacePlants.clear(world, plants);
         // A peaceful world will not take the monsters that live in a structure, so it is made
         // less peaceful for the moment it takes to see which they are and where
         List<WholeStructure.Mob> monsters = new ArrayList<>();
@@ -582,6 +587,9 @@ public class WorkshopManager {
             }
         } finally {
             world.setDifficulty(Difficulty.PEACEFUL);
+            // Back go the plants, wherever nothing was built
+            int back = SurfacePlants.restore(world, plants);
+            addon.log("Took " + plants.size() + " plants off the land for " + id + " and put " + back + " back");
         }
         Map<Long, ChunkSnapshot> after = snapshots(world, chunks);
         int minY = world.getMinHeight();
@@ -627,7 +635,7 @@ public class WorkshopManager {
     private static Map<Long, ChunkSnapshot> snapshots(World world, List<int[]> chunks) {
         Map<Long, ChunkSnapshot> map = new HashMap<>();
         chunks.forEach(c -> map.put(LandDiff.key(c[0], c[1]),
-                world.getChunkAt(c[0], c[1]).getChunkSnapshot(false, false, false)));
+                world.getChunkAt(c[0], c[1]).getChunkSnapshot(true, false, false)));
         return map;
     }
 

@@ -141,4 +141,47 @@ class WholeStructureTest {
         assertTrue(WorkshopManager.readWholeStructures(file, org.bukkit.World.Environment.NETHER, new int[] { 0, 0 })
                 .isEmpty());
     }
+
+    @Test
+    void testWhatCountsAsAPlant() {
+        assertTrue(SurfacePlants.isPlant(Material.SHORT_GRASS));
+        assertTrue(SurfacePlants.isPlant(Material.TALL_GRASS));
+        assertTrue(SurfacePlants.isPlant(Material.DANDELION));
+        assertTrue(SurfacePlants.isPlant(Material.SNOW));
+        assertFalse(SurfacePlants.isPlant(Material.GRASS_BLOCK));
+        assertFalse(SurfacePlants.isPlant(Material.OAK_LEAVES));
+        assertFalse(SurfacePlants.isPlant(Material.WATER));
+        assertFalse(SurfacePlants.isPlant(Material.AIR));
+        // Something an admin put there is left alone
+        assertFalse(SurfacePlants.isPlant(Material.OAK_SIGN));
+    }
+
+    @Test
+    void testPlantsOnTopOfTheLandAreFound() {
+        // Grass with a tall flower on it at 3,4; bare ground at 0,0; a tree at 5,5
+        Map<String, Material> blocks = new HashMap<>();
+        blocks.put("3,64,4", Material.GRASS_BLOCK);
+        blocks.put("3,65,4", Material.ROSE_BUSH);
+        blocks.put("3,66,4", Material.ROSE_BUSH);
+        blocks.put("0,64,0", Material.GRASS_BLOCK);
+        blocks.put("5,64,5", Material.GRASS_BLOCK);
+        blocks.put("5,65,5", Material.OAK_LOG);
+        blocks.put("5,66,5", Material.SHORT_GRASS);
+        ChunkSnapshot chunk = chunk(2, -1, blocks);
+        // The height is of the highest block that stops movement: the ground, or the log
+        Mockito.when(chunk.getHighestBlockYAt(Mockito.anyInt(), Mockito.anyInt())).thenReturn(63);
+        Mockito.when(chunk.getHighestBlockYAt(3, 4)).thenReturn(64);
+        Mockito.when(chunk.getHighestBlockYAt(0, 0)).thenReturn(64);
+        Mockito.when(chunk.getHighestBlockYAt(5, 5)).thenReturn(65);
+        Mockito.when(chunk.getBlockData(Mockito.anyInt(), Mockito.anyInt(), Mockito.anyInt()))
+                .thenReturn(Mockito.mock(org.bukkit.block.data.BlockData.class));
+        List<SurfacePlants.Plant> plants = SurfacePlants.find(List.of(chunk), 60, 320);
+        // The two halves of the rose bush, lower first, and the grass that grows on the log
+        assertEquals(3, plants.size());
+        assertEquals(List.of(35, 65, -12), List.of(plants.get(0).x(), plants.get(0).y(), plants.get(0).z()));
+        assertEquals(Material.GRASS_BLOCK, plants.get(0).below());
+        assertEquals(66, plants.get(1).y());
+        assertEquals(Material.ROSE_BUSH, plants.get(1).below());
+        assertEquals(Material.OAK_LOG, plants.get(2).below());
+    }
 }

@@ -337,6 +337,7 @@ The structure appears on the land so you can see how it sits, and it is listed w
 Tab offers the names: the five kinds of village, `mansion`, `pillager_outpost`, `ancient_city`, `trial_chambers`, `igloo`, `shipwreck`, the ocean ruins, the ruined portals, `trail_ruins`, the abandoned camps and, in the Nether, `bastion_remnant` and `nether_fossil`. It takes a few seconds, because the land around is loaded first.
 
 * A whole structure becomes part of the land, so every box has it. Boxed remembers where it is, so players are told when they are in it, and which monsters came with it, such as a mansion's evokers. The workshop is too peaceful to keep monsters, so they are put in each box when it is made.
+* Grass, flowers and snow are taken off the land around the place first and put back afterwards wherever nothing was built. The game lays a village's paths on whatever is on top, and would otherwise lay them on the grass, a block too high.
 * It cannot be turned, mirrored or sized. The game decides.
 * The game may refuse: some structures only fit certain land. Try another place.
 * It can only be done in the workshop. A box in the game world is a copy of land, and the game needs the real thing to build on.
