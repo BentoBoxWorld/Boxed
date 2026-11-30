@@ -17,6 +17,9 @@
 #   nether-centre - the same for the Nether. A fortress cannot be placed like other
 #                structures, so the Nether has to be taken from a place that has one.
 #                /boxadmin areas find lists places that do.
+#   end-centre - the same for the End. Leave it out: 0,0 is the main island, where the
+#                dragon is, and it is the same in every seed. The End is only made when
+#                world.end.generate is true in config.yml.
 #   biomes     - the file that says which biomes are placed around the middle of the area.
 #                biomes.yml is the original style. The biomes folder has others, for
 #                example biomes/natural.yml, and you can add your own there.

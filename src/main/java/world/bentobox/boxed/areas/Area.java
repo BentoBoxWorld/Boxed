@@ -1,5 +1,7 @@
 package world.bentobox.boxed.areas;
 
+import org.bukkit.World.Environment;
+
 /**
  * A kind of land that boxes can be made in. Every box in an area has the same land.
  *
@@ -17,11 +19,23 @@ package world.bentobox.boxed.areas;
  * @param centreZ block z in the overworld seed world that the middle of every box is taken from
  * @param netherCentreX block x in the Nether seed world that the middle of every box is taken from
  * @param netherCentreZ block z in the Nether seed world that the middle of every box is taken from
+ * @param endCentreX block x in the End seed world that the middle of every box is taken from.
+ *                   0,0 is the middle of the main island, where the dragon is fought.
+ * @param endCentreZ block z in the End seed world that the middle of every box is taken from
  * @author tastybento
  */
 public record Area(String id, long seed, String biomes, String structures, int row, boolean enabled,
         String requires, int unlockSize, int centreX, int centreZ,
-        int netherCentreX, int netherCentreZ) {
+        int netherCentreX, int netherCentreZ, int endCentreX, int endCentreZ) {
+
+    /**
+     * An area whose End is the main island.
+     */
+    public Area(String id, long seed, String biomes, String structures, int row, boolean enabled, String requires,
+            int unlockSize, int centreX, int centreZ, int netherCentreX, int netherCentreZ) {
+        this(id, seed, biomes, structures, row, enabled, requires, unlockSize, centreX, centreZ, netherCentreX,
+                netherCentreZ, 0, 0);
+    }
 
     /**
      * Name of the area that always exists
@@ -41,6 +55,32 @@ public record Area(String id, long seed, String biomes, String structures, int r
      * @return name of the seed world this area's land is generated in
      */
     public String seedWorldName(String worldName, boolean nether) {
-        return worldName + "/seed" + (isDefault() ? "" : "_" + id) + (nether ? "_nether" : "");
+        return seedWorldName(worldName, nether ? Environment.NETHER : Environment.NORMAL);
+    }
+
+    /**
+     * @param worldName name of the game overworld
+     * @param env which of the area's seed worlds
+     * @return name of the seed world this area's land is generated in
+     */
+    public String seedWorldName(String worldName, Environment env) {
+        String end = switch (env) {
+        case NETHER -> "_nether";
+        case THE_END -> "_the_end";
+        default -> "";
+        };
+        return worldName + "/seed" + (isDefault() ? "" : "_" + id) + end;
+    }
+
+    /**
+     * @param env environment
+     * @return block x and z in that seed world that the middle of every box is taken from
+     */
+    public int[] centre(Environment env) {
+        return switch (env) {
+        case NETHER -> new int[] { netherCentreX, netherCentreZ };
+        case THE_END -> new int[] { endCentreX, endCentreZ };
+        default -> new int[] { centreX, centreZ };
+        };
     }
 }
