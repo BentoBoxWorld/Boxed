@@ -791,10 +791,8 @@ public class WorkshopManager {
      */
     private StarterBounty getBounty(Workshop w) {
         Area area = w.getArea() == null ? null : addon.getAreas().getArea(w.getArea());
-        if (area == null) {
-            area = addon.getAreas().getDefaultArea();
-        }
-        return area == null ? StarterBounty.NONE : new BoxHeight(addon).getBounty(area, StarterBounty.NEAR_SIGN);
+        return new BoxHeight(addon).getBounty(area == null ? addon.getAreas().getDefaultArea() : area,
+                StarterBounty.NEAR_SIGN);
     }
 
     private static Workshop.Spot unscored(Candidate c) {
