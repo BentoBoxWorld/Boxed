@@ -44,6 +44,7 @@ import world.bentobox.bentobox.blueprints.BundleAvailability;
 import world.bentobox.bentobox.blueprints.dataobjects.BlueprintBundle;
 import world.bentobox.bentobox.database.objects.Island;
 import world.bentobox.bentobox.hooks.WorldManagementHook;
+import world.bentobox.bentobox.managers.BlueprintsManager;
 import world.bentobox.bentobox.managers.island.NewIslandLocationStrategy;
 import world.bentobox.boxed.advancements.BuiltInAdvancements;
 import world.bentobox.boxed.areas.Area;
@@ -766,6 +767,28 @@ public class Boxed extends GameModeAddon {
         // Register generators for worlds with multiverse etc.
         this.log("Registering Boxed worlds with other plugins (if applicable)...");
         generatorMap.keySet().forEach(this::registerToWorldManagementPlugins);
+        forgetMissingEndBlueprints();
+    }
+
+    /**
+     * Boxed's bundles used to name an End blueprint that does not exist, which did no harm
+     * while there was no End. Nothing is pasted in the End, so the name is taken out of any
+     * bundle that still has it. An End blueprint that an admin has really made is left alone.
+     */
+    private void forgetMissingEndBlueprints() {
+        BlueprintsManager manager = getPlugin().getBlueprintsManager();
+        if (manager == null) {
+            return;
+        }
+        manager.getBlueprintBundles(this).values().forEach(bundle -> {
+            String name = bundle.getBlueprint(Environment.THE_END);
+            if (name != null && !manager.getBlueprints(this).containsKey(name)) {
+                bundle.clearBlueprint(Environment.THE_END);
+                manager.saveBlueprintBundle(this, bundle);
+                log("Took the End blueprint '" + name + "', which does not exist, out of blueprint bundle "
+                        + bundle.getUniqueId());
+            }
+        });
     }
 
     /**

@@ -8,8 +8,7 @@
   "requirePermission": false,
   "blueprints": {
     "NORMAL": "island",
-    "NETHER": "nether",
-    "THE_END": "bedrock"
+    "NETHER": "nether"
   },
   "slot": 0
 }

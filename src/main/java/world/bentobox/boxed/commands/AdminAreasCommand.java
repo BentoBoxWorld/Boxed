@@ -136,7 +136,8 @@ public class AdminAreasCommand extends CompositeCommand {
         if (source != null) {
             bundle.setIcon(source.getIcon());
             for (World.Environment env : World.Environment.values()) {
-                if (source.getBlueprint(env) != null) {
+                // Nothing is pasted in the End: its land is the whole of it
+                if (env != World.Environment.THE_END && source.getBlueprint(env) != null) {
                     blueprints.put(env, source.getBlueprint(env));
                 }
             }
