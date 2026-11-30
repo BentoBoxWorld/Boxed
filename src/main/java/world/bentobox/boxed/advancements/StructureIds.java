@@ -2,6 +2,7 @@ package world.bentobox.boxed.advancements;
 
 import java.util.LinkedHashSet;
 import java.util.Locale;
+import java.util.Optional;
 import java.util.Set;
 
 /**
@@ -33,12 +34,8 @@ public final class StructureIds {
         String[] parts = name.split("/");
         Set<String> ids = new LinkedHashSet<>();
         switch (parts[0]) {
-        case "village" -> {
-            // village/common is shared by every kind of village
-            if (parts.length > 1 && !parts[1].equals("common")) {
-                ids.add("village_" + parts[1]);
-            }
-        }
+        // village/common is shared by every kind of village, and belongs to none
+        case "village" -> villageKind(parts).ifPresent(kind -> ids.add("village_" + kind));
         case "underwater_ruin" -> ids.add(name.contains("warm") ? "ocean_ruin_warm" : "ocean_ruin_cold");
         case "woodland_mansion" -> ids.add("mansion");
         case "bastion" -> {
@@ -60,5 +57,9 @@ public final class StructureIds {
         default -> ids.add(parts[0]);
         }
         return ids;
+    }
+
+    private static Optional<String> villageKind(String[] parts) {
+        return parts.length > 1 && !parts[1].equals("common") ? Optional.of(parts[1]) : Optional.empty();
     }
 }

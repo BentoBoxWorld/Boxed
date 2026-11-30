@@ -457,12 +457,6 @@ public class NewAreaListener implements Listener {
     }
 
     /**
-     * Gives a player all advancements that have the specified string as a named criteria.
-     * 
-     * @param player The player to award.
-     * @param string The advancement criteria string.
-     */
-    /**
      * Grants what a player earns by being in a structure. This is looked for on every step
      * a player takes inside one, so it is only done once for each player and structure
      * until the server restarts.
@@ -481,6 +475,12 @@ public class NewAreaListener implements Listener {
         }
     }
 
+    /**
+     * Gives a player all advancements that have the specified string as a named criteria.
+     * 
+     * @param player The player to award.
+     * @param string The advancement criteria string.
+     */
     private void giveAdvFromCriteria(Player player, String string) {
         // Give every advancement that requires a bastion
         Bukkit.advancementIterator().forEachRemaining(ad -> {

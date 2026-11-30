@@ -434,15 +434,15 @@ public class Boxed extends GameModeAddon {
     }
 
     /**
-     * @return the workshop, where admins make new areas
-     */
-    /**
      * @return the advancements that come with Boxed, or null if Boxed has not been enabled
      */
     public BuiltInAdvancements getBuiltIn() {
         return builtIn;
     }
 
+    /**
+     * @return the workshop, where admins make new areas
+     */
     public WorkshopManager getWorkshop() {
         return workshop;
     }
