@@ -139,6 +139,10 @@ public class AreaCheck {
             String name = id.substring(id.indexOf(':') + 1);
             int score = adv != null && adv.contains(name) ? adv.getInt(name) : unlisted;
             scores.put(id, Boolean.TRUE.equals(isRoot) ? root : score);
+            // A listed name was taken above for one of the game's own. It is this one instead.
+            if (!id.startsWith("minecraft:") && !builtIn.containsKey("minecraft:" + name)) {
+                scores.remove("minecraft:" + name);
+            }
         });
         return scores;
     }

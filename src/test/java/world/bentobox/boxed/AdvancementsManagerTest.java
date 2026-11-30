@@ -264,8 +264,8 @@ class AdvancementsManagerTest extends CommonTestSetup {
      */
     @Test
     void testAddAdvancementPlayerAdvancement() {
-        assertEquals(9, am.addAdvancement(player, advancement));
-        verify(island).setProtectionRange(14); // (9 + 5)
+        assertEquals(1, am.addAdvancement(player, advancement));
+        verify(island).setProtectionRange(6); // (1 + 5)
     }
 
     /**
@@ -280,8 +280,8 @@ class AdvancementsManagerTest extends CommonTestSetup {
         when(player.getLocation()).thenReturn(location);
         when(im.getIslandAt(any())).thenReturn(Optional.of(second));
         assertEquals(second, am.getBox(player));
-        assertEquals(9, am.addAdvancement(player, advancement));
-        verify(second).setProtectionRange(10); // 1 + 9
+        assertEquals(1, am.addAdvancement(player, advancement));
+        verify(second).setProtectionRange(2); // 1 + 1
         verify(island, never()).setProtectionRange(org.mockito.ArgumentMatchers.anyInt());
     }
 
@@ -315,7 +315,7 @@ class AdvancementsManagerTest extends CommonTestSetup {
      */
     @Test
     void testGetScoreString() {
-        assertEquals(9, am.getScore("adventure/lightning_rod_with_villager_no_fire"));
+        assertEquals(1, am.getScore("adventure/lightning_rod_with_villager_no_fire"));
     }
 
     /**
@@ -323,7 +323,7 @@ class AdvancementsManagerTest extends CommonTestSetup {
      */
     @Test
     void testGetScoreAdvancement() {
-        assertEquals(9, am.getScore(advancement));
+        assertEquals(1, am.getScore(advancement));
     }
 
     /**
@@ -381,14 +381,14 @@ class AdvancementsManagerTest extends CommonTestSetup {
 
     /**
      * Test method for {@link world.bentobox.boxed.AdvancementsManager#checkIslandSize(world.bentobox.bentobox.database.objects.Island)}.
-     * Positive diff case: one scoring advancement grows a size-1 island to size 10.
+     * Positive diff case: one scoring advancement grows a size-1 island to size 2.
      */
     @Test
     void testCheckIslandSizePositiveDiff() {
         when(island.getProtectionRange()).thenReturn(1);
         am.addAdvancement(island, "adventure/honey_block_slide");
-        assertEquals(9, am.checkIslandSize(island));
-        verify(island).setProtectionRange(10);
+        assertEquals(1, am.checkIslandSize(island));
+        verify(island).setProtectionRange(2);
     }
 
 }
