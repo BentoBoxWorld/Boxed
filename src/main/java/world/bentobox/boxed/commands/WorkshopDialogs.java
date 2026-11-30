@@ -26,6 +26,7 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.event.ClickCallback;
 import world.bentobox.bentobox.api.localization.TextVariables;
 import world.bentobox.bentobox.api.user.User;
+import world.bentobox.bentobox.util.Util;
 import world.bentobox.boxed.Boxed;
 import world.bentobox.boxed.areas.Area;
 import world.bentobox.boxed.workshop.AreaMaker;
@@ -138,12 +139,14 @@ final class WorkshopDialogs {
         List<DialogInput> inputs = new ArrayList<>();
         for (AdminAreasStructuresCommand.Offer offer : offers) {
             String importance = offer.rating().importance().name().toLowerCase(Locale.ENGLISH);
-            Component label = user.getTranslationAsComponent(AUTO + "label-" + importance, "[group]",
-                    offer.group().replace('_', ' '), TextVariables.NUMBER,
-                    String.valueOf(offer.rating().essential() + offer.rating().optional()), "[placed]",
+            // Short, so that the whole of it and the number fit on the slider: the colour says
+            // what it does for the score, and the body of the dialog says what the colours mean
+            Component label = user.getTranslationAsComponent(
+                    AUTO + (offer.placed() > 0 ? "label-placed-" : "label-") + importance, "[group]",
+                    Util.prettifyText(offer.group().replace("_remnant", "")), "[placed]",
                     String.valueOf(offer.placed()));
             inputs.add(DialogInput.numberRange(key(offer.group()), label, 0F, AUTO_MOST).step(1F).initial(0F)
-                    .width(300).build());
+                    .width(220).build());
         }
         DialogBase base = DialogBase.builder(user.getTranslationAsComponent(AUTO + "title", NO_VARIABLES))
                 .canCloseWithEscape(true)

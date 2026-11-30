@@ -19,6 +19,8 @@ import java.util.concurrent.CompletableFuture;
 import java.util.function.IntConsumer;
 import java.util.stream.Stream;
 
+import org.apache.logging.log4j.Level;
+import org.apache.logging.log4j.LogManager;
 import org.bukkit.Bukkit;
 import org.bukkit.Chunk;
 import org.bukkit.ChunkSnapshot;
@@ -108,6 +110,7 @@ public class WorkshopManager {
     /**
      * Section of a structures file that lists whole structures, and the one for their monsters
      */
+    private static final String CHUNK_LOGGER = "net.minecraft.world.level.chunk.ChunkAccess";
     public static final String WHOLE = "whole";
     public static final String MOBS = "mobs";
     /**
@@ -574,6 +577,7 @@ public class WorkshopManager {
         // less peaceful for the moment it takes to see which they are and where
         List<WholeStructure.Mob> monsters = new ArrayList<>();
         world.setDifficulty(Difficulty.EASY);
+        Level before0 = quieten(Level.ERROR);
         try {
             // There is no other way to ask the game to do this than its own command
             Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "execute in " + world.getKey()
@@ -586,6 +590,7 @@ public class WorkshopManager {
                 }
             }
         } finally {
+            quieten(before0);
             world.setDifficulty(Difficulty.PEACEFUL);
             // Back go the plants, wherever nothing was built
             int back = SurfacePlants.restore(world, plants);
@@ -630,6 +635,29 @@ public class WorkshopManager {
             }
         }
         return chunks;
+    }
+
+    /**
+     * Building a structure on finished land makes the game warn, once for every block that
+     * would have been tidied up later in a new chunk ("Trying to mark a block for post
+     * processing"), which can be hundreds of lines. They mean nothing here, so they are
+     * turned off while the game builds.
+     * @param level the level to log chunk messages at, or null to leave it
+     * @return the level it was at, or null if it could not be changed
+     */
+    private static Level quieten(@Nullable Level level) {
+        if (level == null) {
+            return null;
+        }
+        try {
+            Level was = LogManager.getLogger(CHUNK_LOGGER).getLevel();
+            // The server has this class, but it is not something a plugin is built against
+            Class.forName("org.apache.logging.log4j.core.config.Configurator")
+                    .getMethod("setLevel", String.class, Level.class).invoke(null, CHUNK_LOGGER, level);
+            return was;
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            return null;
+        }
     }
 
     private static Map<Long, ChunkSnapshot> snapshots(World world, List<int[]> chunks) {
