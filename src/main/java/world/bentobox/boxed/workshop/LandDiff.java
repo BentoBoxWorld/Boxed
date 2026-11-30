@@ -3,6 +3,7 @@ package world.bentobox.boxed.workshop;
 import java.util.Map;
 
 import org.bukkit.ChunkSnapshot;
+import org.bukkit.Material;
 import org.eclipse.jdt.annotation.Nullable;
 
 /**
@@ -27,7 +28,9 @@ final class LandDiff {
     }
 
     /**
-     * Finds the smallest box that holds every block that changed. Can run on any thread.
+     * Finds the smallest box that holds every block that changed. A plant or part of a tree
+     * that has gone does not count: those are taken off the land before the game builds, and
+     * not all of them go back. Can run on any thread.
      * @param before the chunks as they were, by {@link #key(int, int)}
      * @param after the same chunks as they are now
      * @param minY lowest block y of the world
@@ -65,7 +68,10 @@ final class LandDiff {
         int[] box = found;
         for (int x = 0; x < 16; x++) {
             for (int z = 0; z < 16; z++) {
-                if (was.getBlockType(x, y, z) != now.getBlockType(x, y, z)) {
+                Material before = was.getBlockType(x, y, z);
+                Material after = now.getBlockType(x, y, z);
+                // Something that grew there and has gone is not something that was built
+                if (before != after && !(after.isAir() && SurfacePlants.kindOf(before) != null)) {
                     box = grow(box, (now.getX() << 4) + x, y, (now.getZ() << 4) + z);
                 }
             }
