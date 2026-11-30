@@ -436,6 +436,9 @@ public class AdminAreasCommand extends CompositeCommand {
                     List<String> dry = ReachReport.dryPoints(outcome.curve(), start);
                     lines.addAll(dry.isEmpty() ? List.of("  nowhere: there is always something within reach")
                             : dry.stream().map(d -> "  " + d).toList());
+                    lines.add("");
+                    lines.add("== The box size at which each advancement comes within reach ==");
+                    lines.addAll(ReachReport.reachLines(outcome.reach()));
                     Files.write(report.toPath(), lines);
                     // The curve on its own, for a spreadsheet or a chart
                     Files.write(new File(report.getParentFile(), "reach-curve.csv").toPath(),

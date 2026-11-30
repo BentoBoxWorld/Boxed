@@ -191,6 +191,7 @@ and writes the full report to `areas/<area>/reachability.txt`. The report lists:
 * the advancements that were still out of reach when the box stopped growing, with what was missing and the box size at which it first appears,
 * the advancements that are impossible in the area, with the reason,
 * the box size at which each biome, mob and structure first comes into the box,
+* the box size at which each advancement comes within reach, nearest first. The ones at size 1 are there for the taking in a new box,
 * where a box would run dry: the sizes at which everything within reach has been earned and the next advancement is some way off.
 
 It also writes `areas/<area>/reach-curve.csv`: for each box size, how many advancements are within reach of a box that big and what they score. Open it in a spreadsheet and chart it against the box size to see where there is plenty to do and where there is little. The curve depends only on where things are in the land, not on the scores.

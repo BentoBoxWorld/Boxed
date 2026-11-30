@@ -35,9 +35,11 @@ public class AreaCheck {
      * @param fromBounty the advancements that can be earned with the starter blueprint alone,
      *                   without anything from the land
      * @param curve how much comes within reach as a box grows
+     * @param reach the box size at which each scored advancement comes within reach. Ones
+     *              that never do are left out.
      */
     public record Outcome(LandSurvey survey, GrowthSimulator.Result result, String summary, StarterBounty bounty,
-            List<String> fromBounty, List<ReachSizes.Step> curve) {
+            List<String> fromBounty, List<ReachSizes.Step> curve, Map<String, Integer> reach) {
     }
 
     private final Template normal;
@@ -103,8 +105,15 @@ public class AreaCheck {
         survey.addStructures(structures.getConfigurationSection("nether"), true);
         requirements.applyTo(survey);
         GrowthSimulator.Result result = new GrowthSimulator(survey, requirements, scores, startSize).run();
-        return new Outcome(survey, result, ReachReport.summary(result), starter, fromBounty(),
-                new ReachSizes(survey, requirements).curve(scores));
+        ReachSizes sizes = new ReachSizes(survey, requirements);
+        Map<String, Integer> reach = new HashMap<>();
+        scores.forEach((advancement, score) -> {
+            if (score > 0 && sizes.sizeOf(advancement) != ReachSizes.NEVER) {
+                reach.put(advancement, sizes.sizeOf(advancement));
+            }
+        });
+        return new Outcome(survey, result, ReachReport.summary(result), starter, fromBounty(), sizes.curve(scores),
+                reach);
     }
 
     /**

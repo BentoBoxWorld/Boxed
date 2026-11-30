@@ -96,6 +96,24 @@ public final class ReachReport {
     }
 
     /**
+     * Lists the advancements by the box size at which they come within reach, nearest first.
+     * The ones at the top are there for the taking in a new box.
+     * @param reach the size for each advancement
+     * @return a line for each box size, with the advancements that come within reach at it
+     */
+    public static List<String> reachLines(Map<String, Integer> reach) {
+        Map<Integer, List<String>> bySize = new java.util.TreeMap<>();
+        reach.forEach((advancement, size) -> bySize.computeIfAbsent(size, k -> new ArrayList<>()).add(advancement));
+        List<String> out = new ArrayList<>();
+        bySize.forEach((size, list) -> {
+            list.sort(Comparator.naturalOrder());
+            out.add("Size " + size + " (" + list.size() + "):");
+            list.forEach(a -> out.add("  " + a));
+        });
+        return out;
+    }
+
+    /**
      * Describes where a box would run dry: the sizes at which everything within reach has
      * been earned and the next advancement is some way off.
      * @param curve the curve
