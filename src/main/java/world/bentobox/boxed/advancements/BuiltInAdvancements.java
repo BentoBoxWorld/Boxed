@@ -57,6 +57,7 @@ public class BuiltInAdvancements implements Listener {
     private static final String TAGS = "tags/";
     private static final String CRITERION = "boxed";
     private static final String PARENT = "parent";
+    private static final String STRUCTURES = "structures";
     private static final String NAMESPACE = "bentobox";
     /**
      * Advancements that the game cannot give without a data pack, because they depend on the
@@ -72,6 +73,19 @@ public class BuiltInAdvancements implements Listener {
     private static final String BASTION_LOOT = "chests/bastion_";
 
     private final Boxed addon;
+    /**
+     * The criteria of Boxed's advancements that ask for the player to be in a structure, by
+     * the structure's name
+     */
+    private final Map<String, List<StructureCriterion>> structureCriteria = new HashMap<>();
+
+    /**
+     * A criterion that asks for the player to be in a structure.
+     * @param advancement the advancement
+     * @param criterion name of the criterion
+     */
+    record StructureCriterion(NamespacedKey advancement, String criterion) {
+    }
 
     /**
      * @param addon Boxed
@@ -133,7 +147,67 @@ public class BuiltInAdvancements implements Listener {
             }
         });
         Map<NamespacedKey, String> kept = remove(found, removed(addon), addon::logWarning);
+        structureCriteria.clear();
+        structureCriteria.putAll(findStructureCriteria(kept));
         return register(prepare(kept, tags, addon::logWarning));
+    }
+
+    /**
+     * Finds the criteria that ask for the player to be in a structure. The game cannot tell
+     * that a player is in a structure that was placed in a box, so Boxed grants these.
+     * @param advancements the text of each advancement
+     * @return the criteria, by the name of the structure without its namespace
+     */
+    static Map<String, List<StructureCriterion>> findStructureCriteria(Map<NamespacedKey, String> advancements) {
+        Map<String, List<StructureCriterion>> found = new HashMap<>();
+        advancements.forEach((key, text) -> {
+            if (!text.contains(STRUCTURES)) {
+                return;
+            }
+            try {
+                JsonObject criteria = JsonParser.parseString(text).getAsJsonObject().getAsJsonObject("criteria");
+                criteria.asMap().forEach((name, criterion) -> structuresIn(criterion).forEach(id -> found
+                        .computeIfAbsent(id, k -> new ArrayList<>()).add(new StructureCriterion(key, name))));
+            } catch (JsonSyntaxException | IllegalStateException | ClassCastException | NullPointerException _) {
+                // Reported when the advancement is made ready
+            }
+        });
+        return found;
+    }
+
+    private static Set<String> structuresIn(JsonElement element) {
+        Set<String> ids = new HashSet<>();
+        if (element.isJsonArray()) {
+            element.getAsJsonArray().forEach(e -> ids.addAll(structuresIn(e)));
+        } else if (element.isJsonObject()) {
+            element.getAsJsonObject().asMap().forEach((key, value) -> {
+                if (key.equals(STRUCTURES)) {
+                    (value.isJsonArray() ? value.getAsJsonArray().asList() : List.of(value)).stream()
+                            .filter(JsonElement::isJsonPrimitive)
+                            .forEach(v -> ids.add(v.getAsString().replaceFirst("^minecraft:", "")));
+                } else {
+                    ids.addAll(structuresIn(value));
+                }
+            });
+        }
+        return ids;
+    }
+
+    /**
+     * Grants the criteria of Boxed's advancements that ask for the player to be in a structure.
+     * @param player the player, who is in a structure that was placed in their box
+     * @param structure the name advancements use for the structure, for example village_plains
+     */
+    public void awardStructure(Player player, String structure) {
+        for (StructureCriterion c : structureCriteria.getOrDefault(structure, List.of())) {
+            Advancement advancement = Bukkit.getAdvancement(c.advancement());
+            if (advancement != null) {
+                AdvancementProgress progress = player.getAdvancementProgress(advancement);
+                if (!progress.isDone()) {
+                    progress.awardCriteria(c.criterion());
+                }
+            }
+        }
     }
 
     /**

@@ -7,6 +7,9 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.UUID;
+import java.util.Set;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
@@ -56,6 +59,7 @@ import world.bentobox.bentobox.database.objects.Island;
 import world.bentobox.bentobox.util.Pair;
 import world.bentobox.bentobox.util.Util;
 import world.bentobox.boxed.Boxed;
+import world.bentobox.boxed.advancements.StructureIds;
 import world.bentobox.boxed.objects.BoxedJigsawBlock;
 import world.bentobox.boxed.objects.BoxedStructureBlock;
 import world.bentobox.boxed.objects.IslandStructures;
@@ -81,6 +85,10 @@ public class NewAreaListener implements Listener {
             "shipwreck", "stronghold", "swamp_hut", "trial_chambers", "village_desert", "village_plains", "village_savanna",
             "village_snowy", "village_taiga");
     private final Boxed addon;
+    /**
+     * The structures each player has already been given the advancements for
+     */
+    private final Map<UUID, Set<String>> awarded = new HashMap<>();
     /**
      * Queue for structures whose chunk is loaded and that will be placed in the next ticks
      */
@@ -439,9 +447,11 @@ public class NewAreaListener implements Listener {
         Map<BoundingBox, String> structures = to.getWorld().getEnvironment().equals(Environment.NETHER)
                 ? is.getNetherStructureBoundingBoxMap()
                 : is.getStructureBoundingBoxMap();
+        boolean nether = to.getWorld().getEnvironment().equals(Environment.NETHER);
         for (Map.Entry<BoundingBox, String> en : structures.entrySet()) {
             if (en.getKey().contains(to.toVector())) {
-                STRUCTURES.stream().filter(en.getValue()::startsWith).forEach(s -> giveAdvFromCriteria(player, s));
+                // A piece is called village/plains/..., and advancements ask for village_plains
+                StructureIds.of(en.getValue(), nether).forEach(id -> awardStructure(player, id));
             }
         }
     }
@@ -452,6 +462,25 @@ public class NewAreaListener implements Listener {
      * @param player The player to award.
      * @param string The advancement criteria string.
      */
+    /**
+     * Grants what a player earns by being in a structure. This is looked for on every step
+     * a player takes inside one, so it is only done once for each player and structure
+     * until the server restarts.
+     */
+    private void awardStructure(Player player, String id) {
+        if (!awarded.computeIfAbsent(player.getUniqueId(), k -> new HashSet<>()).add(id)) {
+            return;
+        }
+        // The game's own advancements name the criterion after the structure
+        if (STRUCTURES.contains(id)) {
+            giveAdvFromCriteria(player, id);
+        }
+        // Boxed's own name it anything, so they are found by what they ask for
+        if (addon.getBuiltIn() != null) {
+            addon.getBuiltIn().awardStructure(player, id);
+        }
+    }
+
     private void giveAdvFromCriteria(Player player, String string) {
         // Give every advancement that requires a bastion
         Bukkit.advancementIterator().forEachRemaining(ad -> {
