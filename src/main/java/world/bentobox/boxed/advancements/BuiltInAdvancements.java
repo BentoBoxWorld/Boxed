@@ -56,6 +56,7 @@ public class BuiltInAdvancements implements Listener {
 
     private static final String TAGS = "tags/";
     private static final String CRITERION = "boxed";
+    private static final String PARENT = "parent";
     private static final String NAMESPACE = "bentobox";
     /**
      * Advancements that the game cannot give without a data pack, because they depend on the
@@ -176,8 +177,27 @@ public class BuiltInAdvancements implements Listener {
                 gone.add(key.toString());
             }
         });
-        // The first of a tab stays if anything in the tab does
-        for (NamespacedKey key : found.keySet()) {
+        keepFirstOfTabs(found.keySet(), parents, gone, warn);
+        Map<NamespacedKey, String> kept = new HashMap<>();
+        found.forEach((key, text) -> {
+            if (!gone.contains(key.toString())) {
+                String parent = parents.get(key.toString());
+                String ancestor = parent;
+                while (ancestor != null && gone.contains(ancestor)) {
+                    ancestor = parents.get(ancestor);
+                }
+                kept.put(key, parent == null || parent.equals(ancestor) ? text : withParent(text, ancestor));
+            }
+        });
+        return kept;
+    }
+
+    /**
+     * The first advancement of a tab stays if anything in the tab does.
+     */
+    private static void keepFirstOfTabs(Set<NamespacedKey> all, Map<String, String> parents, Set<String> gone,
+            Consumer<String> warn) {
+        for (NamespacedKey key : all) {
             String id = key.toString();
             String top = id;
             while (parents.containsKey(top)) {
@@ -188,24 +208,11 @@ public class BuiltInAdvancements implements Listener {
                         + " is still in the tab");
             }
         }
-        Map<NamespacedKey, String> kept = new HashMap<>();
-        found.forEach((key, text) -> {
-            if (gone.contains(key.toString())) {
-                return;
-            }
-            String parent = parents.get(key.toString());
-            String ancestor = parent;
-            while (ancestor != null && gone.contains(ancestor)) {
-                ancestor = parents.get(ancestor);
-            }
-            kept.put(key, parent == null || parent.equals(ancestor) ? text : withParent(text, ancestor));
-        });
-        return kept;
     }
 
     private static String parentOf(String json) {
         try {
-            JsonElement parent = JsonParser.parseString(json).getAsJsonObject().get("parent");
+            JsonElement parent = JsonParser.parseString(json).getAsJsonObject().get(PARENT);
             return parent == null ? null : parent.getAsString();
         } catch (JsonSyntaxException | IllegalStateException _) {
             // Reported when the advancement is made ready
@@ -215,7 +222,7 @@ public class BuiltInAdvancements implements Listener {
 
     private static String withParent(String json, String parent) {
         JsonObject object = JsonParser.parseString(json).getAsJsonObject();
-        object.addProperty("parent", parent);
+        object.addProperty(PARENT, parent);
         return object.toString();
     }
 
@@ -234,7 +241,7 @@ public class BuiltInAdvancements implements Listener {
         found.forEach((key, text) -> {
             try {
                 String json = tags.apply(text);
-                JsonElement parent = JsonParser.parseString(json).getAsJsonObject().get("parent");
+                JsonElement parent = JsonParser.parseString(json).getAsJsonObject().get(PARENT);
                 ready.put(key, json);
                 if (parent != null) {
                     parents.put(key, NamespacedKey.fromString(parent.getAsString()));

@@ -100,7 +100,7 @@ class BuiltInAdvancementsTest {
     }
 
     @Test
-    void testEveryRemovedAdvancementInTheShippedFileExists() throws IOException {
+    void testEveryRemovedAdvancementInTheShippedFileExists() {
         org.bukkit.configuration.file.YamlConfiguration config = org.bukkit.configuration.file.YamlConfiguration
                 .loadConfiguration(new File("src/main/resources/advancements.yml"));
         for (String id : config.getStringList("removed")) {
