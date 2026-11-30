@@ -17,7 +17,8 @@
 #   after:<advancement>      another advancement earned first
 #   size:<number>            a box of at least this size
 #   never:<reason>           cannot be done in Boxed
-#   set:<name>               every need in the named set under 'sets'
+#   set:<name>               every need in the named set under 'sets'. A set that is a single
+#                            need can also be one of several ways: block:chest || set:wood
 # Names can be separated by | to mean any of them, and can use * as a wildcard.
 # Add *<number> to ask for that many, e.g. block:iron_ore|deepslate_iron_ore*3
 # Put || between whole needs to mean either one will do.
@@ -85,10 +86,6 @@ provides:
   - biome:mushroom_fields -> entity:mooshroom
   - biome:snowy_plains|ice_spikes|frozen_ocean|deep_frozen_ocean -> entity:polar_bear
   - block:bee_nest|beehive -> entity:bee
-  - block:short_grass|tall_grass -> entity:cow
-  - block:short_grass|tall_grass -> entity:sheep
-  - block:short_grass|tall_grass -> entity:pig
-  - block:short_grass|tall_grass -> entity:chicken
   - nether-biome:nether_wastes|soul_sand_valley|basalt_deltas -> nether-entity:ghast
   - nether-biome:nether_wastes|crimson_forest -> nether-entity:piglin
   - nether-biome:crimson_forest -> nether-entity:hoglin
@@ -536,3 +533,1525 @@ advancements:
     - never:there is no End in Boxed
   end/respawn_dragon:
     - never:there is no End in Boxed
+
+  # ---------------------------------------------------------------------------------------
+  # Boxed's own advancements. These entries were worked out by tools/derive_requirements.py
+  # from what each advancement asks for, the game's recipes and its loot tables. They take
+  # the simplest way of getting each thing and ignore tools, so treat them as a first guess
+  # and correct any that are wrong. An entry with nothing in it can be earned anywhere.
+  # ---------------------------------------------------------------------------------------
+  bentobox:building/all_slabs:
+    - 'set:copper'
+    - 'block:oak_slab || nether-block:oak_slab || set:wood'
+    - 'block:spruce_slab || nether-block:spruce_slab || set:wood'
+    - 'block:birch_slab || nether-block:birch_slab || set:wood'
+    - 'block:jungle_slab || nether-block:jungle_slab || set:wood'
+    - 'block:acacia_slab || nether-block:acacia_slab || set:wood'
+    - 'block:dark_oak_slab || nether-block:dark_oak_slab || set:wood'
+    - 'block:mangrove_slab || nether-block:mangrove_slab || set:wood'
+    - 'block:crimson_slab || nether-block:crimson_slab || set:wood'
+    - 'block:warped_slab || nether-block:warped_slab || set:wood'
+    - 'block:cobblestone|infested_cobblestone|infested_stone|stone|stone_slab || nether-block:cobblestone|infested_cobblestone|infested_stone|stone|stone_slab'
+    - 'block:cobblestone|infested_cobblestone|infested_stone|smooth_stone|smooth_stone_slab|stone || nether-block:cobblestone|infested_cobblestone|infested_stone|smooth_stone|smooth_stone_slab|stone'
+    - 'block:chiseled_sandstone|sand|sandstone|sandstone_slab || nether-block:chiseled_sandstone|sand|sandstone|sandstone_slab'
+    - 'block:cut_sandstone|cut_sandstone_slab|sand|sandstone || nether-block:cut_sandstone|cut_sandstone_slab|sand|sandstone'
+    - 'block:cobblestone|cobblestone_slab|infested_cobblestone|stone || nether-block:cobblestone|cobblestone_slab|infested_cobblestone|stone'
+    - 'block:brick_slab|bricks|clay || nether-block:brick_slab|bricks|clay'
+    - 'block:cobblestone|infested_cobblestone|infested_stone|infested_stone_bricks|stone|stone_brick_slab|stone_bricks || nether-block:cobblestone|infested_cobblestone|infested_stone|infested_stone_bricks|stone|stone_brick_slab|stone_bricks'
+    - 'block:mud || nether-block:mud'
+    - 'block:fern|hay_block|short_grass|tall_grass|wheat'
+    - 'block:crimson_nylium|nether_brick_slab|nether_bricks|netherrack|warped_nylium || nether-block:crimson_nylium|nether_brick_slab|nether_bricks|netherrack|warped_nylium'
+    - 'block:nether_quartz_ore|quartz_block|quartz_slab || nether-block:nether_quartz_ore|quartz_block|quartz_slab'
+    - 'block:chiseled_red_sandstone|red_sand|red_sandstone|red_sandstone_slab || nether-block:chiseled_red_sandstone|red_sand|red_sandstone|red_sandstone_slab'
+    - 'block:cut_red_sandstone|cut_red_sandstone_slab|red_sand|red_sandstone || nether-block:cut_red_sandstone|cut_red_sandstone_slab|red_sand|red_sandstone'
+    - 'block:purpur_block|purpur_pillar|purpur_slab || nether-block:purpur_block|purpur_pillar|purpur_slab'
+    - 'block:prismarine|prismarine_slab || nether-block:prismarine|prismarine_slab || entity:elder_guardian|guardian'
+    - 'block:prismarine_brick_slab|prismarine_bricks || nether-block:prismarine_brick_slab|prismarine_bricks || entity:elder_guardian|guardian'
+    - 'block:potted_wither_rose|wither_rose || nether-block:potted_wither_rose|wither_rose'
+    - 'entity:elder_guardian|guardian'
+    - 'block:cobblestone|infested_cobblestone|stone || nether-block:cobblestone|infested_cobblestone|stone'
+    - 'block:nether_quartz_ore || nether-block:nether_quartz_ore'
+    - 'block:red_sand|red_sandstone|smooth_red_sandstone|smooth_red_sandstone_slab || nether-block:red_sand|red_sandstone|smooth_red_sandstone|smooth_red_sandstone_slab'
+    - 'block:infested_mossy_stone_bricks|mossy_stone_brick_slab|mossy_stone_bricks || nether-block:infested_mossy_stone_bricks|mossy_stone_brick_slab|mossy_stone_bricks'
+    - 'block:vine || nether-block:vine'
+    - 'block:end_stone_brick_slab|end_stone_bricks || nether-block:end_stone_brick_slab|end_stone_bricks'
+    - 'block:sand|sandstone|smooth_sandstone|smooth_sandstone_slab || nether-block:sand|sandstone|smooth_sandstone|smooth_sandstone_slab'
+    - 'block:nether_quartz_ore|quartz_block|smooth_quartz|smooth_quartz_slab || nether-block:nether_quartz_ore|quartz_block|smooth_quartz|smooth_quartz_slab'
+    - 'block:crimson_nylium|netherrack|warped_nylium || nether-block:crimson_nylium|netherrack|warped_nylium'
+    - 'block:nether_wart || nether-block:nether_wart'
+    - 'block:cobbled_deepslate|cobbled_deepslate_slab|deepslate|infested_deepslate || nether-block:cobbled_deepslate|cobbled_deepslate_slab|deepslate|infested_deepslate'
+    - 'block:deepslate|infested_deepslate|polished_deepslate_slab || nether-block:deepslate|infested_deepslate|polished_deepslate_slab'
+    - 'block:deepslate|deepslate_brick_slab|deepslate_bricks|infested_deepslate || nether-block:deepslate|deepslate_brick_slab|deepslate_bricks|infested_deepslate'
+    - 'block:deepslate|deepslate_tile_slab|deepslate_tiles|infested_deepslate || nether-block:deepslate|deepslate_tile_slab|deepslate_tiles|infested_deepslate'
+    - 'block:blackstone|blackstone_slab || nether-block:blackstone|blackstone_slab'
+    - 'block:blackstone|polished_blackstone_slab || nether-block:blackstone|polished_blackstone_slab'
+    - 'block:blackstone|polished_blackstone_brick_slab || nether-block:blackstone|polished_blackstone_brick_slab'
+    - 'block:cherry_slab || nether-block:cherry_slab || set:wood'
+    - 'block:bamboo_slab || nether-block:bamboo_slab || set:wood'
+    - 'block:bamboo_mosaic|bamboo_mosaic_slab|bamboo_slab || nether-block:bamboo_mosaic|bamboo_mosaic_slab|bamboo_slab || set:wood'
+    - 'block:polished_tuff|tuff|tuff_brick_slab || nether-block:polished_tuff|tuff|tuff_brick_slab'
+    - 'block:polished_tuff|polished_tuff_slab|tuff || nether-block:polished_tuff|polished_tuff_slab|tuff'
+    - 'block:creaking_heart|resin_block|resin_brick_slab|resin_bricks|resin_clump || nether-block:creaking_heart|resin_block|resin_brick_slab|resin_bricks|resin_clump'
+  bentobox:building/all_stairs:
+    - 'set:copper'
+    - 'block:purpur_block|purpur_stairs || nether-block:purpur_block|purpur_stairs'
+    - 'block:cobblestone|cobblestone_stairs|infested_cobblestone|infested_stone|stone || nether-block:cobblestone|cobblestone_stairs|infested_cobblestone|infested_stone|stone'
+    - 'block:brick_stairs|bricks|clay || nether-block:brick_stairs|bricks|clay'
+    - 'block:cobblestone|infested_cobblestone|infested_stone|infested_stone_bricks|stone|stone_brick_stairs|stone_bricks || nether-block:cobblestone|infested_cobblestone|infested_stone|infested_stone_bricks|stone|stone_brick_stairs|stone_bricks'
+    - 'block:mud || nether-block:mud'
+    - 'block:fern|hay_block|short_grass|tall_grass|wheat'
+    - 'block:crimson_nylium|nether_brick_stairs|nether_bricks|netherrack|warped_nylium || nether-block:crimson_nylium|nether_brick_stairs|nether_bricks|netherrack|warped_nylium'
+    - 'block:chiseled_sandstone|cut_sandstone|sand|sandstone|sandstone_stairs || nether-block:chiseled_sandstone|cut_sandstone|sand|sandstone|sandstone_stairs'
+    - 'block:oak_stairs || nether-block:oak_stairs || set:wood'
+    - 'block:spruce_stairs || nether-block:spruce_stairs || set:wood'
+    - 'block:birch_stairs || nether-block:birch_stairs || set:wood'
+    - 'block:jungle_stairs || nether-block:jungle_stairs || set:wood'
+    - 'block:acacia_stairs || nether-block:acacia_stairs || set:wood'
+    - 'block:dark_oak_stairs || nether-block:dark_oak_stairs || set:wood'
+    - 'block:mangrove_stairs || nether-block:mangrove_stairs || set:wood'
+    - 'block:crimson_stairs || nether-block:crimson_stairs || set:wood'
+    - 'block:warped_stairs || nether-block:warped_stairs || set:wood'
+    - 'block:chiseled_quartz_block|nether_quartz_ore|quartz_block|quartz_pillar|quartz_stairs || nether-block:chiseled_quartz_block|nether_quartz_ore|quartz_block|quartz_pillar|quartz_stairs'
+    - 'block:prismarine|prismarine_stairs || nether-block:prismarine|prismarine_stairs || entity:elder_guardian|guardian'
+    - 'block:prismarine_brick_stairs|prismarine_bricks || nether-block:prismarine_brick_stairs|prismarine_bricks || entity:elder_guardian|guardian'
+    - 'block:potted_wither_rose|wither_rose || nether-block:potted_wither_rose|wither_rose'
+    - 'entity:elder_guardian|guardian'
+    - 'block:red_sand|red_sandstone|red_sandstone_stairs || nether-block:red_sand|red_sandstone|red_sandstone_stairs'
+    - 'block:cobblestone|infested_cobblestone|stone || nether-block:cobblestone|infested_cobblestone|stone'
+    - 'block:nether_quartz_ore || nether-block:nether_quartz_ore'
+    - 'block:red_sand|red_sandstone|smooth_red_sandstone|smooth_red_sandstone_stairs || nether-block:red_sand|red_sandstone|smooth_red_sandstone|smooth_red_sandstone_stairs'
+    - 'block:infested_mossy_stone_bricks|mossy_stone_brick_stairs|mossy_stone_bricks || nether-block:infested_mossy_stone_bricks|mossy_stone_brick_stairs|mossy_stone_bricks'
+    - 'block:vine || nether-block:vine'
+    - 'block:end_stone_brick_stairs|end_stone_bricks || nether-block:end_stone_brick_stairs|end_stone_bricks'
+    - 'block:cobblestone|infested_cobblestone|infested_stone|stone|stone_stairs || nether-block:cobblestone|infested_cobblestone|infested_stone|stone|stone_stairs'
+    - 'block:sand|sandstone|smooth_sandstone|smooth_sandstone_stairs || nether-block:sand|sandstone|smooth_sandstone|smooth_sandstone_stairs'
+    - 'block:nether_quartz_ore|quartz_block|smooth_quartz|smooth_quartz_stairs || nether-block:nether_quartz_ore|quartz_block|smooth_quartz|smooth_quartz_stairs'
+    - 'block:crimson_nylium|netherrack|warped_nylium || nether-block:crimson_nylium|netherrack|warped_nylium'
+    - 'block:nether_wart || nether-block:nether_wart'
+    - 'block:cobbled_deepslate|cobbled_deepslate_stairs|deepslate|infested_deepslate || nether-block:cobbled_deepslate|cobbled_deepslate_stairs|deepslate|infested_deepslate'
+    - 'block:cobbled_deepslate|deepslate|infested_deepslate|polished_deepslate|polished_deepslate_stairs || nether-block:cobbled_deepslate|deepslate|infested_deepslate|polished_deepslate|polished_deepslate_stairs'
+    - 'block:deepslate|deepslate_brick_stairs|deepslate_bricks|infested_deepslate || nether-block:deepslate|deepslate_brick_stairs|deepslate_bricks|infested_deepslate'
+    - 'block:deepslate|deepslate_bricks|deepslate_tile_stairs|infested_deepslate || nether-block:deepslate|deepslate_bricks|deepslate_tile_stairs|infested_deepslate'
+    - 'block:blackstone|blackstone_stairs || nether-block:blackstone|blackstone_stairs'
+    - 'block:blackstone|polished_blackstone|polished_blackstone_stairs || nether-block:blackstone|polished_blackstone|polished_blackstone_stairs'
+    - 'block:blackstone|polished_blackstone|polished_blackstone_brick_stairs || nether-block:blackstone|polished_blackstone|polished_blackstone_brick_stairs'
+    - 'block:cherry_stairs || nether-block:cherry_stairs || set:wood'
+    - 'block:bamboo_stairs || nether-block:bamboo_stairs || set:wood'
+    - 'block:bamboo_mosaic|bamboo_mosaic_stairs|bamboo_slab || nether-block:bamboo_mosaic|bamboo_mosaic_stairs|bamboo_slab || set:wood'
+    - 'block:polished_tuff|tuff|tuff_brick_stairs|tuff_bricks || nether-block:polished_tuff|tuff|tuff_brick_stairs|tuff_bricks'
+    - 'block:polished_tuff|polished_tuff_stairs|tuff || nether-block:polished_tuff|polished_tuff_stairs|tuff'
+    - 'block:creaking_heart|resin_block|resin_brick_stairs|resin_bricks|resin_clump || nether-block:creaking_heart|resin_block|resin_brick_stairs|resin_bricks|resin_clump'
+  bentobox:building/all_walls:
+    - 'block:cobblestone|cobblestone_wall|infested_cobblestone|stone || nether-block:cobblestone|cobblestone_wall|infested_cobblestone|stone'
+    - 'block:cobblestone|infested_cobblestone|stone || nether-block:cobblestone|infested_cobblestone|stone'
+    - 'block:vine || nether-block:vine'
+    - 'block:brick_wall|bricks|clay || nether-block:brick_wall|bricks|clay'
+    - 'block:prismarine|prismarine_wall || nether-block:prismarine|prismarine_wall || entity:elder_guardian|guardian'
+    - 'block:red_sand|red_sandstone|red_sandstone_wall || nether-block:red_sand|red_sandstone|red_sandstone_wall'
+    - 'block:infested_mossy_stone_bricks|mossy_stone_brick_wall|mossy_stone_bricks || nether-block:infested_mossy_stone_bricks|mossy_stone_brick_wall|mossy_stone_bricks'
+    - 'block:nether_quartz_ore || nether-block:nether_quartz_ore'
+    - 'block:cobblestone|infested_cobblestone|infested_stone|infested_stone_bricks|stone|stone_brick_wall|stone_bricks || nether-block:cobblestone|infested_cobblestone|infested_stone|infested_stone_bricks|stone|stone_brick_wall|stone_bricks'
+    - 'block:mud || nether-block:mud'
+    - 'block:fern|hay_block|short_grass|tall_grass|wheat'
+    - 'block:crimson_nylium|nether_brick_wall|nether_bricks|netherrack|warped_nylium || nether-block:crimson_nylium|nether_brick_wall|nether_bricks|netherrack|warped_nylium'
+    - 'block:crimson_nylium|netherrack|warped_nylium || nether-block:crimson_nylium|netherrack|warped_nylium'
+    - 'block:nether_wart || nether-block:nether_wart'
+    - 'block:sand|sandstone|sandstone_wall || nether-block:sand|sandstone|sandstone_wall'
+    - 'block:end_stone_brick_wall|end_stone_bricks || nether-block:end_stone_brick_wall|end_stone_bricks'
+    - 'block:blackstone|blackstone_wall || nether-block:blackstone|blackstone_wall'
+    - 'block:blackstone|polished_blackstone_wall || nether-block:blackstone|polished_blackstone_wall'
+    - 'block:blackstone|polished_blackstone_brick_wall || nether-block:blackstone|polished_blackstone_brick_wall'
+    - 'block:cobbled_deepslate|cobbled_deepslate_wall|deepslate|infested_deepslate || nether-block:cobbled_deepslate|cobbled_deepslate_wall|deepslate|infested_deepslate'
+    - 'block:deepslate|infested_deepslate|polished_deepslate_wall || nether-block:deepslate|infested_deepslate|polished_deepslate_wall'
+    - 'block:deepslate|deepslate_brick_wall|deepslate_bricks|infested_deepslate || nether-block:deepslate|deepslate_brick_wall|deepslate_bricks|infested_deepslate'
+    - 'block:cobbled_deepslate|deepslate|deepslate_tile_wall|infested_deepslate|polished_deepslate || nether-block:cobbled_deepslate|deepslate|deepslate_tile_wall|infested_deepslate|polished_deepslate'
+    - 'block:tuff|tuff_wall || nether-block:tuff|tuff_wall'
+    - 'block:polished_tuff|polished_tuff_wall|tuff || nether-block:polished_tuff|polished_tuff_wall|tuff'
+    - 'block:polished_tuff|tuff|tuff_brick_wall|tuff_bricks || nether-block:polished_tuff|tuff|tuff_brick_wall|tuff_bricks'
+    - 'block:creaking_heart|resin_block|resin_brick_wall|resin_bricks|resin_clump || nether-block:creaking_heart|resin_block|resin_brick_wall|resin_bricks|resin_clump'
+  bentobox:building/armor_stand:
+    - 'set:wood'
+    - 'block:cobblestone|infested_cobblestone|infested_stone|smooth_stone|smooth_stone_slab|stone || nether-block:cobblestone|infested_cobblestone|infested_stone|smooth_stone|smooth_stone_slab|stone'
+  bentobox:building/brick:
+    - 'block:clay || nether-block:clay'
+  bentobox:building/bricks:
+    - 'block:bricks|clay || nether-block:bricks|clay'
+  bentobox:building/clay_have:
+    - 'block:clay || nether-block:clay'
+  bentobox:building/copper:
+    - 'set:copper'
+  bentobox:building/copper_block:
+    - 'set:copper'
+  bentobox:building/copper_bulb:
+    - 'set:copper'
+  bentobox:building/crafter:
+    - 'set:iron'
+    - 'block:crafting_table || nether-block:crafting_table || set:wood'
+    - 'block:cobblestone|infested_cobblestone|stone || nether-block:cobblestone|infested_cobblestone|stone'
+    - 'set:redstone'
+  bentobox:building/end_rod:
+    - 'block:end_rod || nether-block:end_rod'
+  bentobox:building/flower_pot:
+    - 'block:clay|flower_pot|potted_acacia_sapling|potted_allium|potted_azalea_bush|potted_azure_bluet|potted_bamboo|potted_birch_sapling|potted_blue_orchid|potted_brown_mushroom|potted_cactus|potted_cherry_sapling|potted_closed_eyeblossom|potted_cornflower|potted_crimson_fungus|potted_crimson_roots|potted_dandelion|potted_dark_oak_sapling|potted_dead_bush|potted_fern|potted_flowering_azalea_bush|potted_golden_dandelion|potted_jungle_sapling|potted_lily_of_the_valley|potted_mangrove_propagule|potted_oak_sapling|potted_open_eyeblossom|potted_orange_tulip|potted_oxeye_daisy|potted_pale_oak_sapling|potted_pink_tulip|potted_poplar_sapling|potted_poppy|potted_red_mushroom|potted_red_tulip|potted_spruce_sapling|potted_torchflower|potted_warped_fungus|potted_warped_roots|potted_white_tulip|potted_wither_rose || nether-block:clay|flower_pot|potted_acacia_sapling|potted_allium|potted_azalea_bush|potted_azure_bluet|potted_bamboo|potted_birch_sapling|potted_blue_orchid|potted_brown_mushroom|potted_cactus|potted_cherry_sapling|potted_closed_eyeblossom|potted_cornflower|potted_crimson_fungus|potted_crimson_roots|potted_dandelion|potted_dark_oak_sapling|potted_dead_bush|potted_fern|potted_flowering_azalea_bush|potted_golden_dandelion|potted_jungle_sapling|potted_lily_of_the_valley|potted_mangrove_propagule|potted_oak_sapling|potted_open_eyeblossom|potted_orange_tulip|potted_oxeye_daisy|potted_pale_oak_sapling|potted_pink_tulip|potted_poplar_sapling|potted_poppy|potted_red_mushroom|potted_red_tulip|potted_spruce_sapling|potted_torchflower|potted_warped_fungus|potted_warped_roots|potted_white_tulip|potted_wither_rose'
+  bentobox:building/glow_sign:
+    - 'entity:glow_squid'
+    - 'block:acacia_sign|bamboo_sign|birch_sign|cherry_sign|crimson_sign|dark_oak_sign|jungle_sign|mangrove_sign|oak_sign|pale_oak_sign|poplar_sign|spruce_sign|warped_sign || nether-block:acacia_sign|bamboo_sign|birch_sign|cherry_sign|crimson_sign|dark_oak_sign|jungle_sign|mangrove_sign|oak_sign|pale_oak_sign|poplar_sign|spruce_sign|warped_sign || set:wood'
+  bentobox:building/glowstone:
+    - 'block:glowstone || nether-block:glowstone || entity:witch'
+  bentobox:building/item_frame:
+    - 'set:wood'
+    - 'set:leather'
+  bentobox:building/lantern_light:
+    - 'set:wood'
+    - 'set:fuel || set:wood'
+    - 'set:iron'
+  bentobox:building/lightning_rod:
+    - 'block:lightning_rod || nether-block:lightning_rod || set:copper'
+  bentobox:building/lightning_villager:
+    - 'entity:villager'
+    - 'set:copper'
+  bentobox:building/oxidized_copper:
+    - 'set:copper'
+  bentobox:building/painting_paint:
+    - 'set:wood'
+    - 'entity:cat|cave_spider|sheep|spider || block:cobweb'
+  bentobox:building/redstone_lamp:
+    - 'block:glowstone || nether-block:glowstone || entity:witch'
+    - 'set:redstone'
+  bentobox:building/scaffolds:
+    - 'block:scaffolding || nether-block:scaffolding'
+  bentobox:building/sea_lantern:
+    - 'block:sea_lantern || nether-block:sea_lantern || entity:elder_guardian|guardian'
+    - 'entity:elder_guardian|guardian'
+  bentobox:building/shroomlight:
+    - 'block:shroomlight || nether-block:shroomlight'
+  bentobox:building/sign_write:
+    - 'block:acacia_sign|bamboo_sign|birch_sign|cherry_sign|crimson_sign|dark_oak_sign|jungle_sign|mangrove_sign|oak_sign|pale_oak_sign|poplar_sign|spruce_sign|warped_sign || nether-block:acacia_sign|bamboo_sign|birch_sign|cherry_sign|crimson_sign|dark_oak_sign|jungle_sign|mangrove_sign|oak_sign|pale_oak_sign|poplar_sign|spruce_sign|warped_sign || set:wood'
+  bentobox:building/stonecutter:
+    - 'block:cobblestone|infested_cobblestone|infested_stone|stone || nether-block:cobblestone|infested_cobblestone|infested_stone|stone'
+    - 'set:iron'
+  bentobox:building/terracotta:
+    - 'block:clay|terracotta || nether-block:clay|terracotta'
+  bentobox:building/torch:
+    - 'set:wood'
+    - 'set:fuel || set:wood'
+  bentobox:building/wax_off:
+    - 'set:copper'
+    - 'set:bees'
+  bentobox:building/wax_on:
+    - 'set:copper'
+    - 'set:bees'
+  bentobox:caving/5:
+    - 'entity:creeper'
+    - 'entity:skeleton'
+    - 'set:wood'
+    - 'after:story/mine_diamond'
+  bentobox:caving/activate_shrieker:
+    - 'structure:ancient_city/* || block:sculk_shrieker'
+  bentobox:caving/all_ores:
+    - 'block:coal_ore|deepslate_coal_ore || nether-block:coal_ore|deepslate_coal_ore'
+    - 'block:iron_ore || nether-block:iron_ore'
+    - 'block:deepslate_iron_ore || nether-block:deepslate_iron_ore'
+    - 'block:gold_ore || nether-block:gold_ore'
+    - 'block:deepslate_gold_ore || nether-block:deepslate_gold_ore'
+    - 'block:redstone_ore || nether-block:redstone_ore'
+    - 'block:deepslate_redstone_ore || nether-block:deepslate_redstone_ore'
+    - 'block:lapis_ore || nether-block:lapis_ore'
+    - 'block:deepslate_lapis_ore || nether-block:deepslate_lapis_ore'
+    - 'block:diamond_ore || nether-block:diamond_ore'
+    - 'block:deepslate_diamond_ore || nether-block:deepslate_diamond_ore'
+    - 'block:deepslate_emerald_ore|emerald_ore || nether-block:deepslate_emerald_ore|emerald_ore'
+    - 'block:nether_quartz_ore || nether-block:nether_quartz_ore'
+    - 'block:nether_gold_ore || nether-block:nether_gold_ore'
+    - 'block:copper_ore || nether-block:copper_ore'
+    - 'block:deepslate_copper_ore || nether-block:deepslate_copper_ore'
+  bentobox:caving/all_stones:
+    - 'block:cobblestone|infested_cobblestone|infested_stone|stone || nether-block:cobblestone|infested_cobblestone|infested_stone|stone'
+    - 'block:cobblestone|infested_cobblestone|stone || nether-block:cobblestone|infested_cobblestone|stone'
+    - 'block:nether_quartz_ore || nether-block:nether_quartz_ore'
+    - 'block:deepslate|infested_deepslate || nether-block:deepslate|infested_deepslate'
+    - 'block:tuff || nether-block:tuff'
+    - 'block:calcite || nether-block:calcite'
+  bentobox:caving/amethyst_block:
+    - 'block:amethyst_block|amethyst_cluster || nether-block:amethyst_block|amethyst_cluster'
+  bentobox:caving/amethyst_cluster:
+    - 'block:amethyst_cluster || nether-block:amethyst_cluster'
+  bentobox:caving/amethyst_shard:
+    - 'block:amethyst_cluster || nether-block:amethyst_cluster'
+  bentobox:caving/at_diamond_level: []
+  bentobox:caving/axolotl_bucket:
+    - 'set:iron'
+    - 'entity:axolotl'
+  bentobox:caving/bat_kill:
+    - 'entity:bat'
+  bentobox:caving/bedrock_level: []
+  bentobox:caving/blast_furnace_have:
+    - 'block:cobblestone|infested_cobblestone|infested_stone|smooth_stone|stone || nether-block:cobblestone|infested_cobblestone|infested_stone|smooth_stone|stone'
+    - 'set:iron'
+    - 'block:blackstone|cobbled_deepslate|cobblestone|deepslate|furnace|infested_cobblestone|infested_deepslate|stone || nether-block:blackstone|cobbled_deepslate|cobblestone|deepslate|furnace|infested_cobblestone|infested_deepslate|stone'
+  bentobox:caving/deep_dark:
+    - 'biome:deep_dark'
+  bentobox:caving/deepslate:
+    - 'block:cobbled_deepslate|deepslate|infested_deepslate || nether-block:cobbled_deepslate|deepslate|infested_deepslate'
+  bentobox:caving/dripleaf:
+    - 'block:big_dripleaf || nether-block:big_dripleaf'
+  bentobox:caving/dripstone:
+    - 'block:pointed_dripstone'
+  bentobox:caving/duplicate_allay:
+    - 'block:amethyst_cluster || nether-block:amethyst_cluster'
+    - 'entity:allay'
+  bentobox:caving/enter_ancient_city:
+    - 'structure:ancient_city/*'
+  bentobox:caving/flint:
+    - 'block:gravel || nether-block:gravel'
+  bentobox:caving/flint_and_steel:
+    - 'set:iron'
+    - 'block:gravel || nether-block:gravel'
+  bentobox:caving/glow_berries:
+    - 'entity:skeleton || block:bone_block || nether-block:bone_block'
+    - 'block:cave_vines || nether-block:cave_vines'
+  bentobox:caving/glow_lichen:
+    - 'block:glow_lichen || nether-block:glow_lichen'
+  bentobox:caving/in_gravel:
+    - 'block:gravel'
+  bentobox:caving/kill_axolotl_target:
+    - 'entity:axolotl'
+  bentobox:caving/kill_cave_spider:
+    - 'entity:cave_spider'
+  bentobox:caving/lava_level: []
+  bentobox:caving/lush_cave:
+    - 'biome:lush_caves'
+  bentobox:caving/mineshaft:
+    - 'never:needs a structure that cannot be placed in a box: mineshaft'
+  bentobox:caving/mudkip:
+    - 'entity:axolotl'
+  bentobox:caving/mushroom_block:
+    - 'block:brown_mushroom_block|red_mushroom_block || nether-block:brown_mushroom_block|red_mushroom_block || set:wood'
+  bentobox:caving/mushrooms:
+    - 'block:brown_mushroom|brown_mushroom_block|potted_brown_mushroom || nether-block:brown_mushroom|brown_mushroom_block|potted_brown_mushroom'
+    - 'block:potted_red_mushroom|red_mushroom|red_mushroom_block || nether-block:potted_red_mushroom|red_mushroom|red_mushroom_block || entity:zombie'
+  bentobox:caving/recovery_compass:
+    - 'set:iron'
+    - 'set:redstone'
+    - 'structure:ancient_city/*'
+  bentobox:caving/reinforced_deepslate:
+    - 'block:spawner || nether-block:spawner'
+  bentobox:caving/sculk_catalyst:
+    - 'set:villager'
+    - 'block:sculk_catalyst || structure:ancient_city/*'
+  bentobox:caving/sneak_vibration:
+    - 'set:villager'
+    - 'block:sculk_sensor|calibrated_sculk_sensor || structure:ancient_city/*'
+  bentobox:caving/spyglass:
+    - 'block:amethyst_cluster || nether-block:amethyst_cluster'
+    - 'set:copper'
+  bentobox:caving/spyglass_dragon:
+    - 'block:amethyst_cluster || nether-block:amethyst_cluster'
+    - 'set:copper'
+  bentobox:caving/spyglass_ghast:
+    - 'block:amethyst_cluster || nether-block:amethyst_cluster'
+    - 'set:copper'
+  bentobox:caving/spyglass_parrot:
+    - 'block:amethyst_cluster || nether-block:amethyst_cluster'
+    - 'set:copper'
+  bentobox:caving/suspicious_stew:
+    - 'entity:turtle || set:wood'
+    - 'block:brown_mushroom|brown_mushroom_block|potted_brown_mushroom|potted_red_mushroom|red_mushroom|red_mushroom_block|shelf_mushroom || nether-block:brown_mushroom|brown_mushroom_block|potted_brown_mushroom|potted_red_mushroom|red_mushroom|red_mushroom_block|shelf_mushroom || entity:zombie'
+    - 'block:blue_orchid|potted_blue_orchid || nether-block:blue_orchid|potted_blue_orchid'
+  bentobox:caving/swift_sneak:
+    - 'set:leather || set:copper || set:villager || set:gold || set:iron || after:story/mine_diamond'
+    - 'after:story/enchant_item'
+  bentobox:collection/all_dye:
+    - 'block:potted_wither_rose|wither_rose || nether-block:potted_wither_rose|wither_rose'
+    - 'block:rose_bush || nether-block:rose_bush'
+    - 'block:cactus|potted_cactus || nether-block:cactus|potted_cactus'
+    - 'block:cocoa || nether-block:cocoa'
+    - 'block:deepslate_lapis_ore|lapis_block|lapis_ore || nether-block:deepslate_lapis_ore|lapis_block|lapis_ore'
+    - 'block:pitcher_crop|pitcher_plant || nether-block:pitcher_crop|pitcher_plant'
+    - 'block:oxeye_daisy|potted_oxeye_daisy || nether-block:oxeye_daisy|potted_oxeye_daisy'
+    - 'block:closed_eyeblossom|potted_closed_eyeblossom || nether-block:closed_eyeblossom|potted_closed_eyeblossom'
+    - 'block:pink_petals || nether-block:pink_petals'
+    - 'block:sea_pickle || nether-block:sea_pickle'
+    - 'block:wildflowers || nether-block:wildflowers'
+    - 'block:blue_orchid|potted_blue_orchid || nether-block:blue_orchid|potted_blue_orchid'
+    - 'block:allium|potted_allium || nether-block:allium|potted_allium'
+    - 'block:potted_torchflower|torchflower || nether-block:potted_torchflower|torchflower'
+    - 'block:lily_of_the_valley|potted_lily_of_the_valley || nether-block:lily_of_the_valley|potted_lily_of_the_valley'
+  bentobox:collection/all_wools:
+    - 'entity:cat|cave_spider|sheep|spider || block:cobweb'
+    - 'entity:sheep'
+  bentobox:collection/banner:
+    - 'entity:cat|cave_spider|sheep|spider || block:cobweb'
+    - 'set:wood'
+    - 'entity:sheep'
+  bentobox:collection/bed:
+    - 'entity:cat|cave_spider|sheep|spider || block:cobweb'
+    - 'set:wood'
+    - 'entity:sheep'
+  bentobox:collection/candles:
+    - 'block:white_candle|white_candle_cake || nether-block:white_candle|white_candle_cake'
+    - 'block:orange_candle|orange_candle_cake || nether-block:orange_candle|orange_candle_cake'
+    - 'block:magenta_candle|magenta_candle_cake || nether-block:magenta_candle|magenta_candle_cake'
+    - 'block:light_blue_candle|light_blue_candle_cake || nether-block:light_blue_candle|light_blue_candle_cake'
+    - 'block:yellow_candle|yellow_candle_cake || nether-block:yellow_candle|yellow_candle_cake'
+    - 'block:lime_candle|lime_candle_cake || nether-block:lime_candle|lime_candle_cake'
+    - 'block:pink_candle|pink_candle_cake || nether-block:pink_candle|pink_candle_cake'
+    - 'block:gray_candle|gray_candle_cake || nether-block:gray_candle|gray_candle_cake'
+    - 'block:light_gray_candle|light_gray_candle_cake || nether-block:light_gray_candle|light_gray_candle_cake'
+    - 'block:cyan_candle|cyan_candle_cake || nether-block:cyan_candle|cyan_candle_cake'
+    - 'block:purple_candle|purple_candle_cake || nether-block:purple_candle|purple_candle_cake'
+    - 'block:blue_candle|blue_candle_cake || nether-block:blue_candle|blue_candle_cake'
+    - 'block:brown_candle|brown_candle_cake || nether-block:brown_candle|brown_candle_cake'
+    - 'block:green_candle|green_candle_cake || nether-block:green_candle|green_candle_cake'
+    - 'block:red_candle|red_candle_cake || nether-block:red_candle|red_candle_cake'
+    - 'block:black_candle|black_candle_cake || nether-block:black_candle|black_candle_cake'
+    - 'block:candle|candle_cake || nether-block:candle|candle_cake'
+  bentobox:collection/carpet:
+    - 'block:cobweb|white_carpet || nether-block:white_carpet || entity:cat|cave_spider|sheep|spider'
+    - 'block:orange_carpet || nether-block:orange_carpet || entity:sheep'
+    - 'block:magenta_carpet || nether-block:magenta_carpet || entity:sheep'
+    - 'block:light_blue_carpet || nether-block:light_blue_carpet || entity:sheep'
+    - 'block:yellow_carpet || nether-block:yellow_carpet || entity:sheep'
+    - 'block:lime_carpet || nether-block:lime_carpet || entity:sheep'
+    - 'block:pink_carpet || nether-block:pink_carpet || entity:sheep'
+    - 'block:gray_carpet || nether-block:gray_carpet || entity:sheep'
+    - 'block:light_gray_carpet || nether-block:light_gray_carpet || entity:sheep'
+    - 'block:cyan_carpet || nether-block:cyan_carpet || entity:sheep'
+    - 'block:purple_carpet || nether-block:purple_carpet || entity:sheep'
+    - 'block:blue_carpet || nether-block:blue_carpet || entity:sheep'
+    - 'block:brown_carpet || nether-block:brown_carpet || entity:sheep'
+    - 'block:green_carpet || nether-block:green_carpet || entity:sheep'
+    - 'block:red_carpet || nether-block:red_carpet || entity:sheep'
+    - 'block:black_carpet || nether-block:black_carpet || entity:sheep'
+  bentobox:collection/concrete:
+    - 'block:white_concrete || nether-block:white_concrete'
+    - 'block:orange_concrete || nether-block:orange_concrete'
+    - 'block:magenta_concrete || nether-block:magenta_concrete'
+    - 'block:light_blue_concrete || nether-block:light_blue_concrete'
+    - 'block:yellow_concrete || nether-block:yellow_concrete'
+    - 'block:lime_concrete || nether-block:lime_concrete'
+    - 'block:pink_concrete || nether-block:pink_concrete'
+    - 'block:gray_concrete || nether-block:gray_concrete'
+    - 'block:light_gray_concrete || nether-block:light_gray_concrete'
+    - 'block:cyan_concrete || nether-block:cyan_concrete'
+    - 'block:purple_concrete || nether-block:purple_concrete'
+    - 'block:blue_concrete || nether-block:blue_concrete'
+    - 'block:brown_concrete || nether-block:brown_concrete'
+    - 'block:green_concrete || nether-block:green_concrete'
+    - 'block:red_concrete || nether-block:red_concrete'
+    - 'block:black_concrete || nether-block:black_concrete'
+  bentobox:collection/concrete_powder:
+    - 'block:lily_of_the_valley|potted_lily_of_the_valley || nether-block:lily_of_the_valley|potted_lily_of_the_valley'
+    - 'block:sand || nether-block:sand'
+    - 'block:gravel || nether-block:gravel'
+    - 'block:potted_torchflower|torchflower || nether-block:potted_torchflower|torchflower'
+    - 'block:allium|potted_allium || nether-block:allium|potted_allium'
+    - 'block:blue_orchid|potted_blue_orchid || nether-block:blue_orchid|potted_blue_orchid'
+    - 'block:wildflowers || nether-block:wildflowers'
+    - 'block:sea_pickle || nether-block:sea_pickle'
+    - 'block:pink_petals || nether-block:pink_petals'
+    - 'block:closed_eyeblossom|potted_closed_eyeblossom || nether-block:closed_eyeblossom|potted_closed_eyeblossom'
+    - 'block:oxeye_daisy|potted_oxeye_daisy || nether-block:oxeye_daisy|potted_oxeye_daisy'
+    - 'block:pitcher_crop|pitcher_plant || nether-block:pitcher_crop|pitcher_plant'
+    - 'block:deepslate_lapis_ore|lapis_block|lapis_ore || nether-block:deepslate_lapis_ore|lapis_block|lapis_ore'
+    - 'block:rose_bush || nether-block:rose_bush'
+    - 'block:cocoa || nether-block:cocoa'
+    - 'block:cactus|potted_cactus || nether-block:cactus|potted_cactus'
+    - 'block:potted_wither_rose|wither_rose || nether-block:potted_wither_rose|wither_rose'
+  bentobox:collection/coral:
+    - 'block:tube_coral || nether-block:tube_coral'
+    - 'block:brain_coral || nether-block:brain_coral'
+    - 'block:bubble_coral || nether-block:bubble_coral'
+    - 'block:fire_coral || nether-block:fire_coral'
+    - 'block:horn_coral || nether-block:horn_coral'
+    - 'block:dead_tube_coral || nether-block:dead_tube_coral'
+    - 'block:dead_brain_coral || nether-block:dead_brain_coral'
+    - 'block:dead_bubble_coral || nether-block:dead_bubble_coral'
+    - 'block:dead_fire_coral || nether-block:dead_fire_coral'
+    - 'block:dead_horn_coral || nether-block:dead_horn_coral'
+  bentobox:collection/coral_block:
+    - 'block:tube_coral_block || nether-block:tube_coral_block'
+    - 'block:brain_coral_block || nether-block:brain_coral_block'
+    - 'block:bubble_coral_block || nether-block:bubble_coral_block'
+    - 'block:fire_coral_block || nether-block:fire_coral_block'
+    - 'block:horn_coral_block || nether-block:horn_coral_block'
+    - 'block:dead_tube_coral_block|tube_coral_block || nether-block:dead_tube_coral_block|tube_coral_block'
+    - 'block:brain_coral_block|dead_brain_coral_block || nether-block:brain_coral_block|dead_brain_coral_block'
+    - 'block:bubble_coral_block|dead_bubble_coral_block || nether-block:bubble_coral_block|dead_bubble_coral_block'
+    - 'block:dead_fire_coral_block|fire_coral_block || nether-block:dead_fire_coral_block|fire_coral_block'
+    - 'block:dead_horn_coral_block|horn_coral_block || nether-block:dead_horn_coral_block|horn_coral_block'
+  bentobox:collection/coral_fan:
+    - 'block:tube_coral_fan || nether-block:tube_coral_fan'
+    - 'block:brain_coral_fan || nether-block:brain_coral_fan'
+    - 'block:bubble_coral_fan || nether-block:bubble_coral_fan'
+    - 'block:fire_coral_fan || nether-block:fire_coral_fan'
+    - 'block:horn_coral_fan || nether-block:horn_coral_fan'
+    - 'block:dead_tube_coral_fan || nether-block:dead_tube_coral_fan'
+    - 'block:dead_brain_coral_fan || nether-block:dead_brain_coral_fan'
+    - 'block:dead_bubble_coral_fan || nether-block:dead_bubble_coral_fan'
+    - 'block:dead_fire_coral_fan || nether-block:dead_fire_coral_fan'
+    - 'block:dead_horn_coral_fan || nether-block:dead_horn_coral_fan'
+  bentobox:collection/glass:
+    - 'set:glass'
+    - 'block:lily_of_the_valley|potted_lily_of_the_valley || nether-block:lily_of_the_valley|potted_lily_of_the_valley'
+    - 'block:potted_torchflower|torchflower || nether-block:potted_torchflower|torchflower'
+    - 'block:allium|potted_allium || nether-block:allium|potted_allium'
+    - 'block:blue_orchid|potted_blue_orchid || nether-block:blue_orchid|potted_blue_orchid'
+    - 'block:wildflowers || nether-block:wildflowers'
+    - 'block:sea_pickle || nether-block:sea_pickle'
+    - 'block:pink_petals || nether-block:pink_petals'
+    - 'block:closed_eyeblossom|potted_closed_eyeblossom || nether-block:closed_eyeblossom|potted_closed_eyeblossom'
+    - 'block:oxeye_daisy|potted_oxeye_daisy || nether-block:oxeye_daisy|potted_oxeye_daisy'
+    - 'block:pitcher_crop|pitcher_plant || nether-block:pitcher_crop|pitcher_plant'
+    - 'block:deepslate_lapis_ore|lapis_block|lapis_ore || nether-block:deepslate_lapis_ore|lapis_block|lapis_ore'
+    - 'block:rose_bush || nether-block:rose_bush'
+    - 'block:cocoa || nether-block:cocoa'
+    - 'block:cactus|potted_cactus || nether-block:cactus|potted_cactus'
+    - 'block:potted_wither_rose|wither_rose || nether-block:potted_wither_rose|wither_rose'
+  bentobox:collection/glass_pane:
+    - 'block:glass_pane || nether-block:glass_pane || set:glass'
+    - 'block:lily_of_the_valley|potted_lily_of_the_valley || nether-block:lily_of_the_valley|potted_lily_of_the_valley'
+    - 'block:potted_torchflower|torchflower || nether-block:potted_torchflower|torchflower'
+    - 'block:allium|potted_allium || nether-block:allium|potted_allium'
+    - 'set:glass'
+    - 'block:blue_orchid|potted_blue_orchid || nether-block:blue_orchid|potted_blue_orchid'
+    - 'block:wildflowers || nether-block:wildflowers'
+    - 'block:sea_pickle || nether-block:sea_pickle'
+    - 'block:pink_petals || nether-block:pink_petals'
+    - 'block:closed_eyeblossom|potted_closed_eyeblossom || nether-block:closed_eyeblossom|potted_closed_eyeblossom'
+    - 'block:oxeye_daisy|potted_oxeye_daisy || nether-block:oxeye_daisy|potted_oxeye_daisy'
+    - 'block:pitcher_crop|pitcher_plant || nether-block:pitcher_crop|pitcher_plant'
+    - 'block:deepslate_lapis_ore|lapis_block|lapis_ore || nether-block:deepslate_lapis_ore|lapis_block|lapis_ore'
+    - 'block:rose_bush || nether-block:rose_bush'
+    - 'block:cocoa || nether-block:cocoa'
+    - 'block:cactus|potted_cactus || nether-block:cactus|potted_cactus'
+    - 'block:potted_wither_rose|wither_rose || nether-block:potted_wither_rose|wither_rose'
+  bentobox:collection/glazed_terracotta:
+    - 'block:clay|terracotta || nether-block:clay|terracotta'
+    - 'block:lily_of_the_valley|potted_lily_of_the_valley || nether-block:lily_of_the_valley|potted_lily_of_the_valley'
+    - 'block:potted_torchflower|torchflower || nether-block:potted_torchflower|torchflower'
+    - 'block:allium|potted_allium || nether-block:allium|potted_allium'
+    - 'block:blue_orchid|potted_blue_orchid || nether-block:blue_orchid|potted_blue_orchid'
+    - 'block:wildflowers || nether-block:wildflowers'
+    - 'block:sea_pickle || nether-block:sea_pickle'
+    - 'block:pink_petals || nether-block:pink_petals'
+    - 'block:closed_eyeblossom|potted_closed_eyeblossom || nether-block:closed_eyeblossom|potted_closed_eyeblossom'
+    - 'block:oxeye_daisy|potted_oxeye_daisy || nether-block:oxeye_daisy|potted_oxeye_daisy'
+    - 'block:pitcher_crop|pitcher_plant || nether-block:pitcher_crop|pitcher_plant'
+    - 'block:deepslate_lapis_ore|lapis_block|lapis_ore || nether-block:deepslate_lapis_ore|lapis_block|lapis_ore'
+    - 'block:rose_bush || nether-block:rose_bush'
+    - 'block:cocoa || nether-block:cocoa'
+    - 'block:cactus|potted_cactus || nether-block:cactus|potted_cactus'
+    - 'block:potted_wither_rose|wither_rose || nether-block:potted_wither_rose|wither_rose'
+  bentobox:collection/shulker_box:
+    - 'block:shulker_box || nether-block:shulker_box'
+    - 'block:lily_of_the_valley|potted_lily_of_the_valley || nether-block:lily_of_the_valley|potted_lily_of_the_valley'
+    - 'block:potted_torchflower|torchflower || nether-block:potted_torchflower|torchflower'
+    - 'block:allium|potted_allium || nether-block:allium|potted_allium'
+    - 'block:blue_orchid|potted_blue_orchid || nether-block:blue_orchid|potted_blue_orchid'
+    - 'block:wildflowers || nether-block:wildflowers'
+    - 'block:sea_pickle || nether-block:sea_pickle'
+    - 'block:pink_petals || nether-block:pink_petals'
+    - 'block:closed_eyeblossom|potted_closed_eyeblossom || nether-block:closed_eyeblossom|potted_closed_eyeblossom'
+    - 'block:pitcher_crop|pitcher_plant || nether-block:pitcher_crop|pitcher_plant'
+    - 'block:deepslate_lapis_ore|lapis_block|lapis_ore || nether-block:deepslate_lapis_ore|lapis_block|lapis_ore'
+    - 'block:rose_bush || nether-block:rose_bush'
+    - 'block:cocoa || nether-block:cocoa'
+    - 'block:cactus|potted_cactus || nether-block:cactus|potted_cactus'
+    - 'block:potted_wither_rose|wither_rose || nether-block:potted_wither_rose|wither_rose'
+  bentobox:collection/terracotta:
+    - 'block:clay|terracotta || nether-block:clay|terracotta'
+    - 'block:lily_of_the_valley|potted_lily_of_the_valley || nether-block:lily_of_the_valley|potted_lily_of_the_valley'
+    - 'block:potted_torchflower|torchflower || nether-block:potted_torchflower|torchflower'
+    - 'block:allium|potted_allium || nether-block:allium|potted_allium'
+    - 'block:blue_orchid|potted_blue_orchid || nether-block:blue_orchid|potted_blue_orchid'
+    - 'block:wildflowers || nether-block:wildflowers'
+    - 'block:sea_pickle || nether-block:sea_pickle'
+    - 'block:pink_petals || nether-block:pink_petals'
+    - 'block:closed_eyeblossom|potted_closed_eyeblossom || nether-block:closed_eyeblossom|potted_closed_eyeblossom'
+    - 'block:oxeye_daisy|potted_oxeye_daisy || nether-block:oxeye_daisy|potted_oxeye_daisy'
+    - 'block:pitcher_crop|pitcher_plant || nether-block:pitcher_crop|pitcher_plant'
+    - 'block:deepslate_lapis_ore|lapis_block|lapis_ore || nether-block:deepslate_lapis_ore|lapis_block|lapis_ore'
+    - 'block:rose_bush || nether-block:rose_bush'
+    - 'block:cocoa || nether-block:cocoa'
+    - 'block:cactus|potted_cactus || nether-block:cactus|potted_cactus'
+    - 'block:potted_wither_rose|wither_rose || nether-block:potted_wither_rose|wither_rose'
+  bentobox:combat/all_music_discs:
+    - 'entity:creeper'
+    - 'entity:skeleton'
+  bentobox:combat/arbalistic:
+    - 'set:wood'
+    - 'set:iron'
+    - 'entity:cat|cave_spider|spider || block:cobweb'
+    - 'after:adventure/ol_betsy'
+  bentobox:combat/awake_7_days: []
+  bentobox:combat/bogged:
+    - 'entity:bogged'
+  bentobox:combat/bow:
+    - 'after:adventure/shoot_arrow'
+  bentobox:combat/breeze:
+    - 'entity:breeze'
+  bentobox:combat/deflect_arrow:
+    - 'set:wood'
+    - 'set:iron'
+  bentobox:combat/eat_zombie_flesh:
+    - 'entity:camel_husk|drowned|husk|zombie|zombie_horse|zombie_nautilus|zombie_villager || nether-entity:zoglin|zombified_piglin'
+  bentobox:combat/golden_apple:
+    - 'set:gold'
+    - 'block:dark_oak_leaves|oak_leaves || nether-block:dark_oak_leaves|oak_leaves'
+  bentobox:combat/kill_all_monsters:
+    - 'never:only comes from the End, and there is no End in Boxed'
+  bentobox:combat/kill_monster:
+    - 'entity:bogged|cave_spider|creeper|drowned|elder_guardian|enderman|endermite|evoker|guardian|husk|illusioner|parched|phantom|pillager|ravager|silverfish|skeleton|skeleton_horse|slime|spider|stray|vex|vindicator|warden|witch|zombie|zombie_villager || nether-entity:blaze|ghast|hoglin|magma_cube|piglin|piglin_brute|wither|wither_skeleton|zoglin|zombified_piglin'
+  bentobox:combat/mace:
+    - 'block:heavy_core || nether-block:heavy_core'
+    - 'entity:breeze'
+  bentobox:combat/make_sword:
+    - 'set:wood || set:copper'
+  bentobox:combat/monster_head:
+    - 'block:creeper_head|skeleton_skull|zombie_head || nether-block:creeper_head|skeleton_skull|zombie_head'
+  bentobox:combat/monster_head_64:
+    - 'block:creeper_head|piglin_head|skeleton_skull|zombie_head || nether-block:creeper_head|piglin_head|skeleton_skull|zombie_head || nether-entity:wither_skeleton'
+  bentobox:combat/music_disc:
+    - 'entity:creeper'
+    - 'entity:skeleton'
+  bentobox:combat/ol_betsy:
+    - 'set:wood'
+    - 'set:iron'
+    - 'entity:cat|cave_spider|spider || block:cobweb'
+    - 'after:adventure/ol_betsy'
+  bentobox:combat/overpowered:
+    - 'structure:*'
+  bentobox:combat/perfect_crossbow:
+    - 'set:wood'
+    - 'set:iron'
+    - 'entity:cat|cave_spider|spider || block:cobweb'
+    - 'after:story/enchant_item'
+  bentobox:combat/phantom_pains:
+    - 'entity:phantom'
+  bentobox:combat/plane_walker:
+    - 'never:needs the End, and there is no End in Boxed'
+  bentobox:combat/ready_to_fire:
+    - 'set:wood'
+    - 'set:iron'
+    - 'entity:cat|cave_spider|spider || block:cobweb'
+  bentobox:combat/shield:
+    - 'set:wood'
+    - 'set:iron'
+  bentobox:combat/shoot_firework:
+    - 'set:wood'
+    - 'set:iron'
+    - 'entity:cat|cave_spider|spider || block:cobweb'
+    - 'after:adventure/ol_betsy'
+  bentobox:combat/skeleton_duel:
+    - 'entity:skeleton|stray'
+  bentobox:combat/slow_falling:
+    - 'after:nether/brew_potion'
+  bentobox:combat/special_arrow:
+    - 'entity:bogged|parched|skeleton|stray'
+  bentobox:combat/spectral_arrow:
+    - 'after:adventure/shoot_arrow'
+    - 'nether-block:glowstone'
+  bentobox:combat/two_birds_one_arrow:
+    - 'set:wood'
+    - 'set:iron'
+    - 'entity:cat|cave_spider|spider || block:cobweb'
+    - 'entity:phantom'
+    - 'after:adventure/ol_betsy'
+  bentobox:exploration/all_froglights:
+    - 'nether-entity:magma_cube'
+  bentobox:exploration/badlands:
+    - 'biome:badlands|eroded_badlands|wooded_badlands'
+  bentobox:exploration/badlands_mineshaft:
+    - 'never:needs a structure that cannot be placed in a box: mineshaft_mesa'
+  bentobox:exploration/biomes_explore_all:
+    - 'biome:mushroom_fields'
+    - 'biome:deep_frozen_ocean'
+    - 'biome:frozen_ocean'
+    - 'biome:deep_cold_ocean'
+    - 'biome:cold_ocean'
+    - 'biome:deep_ocean'
+    - 'biome:ocean'
+    - 'biome:deep_lukewarm_ocean'
+    - 'biome:lukewarm_ocean'
+    - 'biome:warm_ocean'
+    - 'biome:stony_shore'
+    - 'biome:swamp'
+    - 'biome:mangrove_swamp'
+    - 'biome:snowy_slopes'
+    - 'biome:snowy_plains'
+    - 'biome:snowy_beach'
+    - 'biome:windswept_gravelly_hills'
+    - 'biome:grove'
+    - 'biome:windswept_hills'
+    - 'biome:snowy_taiga'
+    - 'biome:windswept_forest'
+    - 'biome:taiga'
+    - 'biome:plains'
+    - 'biome:meadow'
+    - 'biome:beach'
+    - 'biome:forest'
+    - 'biome:old_growth_spruce_taiga'
+    - 'biome:flower_forest'
+    - 'biome:birch_forest'
+    - 'biome:dark_forest'
+    - 'biome:savanna_plateau'
+    - 'biome:savanna'
+    - 'biome:jungle'
+    - 'biome:badlands'
+    - 'biome:desert'
+    - 'biome:wooded_badlands'
+    - 'biome:jagged_peaks'
+    - 'biome:stony_peaks'
+    - 'biome:frozen_river'
+    - 'biome:river'
+    - 'biome:ice_spikes'
+    - 'biome:old_growth_pine_taiga'
+    - 'biome:sunflower_plains'
+    - 'biome:old_growth_birch_forest'
+    - 'biome:sparse_jungle'
+    - 'biome:bamboo_jungle'
+    - 'biome:eroded_badlands'
+    - 'biome:windswept_savanna'
+    - 'biome:frozen_peaks'
+    - 'biome:dripstone_caves'
+    - 'biome:lush_caves'
+    - 'biome:deep_dark'
+    - 'biome:cherry_grove'
+    - 'biome:pale_garden'
+  bentobox:exploration/blue_ice:
+    - 'block:blue_ice|ice|packed_ice || nether-block:blue_ice|ice|packed_ice'
+  bentobox:exploration/book_and_quill:
+    - 'block:sugar_cane'
+    - 'set:leather'
+    - 'entity:squid'
+    - 'entity:chicken|parrot'
+  bentobox:exploration/breed_foxes:
+    - 'entity:fox'
+  bentobox:exploration/breed_pandas:
+    - 'entity:panda'
+  bentobox:exploration/buy_map:
+    - 'block:sugar_cane'
+    - 'set:iron'
+    - 'set:redstone'
+    - 'set:villager'
+  bentobox:exploration/cartography_table:
+    - 'set:wood'
+    - 'block:sugar_cane'
+  bentobox:exploration/cocoa_beans:
+    - 'block:cocoa || nether-block:cocoa'
+  bentobox:exploration/dark_forest_find:
+    - 'biome:dark_forest'
+  bentobox:exploration/dead_bush:
+    - 'block:dead_bush|potted_dead_bush || nether-block:dead_bush|potted_dead_bush'
+  bentobox:exploration/desert:
+    - 'biome:desert'
+  bentobox:exploration/desert_pyramids:
+    - 'never:needs a structure that cannot be placed in a box: desert_pyramid'
+  bentobox:exploration/emerald_ore:
+    - 'block:deepslate_emerald_ore|emerald_ore || nether-block:deepslate_emerald_ore|emerald_ore'
+  bentobox:exploration/enter_structure:
+    - 'nether-block:nether_bricks || structure:ancient_city/* || nether-structure:bastion/* || structure:igloo/* || structure:woodland_mansion/* || nether-structure:nether_fossils/* || structure:underwater_ruin/* || structure:pillager_outpost/* || structure:ruined_portal/* || structure:shipwreck/* || structure:village/desert/* || structure:village/plains/* || structure:village/savanna/* || structure:village/snowy/* || structure:village/taiga/*'
+  bentobox:exploration/evoker_fangs:
+    - 'structure:woodland_mansion/*'
+  bentobox:exploration/fall_from_world_height: []
+  bentobox:exploration/fix_portal:
+    - 'structure:ruined_portal/*'
+    - 'block:nether_portal || nether-block:nether_portal'
+  bentobox:exploration/float_goat:
+    - 'set:wood'
+    - 'entity:goat'
+  bentobox:exploration/goat_horn:
+    - 'entity:goat'
+  bentobox:exploration/goat_ram:
+    - 'entity:goat'
+  bentobox:exploration/grow_propagule:
+    - 'entity:skeleton || block:bone_block || nether-block:bone_block'
+    - 'block:mangrove_leaves || nether-block:mangrove_leaves'
+  bentobox:exploration/husk:
+    - 'entity:husk'
+  bentobox:exploration/ice:
+    - 'block:ice || nether-block:ice'
+  bentobox:exploration/igloo:
+    - 'structure:igloo/*'
+  bentobox:exploration/in_all_structures:
+    - 'never:needs a structure that cannot be placed in a box: buried_treasure'
+  bentobox:exploration/jukebox_meadow:
+    - 'biome:meadow'
+    - 'set:wood'
+    - 'after:story/mine_diamond'
+  bentobox:exploration/jungle_in:
+    - 'biome:bamboo_jungle|jungle|sparse_jungle'
+  bentobox:exploration/jungle_pyramid:
+    - 'never:needs a structure that cannot be placed in a box: jungle_pyramid'
+  bentobox:exploration/jungle_tree:
+    - 'set:wood'
+  bentobox:exploration/leash_all_frogs:
+    - 'entity:cat|cave_spider|spider || block:cobweb'
+    - 'entity:frog'
+  bentobox:exploration/lectern:
+    - 'set:wood'
+    - 'block:sugar_cane'
+    - 'set:leather'
+  bentobox:exploration/lily_pad:
+    - 'block:lily_pad || nether-block:lily_pad'
+  bentobox:exploration/mansion:
+    - 'structure:woodland_mansion/*'
+  bentobox:exploration/map_create:
+    - 'block:sugar_cane'
+    - 'set:iron'
+    - 'set:redstone'
+  bentobox:exploration/mooshroom:
+    - 'entity:mooshroom'
+  bentobox:exploration/mountain:
+    - 'biome:frozen_peaks|grove|jagged_peaks|meadow|snowy_slopes|stony_peaks'
+  bentobox:exploration/mud:
+    - 'block:mud || nether-block:mud'
+  bentobox:exploration/mushroom_fields_in:
+    - 'biome:mushroom_fields'
+  bentobox:exploration/packed_ice:
+    - 'block:ice|packed_ice || nether-block:ice|packed_ice'
+  bentobox:exploration/poison_parrot:
+    - 'block:fern|hay_block|short_grass|tall_grass|wheat'
+    - 'block:cocoa || nether-block:cocoa'
+    - 'entity:parrot'
+  bentobox:exploration/postmortal:
+    - 'structure:woodland_mansion/*'
+  bentobox:exploration/powder_snow:
+    - 'block:powder_snow'
+  bentobox:exploration/sandstorm:
+    - 'block:sand || nether-block:sand'
+    - 'block:red_sand || nether-block:red_sand'
+  bentobox:exploration/slime:
+    - 'entity:slime'
+  bentobox:exploration/snow_biome:
+    - 'biome:deep_frozen_ocean|frozen_ocean|frozen_peaks|frozen_river|grove|ice_spikes|jagged_peaks|snowy_beach|snowy_plains|snowy_slopes|snowy_taiga'
+  bentobox:exploration/stray:
+    - 'entity:stray'
+  bentobox:exploration/swamp_find:
+    - 'biome:mangrove_swamp|swamp'
+  bentobox:exploration/sweet_berries:
+    - 'block:sweet_berry_bush || nether-block:sweet_berry_bush'
+  bentobox:exploration/tadpole_bucket:
+    - 'set:iron'
+    - 'entity:frog'
+  bentobox:exploration/taiga:
+    - 'biome:old_growth_pine_taiga|old_growth_spruce_taiga|snowy_taiga|taiga'
+  bentobox:exploration/tame_parrot:
+    - 'entity:parrot'
+  bentobox:exploration/trader_traded:
+    - 'entity:wandering_trader'
+    - 'set:villager'
+  bentobox:exploration/trial_chamber:
+    - 'structure:trial_chambers/*'
+  bentobox:exploration/vex:
+    - 'entity:vex'
+  bentobox:exploration/walk_powder_snow:
+    - 'block:powder_snow || nether-block:powder_snow'
+    - 'set:leather'
+  bentobox:exploration/witch_hut:
+    - 'never:needs a structure that cannot be placed in a box: swamp_hut'
+  bentobox:exploration/write_book:
+    - 'block:sugar_cane'
+    - 'set:leather'
+    - 'entity:chicken'
+    - 'entity:squid|glow_squid'
+  bentobox:forestry/axe:
+    - 'set:wood || set:copper'
+  bentobox:forestry/barrel:
+    - 'block:barrel || nether-block:barrel || set:wood'
+  bentobox:forestry/bowl:
+    - 'entity:turtle || set:wood'
+  bentobox:forestry/campfire:
+    - 'set:fuel || set:wood'
+    - 'set:wood'
+  bentobox:forestry/charcoal_have:
+    - 'set:wood'
+  bentobox:forestry/chest:
+    - 'block:chest || nether-block:chest || set:wood'
+  bentobox:forestry/door:
+    - 'block:acacia_door|bamboo_door|birch_door|cherry_door|crimson_door|dark_oak_door|jungle_door|mangrove_door|oak_door|pale_oak_door|poplar_door|spruce_door|warped_door || nether-block:acacia_door|bamboo_door|birch_door|cherry_door|crimson_door|dark_oak_door|jungle_door|mangrove_door|oak_door|pale_oak_door|poplar_door|spruce_door|warped_door || set:wood'
+  bentobox:forestry/ladder:
+    - 'block:ladder || nether-block:ladder'
+  bentobox:forestry/leaves:
+    - 'block:acacia_leaves|azalea_leaves|birch_leaves|cherry_leaves|dark_oak_leaves|flowering_azalea_leaves|jungle_leaves|mangrove_leaves|oak_leaves|orange_poplar_leaves|pale_oak_leaves|red_poplar_leaves|spruce_leaves|yellow_poplar_leaves || nether-block:acacia_leaves|azalea_leaves|birch_leaves|cherry_leaves|dark_oak_leaves|flowering_azalea_leaves|jungle_leaves|mangrove_leaves|oak_leaves|orange_poplar_leaves|pale_oak_leaves|red_poplar_leaves|spruce_leaves|yellow_poplar_leaves'
+  bentobox:forestry/perfect_axe:
+    - 'after:story/mine_diamond'
+    - 'after:nether/obtain_ancient_debris'
+    - 'set:gold'
+    - 'nether-structure:bastion/*'
+    - 'after:story/enchant_item'
+  bentobox:forestry/planks:
+    - 'set:wood'
+  bentobox:forestry/plant_sapling:
+    - 'block:acacia_leaves|acacia_sapling|azalea|azalea_leaves|birch_leaves|birch_sapling|cherry_leaves|cherry_sapling|dark_oak_leaves|dark_oak_sapling|flowering_azalea|flowering_azalea_leaves|jungle_leaves|jungle_sapling|mangrove_propagule|oak_leaves|oak_sapling|orange_poplar_leaves|pale_oak_leaves|pale_oak_sapling|poplar_sapling|potted_acacia_sapling|potted_azalea_bush|potted_birch_sapling|potted_cherry_sapling|potted_dark_oak_sapling|potted_flowering_azalea_bush|potted_jungle_sapling|potted_mangrove_propagule|potted_oak_sapling|potted_pale_oak_sapling|potted_poplar_sapling|potted_spruce_sapling|red_poplar_leaves|spruce_leaves|spruce_sapling|yellow_poplar_leaves || nether-block:acacia_leaves|acacia_sapling|azalea|azalea_leaves|birch_leaves|birch_sapling|cherry_leaves|cherry_sapling|dark_oak_leaves|dark_oak_sapling|flowering_azalea|flowering_azalea_leaves|jungle_leaves|jungle_sapling|mangrove_propagule|oak_leaves|oak_sapling|orange_poplar_leaves|pale_oak_leaves|pale_oak_sapling|poplar_sapling|potted_acacia_sapling|potted_azalea_bush|potted_birch_sapling|potted_cherry_sapling|potted_dark_oak_sapling|potted_flowering_azalea_bush|potted_jungle_sapling|potted_mangrove_propagule|potted_oak_sapling|potted_pale_oak_sapling|potted_poplar_sapling|potted_spruce_sapling|red_poplar_leaves|spruce_leaves|spruce_sapling|yellow_poplar_leaves'
+  bentobox:forestry/poke_poke:
+    - 'set:wood'
+  bentobox:forestry/sapling:
+    - 'block:acacia_leaves|acacia_sapling|azalea|azalea_leaves|birch_leaves|birch_sapling|cherry_leaves|cherry_sapling|dark_oak_leaves|dark_oak_sapling|flowering_azalea|flowering_azalea_leaves|jungle_leaves|jungle_sapling|mangrove_propagule|oak_leaves|oak_sapling|orange_poplar_leaves|pale_oak_leaves|pale_oak_sapling|poplar_sapling|potted_acacia_sapling|potted_azalea_bush|potted_birch_sapling|potted_cherry_sapling|potted_dark_oak_sapling|potted_flowering_azalea_bush|potted_jungle_sapling|potted_mangrove_propagule|potted_oak_sapling|potted_pale_oak_sapling|potted_poplar_sapling|potted_spruce_sapling|red_poplar_leaves|spruce_leaves|spruce_sapling|yellow_poplar_leaves || nether-block:acacia_leaves|acacia_sapling|azalea|azalea_leaves|birch_leaves|birch_sapling|cherry_leaves|cherry_sapling|dark_oak_leaves|dark_oak_sapling|flowering_azalea|flowering_azalea_leaves|jungle_leaves|jungle_sapling|mangrove_propagule|oak_leaves|oak_sapling|orange_poplar_leaves|pale_oak_leaves|pale_oak_sapling|poplar_sapling|potted_acacia_sapling|potted_azalea_bush|potted_birch_sapling|potted_cherry_sapling|potted_dark_oak_sapling|potted_flowering_azalea_bush|potted_jungle_sapling|potted_mangrove_propagule|potted_oak_sapling|potted_pale_oak_sapling|potted_poplar_sapling|potted_spruce_sapling|red_poplar_leaves|spruce_leaves|spruce_sapling|yellow_poplar_leaves'
+  bentobox:forestry/strip_wood:
+    - 'set:wood || set:copper'
+    - 'set:wood'
+  bentobox:forestry/stripped_log_block:
+    - 'set:wood || set:copper'
+    - 'set:wood'
+  bentobox:forestry/trapdoor:
+    - 'block:acacia_trapdoor|bamboo_trapdoor|birch_trapdoor|cherry_trapdoor|crimson_trapdoor|dark_oak_trapdoor|jungle_trapdoor|mangrove_trapdoor|oak_trapdoor|pale_oak_trapdoor|poplar_trapdoor|spruce_trapdoor|warped_trapdoor || nether-block:acacia_trapdoor|bamboo_trapdoor|birch_trapdoor|cherry_trapdoor|crimson_trapdoor|dark_oak_trapdoor|jungle_trapdoor|mangrove_trapdoor|oak_trapdoor|pale_oak_trapdoor|poplar_trapdoor|spruce_trapdoor|warped_trapdoor || set:wood'
+  bentobox:forestry/wood:
+    - 'set:wood'
+  bentobox:livestock/armadillo:
+    - 'entity:armadillo'
+  bentobox:livestock/banner:
+    - 'entity:cat|cave_spider|sheep|spider || block:cobweb'
+    - 'set:wood'
+  bentobox:livestock/banner_patterns:
+    - 'block:sugar_cane'
+    - 'block:creeper_head || nether-block:creeper_head'
+    - 'block:oxeye_daisy|potted_oxeye_daisy || nether-block:oxeye_daisy|potted_oxeye_daisy'
+    - 'set:villager'
+    - 'structure:*'
+    - 'nether-structure:bastion/*'
+    - 'nether-entity:wither_skeleton'
+  bentobox:livestock/best_friends_forever:
+    - 'entity:wolf|cat|parrot|horse|donkey|llama'
+  bentobox:livestock/breed_all_animals:
+    - 'entity:axolotl'
+    - 'entity:bee'
+    - 'entity:cat'
+    - 'entity:chicken'
+    - 'entity:cow'
+    - 'entity:donkey'
+    - 'entity:fox'
+    - 'entity:frog'
+    - 'entity:goat'
+    - 'nether-entity:hoglin'
+    - 'entity:horse'
+    - 'entity:llama|trader_llama'
+    - 'entity:mooshroom'
+    - 'entity:mule'
+    - 'entity:ocelot'
+    - 'entity:panda'
+    - 'entity:pig'
+    - 'entity:rabbit'
+    - 'entity:sheep'
+    - 'nether-entity:strider'
+    - 'entity:turtle'
+    - 'entity:wolf'
+  bentobox:livestock/breed_an_animal:
+    - 'entity:cow|sheep|pig|chicken|rabbit|horse|wolf|cat|goat'
+  bentobox:livestock/breed_for_mule:
+    - 'entity:horse'
+    - 'entity:donkey'
+  bentobox:livestock/drowned_by_llama:
+    - 'entity:llama|trader_llama'
+  bentobox:livestock/feather:
+    - 'entity:chicken|parrot'
+  bentobox:livestock/fence:
+    - 'block:acacia_fence|bamboo_fence|birch_fence|cherry_fence|crimson_fence|dark_oak_fence|jungle_fence|mangrove_fence|oak_fence|pale_oak_fence|poplar_fence|spruce_fence|warped_fence || nether-block:acacia_fence|bamboo_fence|birch_fence|cherry_fence|crimson_fence|dark_oak_fence|jungle_fence|mangrove_fence|oak_fence|pale_oak_fence|poplar_fence|spruce_fence|warped_fence || set:wood'
+  bentobox:livestock/kill_an_animal:
+    - 'entity:allay|axolotl|bat|bee|cat|chicken|cod|cow|dolphin|donkey|fox|frog|glow_squid|goat|horse|llama|mooshroom|mule|ocelot|panda|parrot|pig|polar_bear|pufferfish|rabbit|salmon|sheep|skeleton_horse|squid|tadpole|trader_llama|tropical_fish|turtle|wolf|zombie_horse || nether-entity:strider'
+  bentobox:livestock/lead:
+    - 'entity:cat|cave_spider|spider || block:cobweb'
+    - 'entity:allay|axolotl|bat|bee|cat|chicken|cod|cow|dolphin|donkey|fox|frog|glow_squid|goat|horse|iron_golem|llama|mooshroom|mule|ocelot|panda|parrot|pig|polar_bear|pufferfish|rabbit|salmon|sheep|skeleton_horse|snow_golem|squid|tadpole|trader_llama|tropical_fish|turtle|wolf|zombie_horse || nether-entity:hoglin|strider|zoglin'
+  bentobox:livestock/leather:
+    - 'set:leather'
+  bentobox:livestock/llama:
+    - 'entity:llama|trader_llama'
+  bentobox:livestock/loom:
+    - 'set:wood'
+    - 'entity:cat|cave_spider|spider || block:cobweb'
+  bentobox:livestock/meat:
+    - 'entity:chicken|cow|mooshroom|pig|rabbit|sheep || nether-entity:hoglin'
+  bentobox:livestock/meats:
+    - 'entity:pig || nether-entity:hoglin'
+    - 'entity:cow|mooshroom'
+    - 'entity:chicken'
+    - 'entity:rabbit'
+    - 'entity:sheep'
+  bentobox:livestock/rabbit_foot:
+    - 'entity:husk|rabbit'
+  bentobox:livestock/rabbit_hide:
+    - 'entity:rabbit'
+  bentobox:livestock/ready_for_battle:
+    - 'set:leather || structure:* || nether-structure:*'
+  bentobox:livestock/skeleton_horse:
+    - 'size:32'
+  bentobox:livestock/smoker:
+    - 'set:wood'
+    - 'block:blackstone|cobbled_deepslate|cobblestone|deepslate|furnace|infested_cobblestone|infested_deepslate|stone || nether-block:blackstone|cobbled_deepslate|cobblestone|deepslate|furnace|infested_cobblestone|infested_deepslate|stone'
+  bentobox:livestock/tame_all_mobs:
+    - 'entity:donkey'
+    - 'entity:horse'
+    - 'entity:llama|trader_llama'
+    - 'entity:mule'
+    - 'entity:cat'
+    - 'entity:parrot'
+    - 'entity:wolf'
+  bentobox:livestock/tame_horse:
+    - 'entity:donkey|horse|mule|skeleton_horse|zombie_horse'
+  bentobox:livestock/use_shears:
+    - 'set:iron'
+    - 'entity:sheep'
+  bentobox:livestock/wolf_armor:
+    - 'entity:armadillo'
+  bentobox:nether_structures/all_effects:
+    - 'never:needs an effect that only comes from the End or an ocean monument'
+  bentobox:nether_structures/all_potions:
+    - 'after:nether/brew_potion'
+    - 'entity:spider|cave_spider|witch|bee|pufferfish'
+    - 'after:nether/create_beacon || after:nether/brew_potion'
+  bentobox:nether_structures/bastion:
+    - 'nether-structure:bastion/*'
+  bentobox:nether_structures/blaze_rod:
+    - 'after:nether/obtain_blaze_rod'
+  bentobox:nether_structures/brew_potion:
+    - 'after:nether/brew_potion'
+  bentobox:nether_structures/brewing_stand:
+    - 'block:blackstone|cobbled_deepslate|cobblestone|deepslate|infested_cobblestone|infested_deepslate|stone || nether-block:blackstone|cobbled_deepslate|cobblestone|deepslate|infested_cobblestone|infested_deepslate|stone'
+    - 'after:nether/obtain_blaze_rod'
+  bentobox:nether_structures/create_beacon:
+    - 'after:nether/create_beacon'
+  bentobox:nether_structures/create_full_beacon:
+    - 'after:nether/create_beacon'
+  bentobox:nether_structures/easier_challenge:
+    - 'never:needs an effect that only comes from the End or an ocean monument'
+  bentobox:nether_structures/extend_potion:
+    - 'after:nether/brew_potion'
+  bentobox:nether_structures/fortress:
+    - 'nether-block:nether_bricks'
+  bentobox:nether_structures/gilded_blackstone:
+    - 'block:gilded_blackstone || nether-block:gilded_blackstone'
+  bentobox:nether_structures/loot_bastion:
+    - 'nether-structure:bastion/*'
+  bentobox:nether_structures/nether_fossil:
+    - 'nether-structure:nether_fossils/*'
+  bentobox:nether_structures/nether_wart:
+    - 'block:nether_wart || nether-block:nether_wart'
+  bentobox:nether_structures/piglin_banner:
+    - 'entity:cat|cave_spider|sheep|spider || block:cobweb'
+    - 'set:wood'
+  bentobox:nether_structures/piglin_brute_hurt:
+    - 'nether-entity:piglin_brute'
+  bentobox:nether_structures/pigstep:
+    - 'entity:creeper'
+    - 'entity:skeleton'
+  bentobox:nether_structures/splash_witch:
+    - 'entity:witch'
+  bentobox:nether_structures/strong_potion:
+    - 'after:nether/brew_potion'
+  bentobox:nether_structures/summon_wither:
+    - 'nether-entity:wither'
+  bentobox:nether_structures/wither_rose:
+    - 'block:potted_wither_rose|wither_rose || nether-block:potted_wither_rose|wither_rose'
+  bentobox:nether_structures/wither_skull:
+    - 'nether-entity:wither_skeleton'
+  bentobox:ocean/all_oceans:
+    - 'biome:ocean'
+    - 'biome:frozen_ocean'
+    - 'biome:deep_ocean'
+    - 'biome:warm_ocean'
+    - 'biome:lukewarm_ocean'
+    - 'biome:cold_ocean'
+    - 'biome:deep_lukewarm_ocean'
+    - 'biome:deep_cold_ocean'
+    - 'biome:deep_frozen_ocean'
+  bentobox:ocean/boat:
+    - 'set:wood'
+    - 'block:water || nether-block:water'
+  bentobox:ocean/breed_turtles:
+    - 'entity:turtle'
+  bentobox:ocean/bubble_column:
+    - 'block:bubble_column || nether-block:bubble_column'
+  bentobox:ocean/conduit_power:
+    - 'structure:shipwreck/*|underwater_ruin/*'
+  bentobox:ocean/cook_fish:
+    - 'entity:cod|dolphin|elder_guardian|guardian|polar_bear|salmon || block:water'
+  bentobox:ocean/coral:
+    - 'block:brain_coral|bubble_coral|fire_coral|horn_coral|tube_coral || nether-block:brain_coral|bubble_coral|fire_coral|horn_coral|tube_coral'
+  bentobox:ocean/coral_block:
+    - 'block:brain_coral_block|bubble_coral_block|fire_coral_block|horn_coral_block|tube_coral_block || nether-block:brain_coral_block|bubble_coral_block|fire_coral_block|horn_coral_block|tube_coral_block'
+  bentobox:ocean/coral_fan:
+    - 'block:brain_coral_fan|bubble_coral_fan|fire_coral_fan|horn_coral_fan|tube_coral_fan || nether-block:brain_coral_fan|bubble_coral_fan|fire_coral_fan|horn_coral_fan|tube_coral_fan'
+  bentobox:ocean/dead_coral:
+    - 'block:brain_coral_block|bubble_coral_block|dead_brain_coral|dead_brain_coral_block|dead_brain_coral_fan|dead_bubble_coral|dead_bubble_coral_block|dead_bubble_coral_fan|dead_fire_coral|dead_fire_coral_block|dead_fire_coral_fan|dead_horn_coral|dead_horn_coral_block|dead_horn_coral_fan|dead_tube_coral|dead_tube_coral_block|dead_tube_coral_fan|fire_coral_block|horn_coral_block|tube_coral_block || nether-block:brain_coral_block|bubble_coral_block|dead_brain_coral|dead_brain_coral_block|dead_brain_coral_fan|dead_bubble_coral|dead_bubble_coral_block|dead_bubble_coral_fan|dead_fire_coral|dead_fire_coral_block|dead_fire_coral_fan|dead_horn_coral|dead_horn_coral_block|dead_horn_coral_fan|dead_tube_coral|dead_tube_coral_block|dead_tube_coral_fan|fire_coral_block|horn_coral_block|tube_coral_block'
+  bentobox:ocean/depth_strider:
+    - 'set:leather || set:copper || set:villager || set:gold || set:iron || after:story/mine_diamond'
+    - 'after:story/enchant_item'
+    - 'block:water || nether-block:water'
+  bentobox:ocean/dolphins_grace:
+    - 'biome:*ocean'
+  bentobox:ocean/dried_kelp:
+    - 'block:dried_kelp_block || nether-block:dried_kelp_block'
+  bentobox:ocean/dried_kelp_block:
+    - 'block:dried_kelp_block || nether-block:dried_kelp_block'
+  bentobox:ocean/drowned:
+    - 'entity:drowned'
+  bentobox:ocean/dry_sponge:
+    - 'never:only comes from the End, or cannot be had in survival'
+  bentobox:ocean/elder_guardian:
+    - 'entity:elder_guardian'
+  bentobox:ocean/fish_buckets:
+    - 'set:iron'
+    - 'entity:cod'
+    - 'entity:salmon'
+    - 'entity:pufferfish'
+    - 'entity:tropical_fish'
+    - 'entity:axolotl'
+    - 'entity:frog'
+  bentobox:ocean/fishy_business:
+    - 'entity:cod|dolphin|elder_guardian|guardian|polar_bear|pufferfish|salmon|tropical_fish || block:water'
+  bentobox:ocean/frost_walker:
+    - 'block:frosted_ice || nether-block:frosted_ice'
+    - 'set:leather || set:copper || set:villager || set:gold || set:iron || after:story/mine_diamond'
+    - 'after:story/enchant_item'
+  bentobox:ocean/glow_ink:
+    - 'entity:glow_squid'
+  bentobox:ocean/green_in_the_blue:
+    - 'block:seagrass|tall_seagrass || nether-block:seagrass|tall_seagrass'
+    - 'block:kelp|kelp_plant || nether-block:kelp|kelp_plant'
+  bentobox:ocean/heart_and_soul:
+    - 'structure:shipwreck/*|underwater_ruin/*'
+    - 'entity:drowned || block:water'
+  bentobox:ocean/hidden_booty:
+    - 'never:needs a structure that cannot be placed in a box: buried_treasure'
+  bentobox:ocean/hook_fish_mob:
+    - 'entity:cod|pufferfish|salmon|tropical_fish'
+  bentobox:ocean/ink:
+    - 'entity:squid'
+  bentobox:ocean/kelp:
+    - 'block:kelp|kelp_plant || nether-block:kelp|kelp_plant'
+  bentobox:ocean/leather_boots:
+    - 'set:leather'
+  bentobox:ocean/monument:
+    - 'never:needs a structure that cannot be placed in a box: monument'
+  bentobox:ocean/ocean_ruins:
+    - 'structure:underwater_ruin/*'
+  bentobox:ocean/perfect_fishing_rod:
+    - 'set:wood'
+    - 'entity:cat|cave_spider|spider || block:cobweb'
+    - 'after:story/enchant_item'
+  bentobox:ocean/perfect_trident:
+    - 'entity:drowned'
+    - 'after:story/enchant_item'
+  bentobox:ocean/playing_god:
+    - 'entity:villager'
+    - 'entity:drowned'
+    - 'entity:pig'
+    - 'entity:creeper'
+    - 'entity:mooshroom'
+  bentobox:ocean/riptide:
+    - 'entity:drowned'
+    - 'after:story/enchant_item'
+  bentobox:ocean/scute:
+    - 'entity:turtle'
+    - 'block:seagrass'
+  bentobox:ocean/sea_pickles:
+    - 'block:sea_pickle || nether-block:sea_pickle'
+  bentobox:ocean/shipwreck:
+    - 'structure:shipwreck/*'
+  bentobox:ocean/tactical_fishing:
+    - 'set:iron'
+    - 'entity:cod'
+  bentobox:ocean/tall_tale:
+    - 'entity:cod|dolphin|elder_guardian|guardian|polar_bear || block:water'
+    - 'entity:polar_bear|salmon || block:water'
+    - 'entity:tropical_fish || block:water'
+    - 'entity:pufferfish || block:water'
+  bentobox:ocean/throw_trident:
+    - 'entity:drowned'
+  bentobox:ocean/tropical_aquarist:
+    - 'set:iron'
+    - 'entity:tropical_fish'
+  bentobox:ocean/turtle_egg:
+    - 'block:turtle_egg || nether-block:turtle_egg'
+  bentobox:ocean/turtle_shell:
+    - 'entity:turtle'
+    - 'block:seagrass'
+  bentobox:ocean/very_very_frightening:
+    - 'entity:villager'
+    - 'entity:drowned'
+  bentobox:redstone/allay_deliver:
+    - 'entity:allay'
+  bentobox:redstone/allay_deliver_cake:
+    - 'set:iron'
+    - 'entity:cow|goat|mooshroom'
+    - 'block:sugar_cane || entity:witch || set:bees'
+    - 'block:fern|hay_block|short_grass|tall_grass|wheat'
+    - 'entity:chicken'
+    - 'set:wood'
+    - 'set:redstone'
+  bentobox:redstone/bullseye:
+    - 'set:redstone'
+    - 'after:adventure/shoot_arrow'
+  bentobox:redstone/button:
+    - 'block:acacia_button|bamboo_button|birch_button|blackstone|cherry_button|cobblestone|crimson_button|dark_oak_button|infested_cobblestone|infested_stone|jungle_button|mangrove_button|oak_button|pale_oak_button|polished_blackstone|polished_blackstone_button|poplar_button|spruce_button|stone|stone_button|warped_button || nether-block:acacia_button|bamboo_button|birch_button|blackstone|cherry_button|cobblestone|crimson_button|dark_oak_button|infested_cobblestone|infested_stone|jungle_button|mangrove_button|oak_button|pale_oak_button|polished_blackstone|polished_blackstone_button|poplar_button|spruce_button|stone|stone_button|warped_button || set:wood'
+  bentobox:redstone/comparator:
+    - 'set:wood'
+    - 'set:redstone'
+    - 'block:cobblestone|infested_cobblestone|infested_stone|stone || nether-block:cobblestone|infested_cobblestone|infested_stone|stone'
+    - 'block:nether_quartz_ore || nether-block:nether_quartz_ore'
+  bentobox:redstone/daylight_detector:
+    - 'set:glass'
+    - 'block:nether_quartz_ore || nether-block:nether_quartz_ore'
+    - 'set:wood'
+  bentobox:redstone/detector_rail:
+    - 'block:cobblestone|infested_cobblestone|infested_stone|stone|stone_pressure_plate || nether-block:cobblestone|infested_cobblestone|infested_stone|stone|stone_pressure_plate'
+    - 'set:redstone'
+    - 'set:iron'
+  bentobox:redstone/dispenser:
+    - 'block:cobblestone|infested_cobblestone|stone || nether-block:cobblestone|infested_cobblestone|stone'
+    - 'set:redstone'
+    - 'set:wood'
+    - 'entity:cat|cave_spider|spider || block:cobweb'
+  bentobox:redstone/dropper:
+    - 'block:cobblestone|infested_cobblestone|stone || nether-block:cobblestone|infested_cobblestone|stone'
+    - 'set:redstone'
+  bentobox:redstone/honey_block:
+    - 'set:bees'
+  bentobox:redstone/hopper:
+    - 'block:chest || nether-block:chest || set:wood'
+    - 'set:iron'
+  bentobox:redstone/hopper_minecart:
+    - 'block:chest || nether-block:chest || set:wood'
+    - 'set:iron'
+  bentobox:redstone/lever_use:
+    - 'block:cobblestone|infested_cobblestone|stone || nether-block:cobblestone|infested_cobblestone|stone'
+    - 'set:wood'
+  bentobox:redstone/note_block:
+    - 'set:wood'
+    - 'set:redstone'
+  bentobox:redstone/observer:
+    - 'block:cobblestone|infested_cobblestone|stone || nether-block:cobblestone|infested_cobblestone|stone'
+    - 'block:nether_quartz_ore || nether-block:nether_quartz_ore'
+    - 'set:redstone'
+  bentobox:redstone/payback:
+    - 'entity:creeper'
+  bentobox:redstone/piston:
+    - 'block:cobblestone|infested_cobblestone|stone || nether-block:cobblestone|infested_cobblestone|stone'
+    - 'set:redstone'
+    - 'set:wood'
+    - 'set:iron'
+  bentobox:redstone/pressure_plate:
+    - 'block:acacia_pressure_plate|bamboo_pressure_plate|birch_pressure_plate|blackstone|cherry_pressure_plate|cobblestone|crimson_pressure_plate|dark_oak_pressure_plate|heavy_weighted_pressure_plate|infested_cobblestone|infested_stone|jungle_pressure_plate|light_weighted_pressure_plate|mangrove_pressure_plate|oak_pressure_plate|pale_oak_pressure_plate|polished_blackstone|polished_blackstone_pressure_plate|poplar_pressure_plate|spruce_pressure_plate|stone|stone_pressure_plate|warped_pressure_plate || nether-block:acacia_pressure_plate|bamboo_pressure_plate|birch_pressure_plate|blackstone|cherry_pressure_plate|cobblestone|crimson_pressure_plate|dark_oak_pressure_plate|heavy_weighted_pressure_plate|infested_cobblestone|infested_stone|jungle_pressure_plate|light_weighted_pressure_plate|mangrove_pressure_plate|oak_pressure_plate|pale_oak_pressure_plate|polished_blackstone|polished_blackstone_pressure_plate|poplar_pressure_plate|spruce_pressure_plate|stone|stone_pressure_plate|warped_pressure_plate || set:gold || set:iron || set:wood'
+  bentobox:redstone/redstone_torch:
+    - 'set:wood'
+    - 'set:redstone'
+  bentobox:redstone/repeater:
+    - 'set:wood'
+    - 'set:redstone'
+    - 'block:cobblestone|infested_cobblestone|infested_stone|stone || nether-block:cobblestone|infested_cobblestone|infested_stone|stone'
+  bentobox:redstone/slime_block:
+    - 'block:slime_block || nether-block:slime_block || entity:panda|slime'
+  bentobox:redstone/sticky_piston:
+    - 'block:cobblestone|infested_cobblestone|stone || nether-block:cobblestone|infested_cobblestone|stone'
+    - 'set:redstone'
+    - 'set:wood'
+    - 'set:iron'
+    - 'entity:panda|slime'
+  bentobox:redstone/tnt:
+    - 'block:red_sand|sand || nether-block:red_sand|sand'
+    - 'entity:creeper|witch || nether-entity:ghast'
+  bentobox:redstone/tnt_minecart:
+    - 'block:red_sand|sand || nether-block:red_sand|sand'
+    - 'entity:creeper|witch || nether-entity:ghast'
+    - 'set:iron'
+  bentobox:redstone/trapped_chest:
+    - 'block:chest || nether-block:chest || set:wood'
+    - 'set:wood'
+    - 'set:iron'
+  bentobox:redstone/tripwire:
+    - 'block:tripwire || nether-block:tripwire'
+  bentobox:village/all_villages:
+    - 'structure:village/desert/*'
+    - 'structure:village/plains/*'
+    - 'structure:village/savanna/*'
+    - 'structure:village/snowy/*'
+    - 'structure:village/taiga/*'
+  bentobox:village/bell:
+    - 'set:villager'
+  bentobox:village/build_iron_golem:
+    - 'entity:iron_golem'
+  bentobox:village/complete_catalogue:
+    - 'entity:cat'
+    - 'set:villager'
+  bentobox:village/complete_trade:
+    - 'set:villager'
+  bentobox:village/cure_zombie_villager:
+    - 'set:villager'
+  bentobox:village/defeat_raid:
+    - 'set:villager'
+  bentobox:village/dimension_raid:
+    - 'after:story/enter_the_nether'
+    - 'entity:cat|cave_spider|sheep|spider || block:cobweb'
+    - 'set:wood'
+    - 'entity:evoker|illusioner|pillager|ravager|vindicator|witch'
+  bentobox:village/global_economy:
+    - 'set:villager'
+  bentobox:village/hard_raid:
+    - 'set:villager'
+    - 'entity:pillager'
+  bentobox:village/have_bad_omen:
+    - 'entity:pillager'
+  bentobox:village/kill_pillager:
+    - 'set:wood'
+    - 'set:iron'
+    - 'entity:cat|cave_spider|spider || block:cobweb'
+    - 'entity:pillager'
+    - 'after:adventure/ol_betsy'
+  bentobox:village/kill_ravager:
+    - 'entity:ravager'
+  bentobox:village/killed_by_golem:
+    - 'entity:iron_golem'
+  bentobox:village/ominous_banner:
+    - 'entity:cat|cave_spider|sheep|spider || block:cobweb'
+    - 'set:wood'
+  bentobox:village/pillaged:
+    - 'entity:pillager'
+  bentobox:village/pillager_outpost:
+    - 'structure:pillager_outpost/*'
+  bentobox:village/start_raid:
+    - 'entity:cat|cave_spider|sheep|spider || block:cobweb'
+    - 'set:wood'
+    - 'entity:evoker|illusioner|pillager|ravager|vindicator|witch'
+  bentobox:village/tame_stray:
+    - 'entity:cat'
+  bentobox:village/trade_master:
+    - 'set:villager'
+  bentobox:village/trade_world_height:
+    - 'set:villager'
+  bentobox:village/villager_kill:
+    - 'entity:villager|wandering_trader'
+  minecraft:end/all_purpur:
+    - 'block:purpur_block || nether-block:purpur_block'
+    - 'block:purpur_block|purpur_pillar || nether-block:purpur_block|purpur_pillar'
+    - 'block:purpur_block|purpur_stairs || nether-block:purpur_block|purpur_stairs'
+    - 'block:purpur_block|purpur_pillar|purpur_slab || nether-block:purpur_block|purpur_pillar|purpur_slab'
+  minecraft:end/broken_elytra:
+    - 'never:only comes from the End, or cannot be had in survival'
+  minecraft:end/chorus_fruit:
+    - 'never:only comes from the End, or cannot be had in survival'
+  minecraft:end/dragon_head:
+    - 'never:only comes from the End, or cannot be had in survival'
+  minecraft:end/ender_chest:
+    - 'after:story/form_obsidian'
+    - 'entity:enderman'
+    - 'after:nether/obtain_blaze_rod'
+  minecraft:end/endermite:
+    - 'entity:enderman'
+  minecraft:end/level_4000:
+    - 'never:needs to fly, and wings only come from the End'
+  minecraft:end/lingering_potion:
+    - 'never:only comes from the End, or cannot be had in survival'
+  minecraft:end/shniper:
+    - 'never:only comes from the End, and there is no End in Boxed'
+  minecraft:end/shulker_box:
+    - 'block:shulker_box || nether-block:shulker_box'
+  minecraft:end/unnatural:
+    - 'block:chorus_plant || nether-block:chorus_plant'
+  minecraft:end/void:
+    - 'never:needs the void, which a box does not have'
+  minecraft:husbandry/all_flowers:
+    - 'block:dandelion|potted_dandelion || nether-block:dandelion|potted_dandelion'
+    - 'block:poppy|potted_poppy || nether-block:poppy|potted_poppy || entity:iron_golem'
+    - 'block:blue_orchid|potted_blue_orchid || nether-block:blue_orchid|potted_blue_orchid'
+    - 'block:allium|potted_allium || nether-block:allium|potted_allium'
+    - 'block:azure_bluet|potted_azure_bluet || nether-block:azure_bluet|potted_azure_bluet'
+    - 'block:potted_red_tulip|red_tulip || nether-block:potted_red_tulip|red_tulip'
+    - 'block:orange_tulip|potted_orange_tulip || nether-block:orange_tulip|potted_orange_tulip'
+    - 'block:potted_white_tulip|white_tulip || nether-block:potted_white_tulip|white_tulip'
+    - 'block:pink_tulip|potted_pink_tulip || nether-block:pink_tulip|potted_pink_tulip'
+    - 'block:oxeye_daisy|potted_oxeye_daisy || nether-block:oxeye_daisy|potted_oxeye_daisy'
+    - 'block:cornflower|potted_cornflower || nether-block:cornflower|potted_cornflower'
+    - 'block:lily_of_the_valley|potted_lily_of_the_valley || nether-block:lily_of_the_valley|potted_lily_of_the_valley'
+    - 'block:potted_wither_rose|wither_rose || nether-block:potted_wither_rose|wither_rose'
+    - 'block:sunflower || nether-block:sunflower'
+    - 'block:lilac || nether-block:lilac'
+    - 'block:rose_bush || nether-block:rose_bush'
+    - 'block:peony || nether-block:peony'
+    - 'block:flowering_azalea|flowering_azalea_leaves|potted_flowering_azalea_bush || nether-block:flowering_azalea|flowering_azalea_leaves|potted_flowering_azalea_bush'
+    - 'block:flowering_azalea_leaves || nether-block:flowering_azalea_leaves'
+    - 'block:mangrove_propagule|potted_mangrove_propagule || nether-block:mangrove_propagule|potted_mangrove_propagule'
+  minecraft:husbandry/bread:
+    - 'block:fern|hay_block|short_grass|tall_grass|wheat'
+  minecraft:husbandry/breed_bees:
+    - 'entity:bee'
+  minecraft:husbandry/build_snow_golem:
+    - 'entity:snow_golem'
+  minecraft:husbandry/cactus:
+    - 'block:cactus|potted_cactus || nether-block:cactus|potted_cactus'
+  minecraft:husbandry/cake:
+    - 'set:iron'
+    - 'entity:cow|goat|mooshroom'
+    - 'block:sugar_cane || entity:witch || set:bees'
+    - 'block:fern|hay_block|short_grass|tall_grass|wheat'
+    - 'entity:chicken'
+  minecraft:husbandry/carved_pumpkin:
+    - 'set:iron'
+    - 'block:carved_pumpkin || nether-block:carved_pumpkin'
+  minecraft:husbandry/composter:
+    - 'block:composter || nether-block:composter || set:wood'
+  minecraft:husbandry/cure_poison:
+    - 'set:bees'
+    - 'set:glass'
+  minecraft:husbandry/desperate_times:
+    - 'entity:chicken'
+    - 'entity:pufferfish || block:water'
+    - 'entity:camel_husk|drowned|husk|zombie|zombie_horse|zombie_nautilus|zombie_villager || nether-entity:zoglin|zombified_piglin'
+    - 'entity:cave_spider|spider|witch'
+    - 'block:potatoes || nether-block:potatoes'
+  minecraft:husbandry/dessert:
+    - 'set:iron'
+    - 'entity:cow|goat|mooshroom'
+    - 'block:sugar_cane || entity:witch || set:bees'
+    - 'block:fern|hay_block|short_grass|tall_grass|wheat'
+    - 'entity:chicken'
+    - 'block:cocoa || nether-block:cocoa'
+    - 'block:pumpkin || nether-block:pumpkin'
+  minecraft:husbandry/have_one_flower:
+    - 'block:allium|azure_bluet|blue_orchid|cactus_flower|cherry_leaves|closed_eyeblossom|cornflower|dandelion|flowering_azalea|flowering_azalea_leaves|golden_dandelion|lilac|lily_of_the_valley|mangrove_propagule|open_eyeblossom|orange_tulip|oxeye_daisy|peony|pink_petals|pink_tulip|pitcher_crop|pitcher_plant|poppy|potted_allium|potted_azure_bluet|potted_blue_orchid|potted_closed_eyeblossom|potted_cornflower|potted_dandelion|potted_flowering_azalea_bush|potted_golden_dandelion|potted_lily_of_the_valley|potted_mangrove_propagule|potted_open_eyeblossom|potted_orange_tulip|potted_oxeye_daisy|potted_pink_tulip|potted_poppy|potted_red_tulip|potted_torchflower|potted_white_tulip|potted_wither_rose|red_tulip|rose_bush|spore_blossom|sunflower|torchflower|white_tulip|wildflowers|wither_rose || nether-block:allium|azure_bluet|blue_orchid|cactus_flower|cherry_leaves|closed_eyeblossom|cornflower|dandelion|flowering_azalea|flowering_azalea_leaves|golden_dandelion|lilac|lily_of_the_valley|mangrove_propagule|open_eyeblossom|orange_tulip|oxeye_daisy|peony|pink_petals|pink_tulip|pitcher_crop|pitcher_plant|poppy|potted_allium|potted_azure_bluet|potted_blue_orchid|potted_closed_eyeblossom|potted_cornflower|potted_dandelion|potted_flowering_azalea_bush|potted_golden_dandelion|potted_lily_of_the_valley|potted_mangrove_propagule|potted_open_eyeblossom|potted_orange_tulip|potted_oxeye_daisy|potted_pink_tulip|potted_poppy|potted_red_tulip|potted_torchflower|potted_white_tulip|potted_wither_rose|red_tulip|rose_bush|spore_blossom|sunflower|torchflower|white_tulip|wildflowers|wither_rose || entity:iron_golem'
+  minecraft:husbandry/hold_reeds:
+    - 'block:sugar_cane || nether-block:sugar_cane'
+  minecraft:husbandry/jack_o_lantern:
+    - 'block:carved_pumpkin || nether-block:carved_pumpkin'
+    - 'set:wood'
+    - 'set:fuel || set:wood'
+  minecraft:husbandry/light_candle_cake:
+    - 'block:black_candle|black_candle_cake|blue_candle|blue_candle_cake|brown_candle|brown_candle_cake|candle|candle_cake|cyan_candle|cyan_candle_cake|gray_candle|gray_candle_cake|green_candle|green_candle_cake|light_blue_candle|light_blue_candle_cake|light_gray_candle|light_gray_candle_cake|lime_candle|lime_candle_cake|magenta_candle|magenta_candle_cake|orange_candle|orange_candle_cake|pink_candle|pink_candle_cake|purple_candle|purple_candle_cake|red_candle|red_candle_cake|white_candle|white_candle_cake|yellow_candle|yellow_candle_cake || nether-block:black_candle|black_candle_cake|blue_candle|blue_candle_cake|brown_candle|brown_candle_cake|candle|candle_cake|cyan_candle|cyan_candle_cake|gray_candle|gray_candle_cake|green_candle|green_candle_cake|light_blue_candle|light_blue_candle_cake|light_gray_candle|light_gray_candle_cake|lime_candle|lime_candle_cake|magenta_candle|magenta_candle_cake|orange_candle|orange_candle_cake|pink_candle|pink_candle_cake|purple_candle|purple_candle_cake|red_candle|red_candle_cake|white_candle|white_candle_cake|yellow_candle|yellow_candle_cake'
+    - 'block:black_candle_cake|blue_candle_cake|brown_candle_cake|candle_cake|cyan_candle_cake|gray_candle_cake|green_candle_cake|light_blue_candle_cake|light_gray_candle_cake|lime_candle_cake|magenta_candle_cake|orange_candle_cake|pink_candle_cake|purple_candle_cake|red_candle_cake|white_candle_cake|yellow_candle_cake || nether-block:black_candle_cake|blue_candle_cake|brown_candle_cake|candle_cake|cyan_candle_cake|gray_candle_cake|green_candle_cake|light_blue_candle_cake|light_gray_candle_cake|lime_candle_cake|magenta_candle_cake|orange_candle_cake|pink_candle_cake|purple_candle_cake|red_candle_cake|white_candle_cake|yellow_candle_cake'
+  minecraft:husbandry/plant_all_seeds:
+    - 'block:fern|hay_block|short_grass|tall_grass|wheat'
+    - 'set:wood'
+    - 'block:beetroots || nether-block:beetroots'
+    - 'block:potatoes || nether-block:potatoes'
+    - 'block:carrots || nether-block:carrots'
+  minecraft:husbandry/plant_everything:
+    - 'never:only comes from the End, or cannot be had in survival'
+  minecraft:husbandry/pumpkin:
+    - 'block:pumpkin || nether-block:pumpkin'
+  minecraft:husbandry/pumpkin_pie:
+    - 'block:pumpkin || nether-block:pumpkin'
+    - 'block:sugar_cane || entity:witch || set:bees'
+    - 'entity:chicken'
+  minecraft:husbandry/thanksgiving:
+    - 'entity:chicken'
+    - 'block:potatoes || nether-block:potatoes || entity:husk|zombie|zombie_villager'
+    - 'block:fern|hay_block|short_grass|tall_grass|wheat'
+    - 'block:sweet_berry_bush || nether-block:sweet_berry_bush'
+    - 'block:pumpkin || nether-block:pumpkin'
+    - 'block:sugar_cane || entity:witch || set:bees'
+  minecraft:husbandry/time_to_farm:
+    - 'set:wood || set:copper'
+  minecraft:nether/all_netherite:
+    - 'after:story/mine_diamond'
+    - 'after:nether/obtain_ancient_debris'
+    - 'set:gold'
+    - 'nether-structure:bastion/*'
+  minecraft:nether/basalt_delta:
+    - 'nether-biome:basalt_deltas'
+  minecraft:nether/crimson_forest:
+    - 'nether-biome:crimson_forest'
+  minecraft:nether/fire_resistance:
+    - 'after:nether/brew_potion'
+  minecraft:nether/ghastly_butcher:
+    - 'nether-entity:ghast'
+    - 'entity:allay|axolotl|bat|bee|cat|chicken|cod|cow|dolphin|donkey|fox|frog|glow_squid|goat|horse|llama|mooshroom|mule|ocelot|panda|parrot|pig|polar_bear|pufferfish|rabbit|salmon|sheep|skeleton_horse|squid|tadpole|trader_llama|tropical_fish|turtle|wolf|zombie_horse || nether-entity:strider'
+  minecraft:nether/ice:
+    - 'after:story/enter_the_nether'
+    - 'block:ice || nether-block:ice'
+  minecraft:nether/magma_cube:
+    - 'nether-entity:magma_cube'
+  minecraft:nether/nether_gold_ore:
+    - 'block:nether_gold_ore || nether-block:nether_gold_ore'
+  minecraft:nether/netherite:
+    - 'after:story/mine_diamond'
+    - 'after:nether/obtain_ancient_debris'
+    - 'set:gold'
+    - 'nether-structure:bastion/*'
+  minecraft:nether/quartz_crystal:
+    - 'block:nether_quartz_ore || nether-block:nether_quartz_ore'
+  minecraft:nether/soul_sand:
+    - 'block:soul_sand || nether-block:soul_sand'
+  minecraft:nether/soul_sand_valley:
+    - 'nether-biome:soul_sand_valley'
+  minecraft:nether/soul_speed:
+    - 'block:soul_campfire|soul_sand|soul_soil || nether-block:soul_campfire|soul_sand|soul_soil'
+    - 'set:leather || set:copper || set:villager || set:gold || set:iron || after:story/mine_diamond'
+    - 'after:story/enchant_item'
+  minecraft:nether/strider_stack:
+    - 'nether-entity:strider'
+  minecraft:nether/use_lodestone:
+    - 'set:iron'
+    - 'block:chiseled_stone_bricks|cobblestone|infested_chiseled_stone_bricks|infested_cobblestone|infested_stone|infested_stone_bricks|stone|stone_brick_slab|stone_bricks || nether-block:chiseled_stone_bricks|cobblestone|infested_chiseled_stone_bricks|infested_cobblestone|infested_stone|infested_stone_bricks|stone|stone_brick_slab|stone_bricks'
+  minecraft:nether/when_hogs_fly:
+    - 'nether-entity:hoglin'
+  minecraft:nether/zombified_piglin:
+    - 'nether-entity:zombified_piglin'
+  minecraft:story/all_enchantments:
+    - 'after:story/enchant_item'
+  minecraft:story/all_tools:
+    - 'set:wood || set:copper'
+    - 'set:iron'
+    - 'block:gravel || nether-block:gravel'
+    - 'set:wood'
+    - 'entity:cat|cave_spider|spider || block:cobweb'
+    - 'entity:drowned'
+    - 'block:carrots || nether-block:carrots || entity:husk|zombie|zombie_villager'
+    - 'block:potted_warped_fungus|warped_fungus || nether-block:potted_warped_fungus|warped_fungus'
+  minecraft:story/anvil:
+    - 'block:iron_block || nether-block:iron_block || set:iron'
+    - 'set:iron'
+  minecraft:story/buy_book:
+    - 'after:story/enchant_item'
+    - 'set:villager'
+  minecraft:story/clock:
+    - 'set:gold'
+    - 'set:redstone'
+  minecraft:story/compass:
+    - 'set:iron'
+    - 'set:redstone'
+  minecraft:story/diamond_blocks:
+    - 'block:diamond_block || nether-block:diamond_block || after:story/mine_diamond'
+  minecraft:story/disenchanted:
+    - 'set:wood'
+    - 'block:cobblestone|infested_cobblestone|infested_stone|stone|stone_slab || nether-block:cobblestone|infested_cobblestone|infested_stone|stone|stone_slab'
+  minecraft:story/fire_aspect:
+    - 'after:story/mine_diamond'
+    - 'after:nether/obtain_ancient_debris'
+    - 'set:gold'
+    - 'nether-structure:bastion/*'
+    - 'after:story/enchant_item'
+  minecraft:story/furnace:
+    - 'block:blackstone|cobbled_deepslate|cobblestone|deepslate|furnace|infested_cobblestone|infested_deepslate|stone || nether-block:blackstone|cobbled_deepslate|cobblestone|deepslate|furnace|infested_cobblestone|infested_deepslate|stone'
+  minecraft:story/mending:
+    - 'after:story/enchant_item'
+  minecraft:story/overkill:
+    - 'entity:player'
+    - 'entity:parrot'
+  minecraft:story/perfect_armor:
+    - 'after:story/mine_diamond'
+    - 'after:nether/obtain_ancient_debris'
+    - 'set:gold'
+    - 'nether-structure:bastion/*'
+    - 'after:story/enchant_item'
+  minecraft:story/perfect_bow:
+    - 'set:wood'
+    - 'entity:cat|cave_spider|spider || block:cobweb'
+    - 'after:story/enchant_item'
+  minecraft:story/perfect_pickaxe:
+    - 'after:story/mine_diamond'
+    - 'after:nether/obtain_ancient_debris'
+    - 'set:gold'
+    - 'nether-structure:bastion/*'
+    - 'after:story/enchant_item'
+  minecraft:story/perfect_sword:
+    - 'after:story/mine_diamond'
+    - 'after:nether/obtain_ancient_debris'
+    - 'set:gold'
+    - 'nether-structure:bastion/*'
+    - 'after:story/enchant_item'
+  minecraft:story/place_bookshelf:
+    - 'set:wood'
+    - 'block:sugar_cane'
+    - 'set:leather'
+  minecraft:story/vbtain_armor:
+    - 'set:iron'

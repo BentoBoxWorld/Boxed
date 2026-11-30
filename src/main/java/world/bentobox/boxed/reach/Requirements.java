@@ -119,30 +119,56 @@ public class Requirements {
 
     private void addNeeds(String line, ConfigurationSection sets, List<Need> list, Consumer<String> errorLog) {
         String trimmed = line.trim();
-        if (trimmed.startsWith("set:")) {
+        if (trimmed.startsWith("set:") && !trimmed.contains("||")) {
             String set = trimmed.substring(4).trim();
             if (sets == null || !sets.isList(set)) {
                 errorLog.accept("requirements.yml: there is no set called '" + set + "'");
                 return;
             }
             // Sets cannot hold other sets, which keeps them from going round in circles
-            sets.getStringList(set).forEach(l -> addNeed(l, list, errorLog));
+            sets.getStringList(set).forEach(l -> addNeed(l, sets, list, errorLog));
         } else {
-            addNeed(trimmed, list, errorLog);
+            addNeed(trimmed, sets, list, errorLog);
         }
     }
 
-    private void addNeed(String line, List<Need> list, Consumer<String> errorLog) {
+    private void addNeed(String line, ConfigurationSection sets, List<Need> list, Consumer<String> errorLog) {
         List<Alternative> alternatives = new ArrayList<>();
         for (String part : line.split("\\|\\|")) {
-            Alternative a = alternative(part, errorLog);
-            if (a != null) {
-                alternatives.add(a);
+            if (part.trim().startsWith("set:")) {
+                alternatives.addAll(setAlternatives(part.trim().substring(4).trim(), line, sets, errorLog));
+            } else {
+                Alternative a = alternative(part, errorLog);
+                if (a != null) {
+                    alternatives.add(a);
+                }
             }
         }
         if (!alternatives.isEmpty()) {
             list.add(new Need(line.trim(), alternatives));
         }
+    }
+
+    /**
+     * A set can be one of several ways of meeting a need if it is a single need itself.
+     * @return the ways the set can be met, or nothing if it cannot be used like this
+     */
+    private static List<Alternative> setAlternatives(String set, String line, ConfigurationSection sets,
+            Consumer<String> errorLog) {
+        List<String> lines = sets == null ? List.of() : sets.getStringList(set);
+        if (lines.size() != 1 || lines.get(0).contains("set:")) {
+            errorLog.accept("requirements.yml: the set '" + set + "' cannot be used after || in '" + line.trim()
+                    + "' because it is not a single need");
+            return List.of();
+        }
+        List<Alternative> alternatives = new ArrayList<>();
+        for (String inner : lines.get(0).split("\\|\\|")) {
+            Alternative a = alternative(inner, errorLog);
+            if (a != null) {
+                alternatives.add(a);
+            }
+        }
+        return alternatives;
     }
 
     /**

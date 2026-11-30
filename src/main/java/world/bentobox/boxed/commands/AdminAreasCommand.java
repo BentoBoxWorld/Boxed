@@ -4,6 +4,7 @@ import java.util.Map;
 import java.util.EnumMap;
 import java.util.Comparator;
 import java.io.File;
+import java.util.ArrayList;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.util.List;
@@ -427,8 +428,18 @@ public class AdminAreasCommand extends CompositeCommand {
                 AreaCheck.Outcome outcome = check.run();
                 String written;
                 try {
-                    Files.write(report.toPath(), ReachReport.lines(area.id(), outcome.survey(), outcome.result(),
-                            outcome.bounty(), outcome.fromBounty()));
+                    int start = Math.max(1, addon.getSettings().getIslandProtectionRange());
+                    List<String> lines = new ArrayList<>(ReachReport.lines(area.id(), outcome.survey(),
+                            outcome.result(), outcome.bounty(), outcome.fromBounty()));
+                    lines.add("");
+                    lines.add("== Where a box would run dry ==");
+                    List<String> dry = ReachReport.dryPoints(outcome.curve(), start);
+                    lines.addAll(dry.isEmpty() ? List.of("  nowhere: there is always something within reach")
+                            : dry.stream().map(d -> "  " + d).toList());
+                    Files.write(report.toPath(), lines);
+                    // The curve on its own, for a spreadsheet or a chart
+                    Files.write(new File(report.getParentFile(), "reach-curve.csv").toPath(),
+                            ReachReport.curveLines(outcome.curve()));
                     written = report.getPath();
                 } catch (IOException e) {
                     addon.logError("Could not write " + report + ": " + e.getMessage());

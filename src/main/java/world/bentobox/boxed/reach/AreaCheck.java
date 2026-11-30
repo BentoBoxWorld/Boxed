@@ -10,6 +10,7 @@ import org.bukkit.configuration.file.YamlConfiguration;
 import org.eclipse.jdt.annotation.Nullable;
 
 import world.bentobox.boxed.Boxed;
+import world.bentobox.boxed.advancements.BuiltInAdvancements;
 import world.bentobox.boxed.areas.Area;
 import world.bentobox.boxed.areas.BoxHeight;
 import world.bentobox.boxed.generators.template.Template;
@@ -33,9 +34,10 @@ public class AreaCheck {
      * @param bounty what the starter blueprint gives a new box
      * @param fromBounty the advancements that can be earned with the starter blueprint alone,
      *                   without anything from the land
+     * @param curve how much comes within reach as a box grows
      */
     public record Outcome(LandSurvey survey, GrowthSimulator.Result result, String summary, StarterBounty bounty,
-            List<String> fromBounty) {
+            List<String> fromBounty, List<ReachSizes.Step> curve) {
     }
 
     private final Template normal;
@@ -80,7 +82,7 @@ public class AreaCheck {
         this.requirements = new Requirements(YamlConfiguration.loadConfiguration(new File(folder, REQUIREMENTS_FILE)),
                 addon::logWarning);
         this.structures = structures;
-        this.scores = getScores(folder);
+        this.scores = getScores(folder, BuiltInAdvancements.list(addon));
         // The whole blueprint is in the box, down to its lowest block
         this.starter = new BoxHeight(addon).getBounty(blueprintArea, StarterBounty.WHOLE);
         this.startSize = Math.max(1, addon.getSettings().getIslandProtectionRange());
@@ -101,7 +103,8 @@ public class AreaCheck {
         survey.addStructures(structures.getConfigurationSection("nether"), true);
         requirements.applyTo(survey);
         GrowthSimulator.Result result = new GrowthSimulator(survey, requirements, scores, startSize).run();
-        return new Outcome(survey, result, ReachReport.summary(result), starter, fromBounty());
+        return new Outcome(survey, result, ReachReport.summary(result), starter, fromBounty(),
+                new ReachSizes(survey, requirements).curve(scores));
     }
 
     /**
@@ -119,13 +122,22 @@ public class AreaCheck {
     /**
      * @return how much each advancement grows the box, from advancements.yml
      */
-    private static Map<String, Integer> getScores(File folder) {
+    private static Map<String, Integer> getScores(File folder, Map<String, Boolean> builtIn) {
         Map<String, Integer> scores = new HashMap<>();
-        ConfigurationSection adv = YamlConfiguration.loadConfiguration(new File(folder, "advancements.yml"))
-                .getConfigurationSection("advancements");
+        YamlConfiguration config = YamlConfiguration.loadConfiguration(new File(folder, "advancements.yml"));
+        ConfigurationSection adv = config.getConfigurationSection("advancements");
         if (adv != null) {
             adv.getKeys(false).forEach(k -> scores.put(k.contains(":") ? k : "minecraft:" + k, adv.getInt(k)));
         }
+        // Boxed's own advancements score what an unlisted advancement does, unless they are
+        // listed, which is by the part of the name after the colon
+        int unlisted = config.getInt("settings.unknown-advancement-increase", 0);
+        int root = config.getInt("settings.default-root-increase", 0);
+        builtIn.forEach((id, isRoot) -> {
+            String name = id.substring(id.indexOf(':') + 1);
+            int score = adv != null && adv.contains(name) ? adv.getInt(name) : unlisted;
+            scores.put(id, Boolean.TRUE.equals(isRoot) ? root : score);
+        });
         return scores;
     }
 
