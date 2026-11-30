@@ -293,7 +293,7 @@ public class LandSurvey {
      * @return names in the style of the pieces it is built from, which is what the rules
      *         about structures are written in
      */
-    static List<String> piecesOf(String id) {
+    public static List<String> piecesOf(String id) {
         if (id.startsWith("village_")) {
             String kind = "village/" + id.substring(8) + "/";
             return List.of(kind + WHOLE, kind + "villagers/" + WHOLE, "village/common/iron_golem",

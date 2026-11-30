@@ -2,7 +2,10 @@ package world.bentobox.boxed.commands;
 
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 import java.util.function.Consumer;
 import java.util.function.IntConsumer;
 
@@ -40,6 +43,8 @@ final class WorkshopDialogs {
     private static final String PREFIX = "boxed.commands.boxadmin.areas.edit.dialog.";
     private static final String SPOTS = "boxed.commands.boxadmin.areas.spots.dialog.";
     private static final String MAKE = "boxed.commands.boxadmin.areas.make.dialog.";
+    private static final String AUTO = "boxed.commands.boxadmin.areas.structures.auto.dialog.";
+    private static final float AUTO_MOST = 10F;
     private static final String NAME = "name";
     private static final String CANCEL = "cancel";
     private static final String BORDER = "border";
@@ -118,6 +123,50 @@ final class WorkshopDialogs {
         user.getPlayer().showDialog(Dialog.create(b -> b.empty().base(base).type(DialogType.multiAction(buttons)
                 .exitAction(ActionButton.builder(user.getTranslationAsComponent(SPOTS + "close", NO_VARIABLES)).build()).columns(2)
                 .build())));
+    }
+
+    /**
+     * Offers the structures that can be placed automatically, each with a slider for how
+     * many, and a button that places them.
+     * @param plugin plugin to schedule with
+     * @param user a player
+     * @param offers what can be placed
+     * @param go what to do with how many of each were asked for
+     */
+    static void showAuto(Plugin plugin, User user, List<AdminAreasStructuresCommand.Offer> offers,
+            Consumer<Map<String, Integer>> go) {
+        List<DialogInput> inputs = new ArrayList<>();
+        for (AdminAreasStructuresCommand.Offer offer : offers) {
+            String importance = offer.rating().importance().name().toLowerCase(Locale.ENGLISH);
+            Component label = user.getTranslationAsComponent(AUTO + "label-" + importance, "[group]",
+                    offer.group().replace('_', ' '), TextVariables.NUMBER,
+                    String.valueOf(offer.rating().essential() + offer.rating().optional()), "[placed]",
+                    String.valueOf(offer.placed()));
+            inputs.add(DialogInput.numberRange(key(offer.group()), label, 0F, AUTO_MOST).step(1F).initial(0F)
+                    .width(300).build());
+        }
+        DialogBase base = DialogBase.builder(user.getTranslationAsComponent(AUTO + "title", NO_VARIABLES))
+                .canCloseWithEscape(true)
+                .body(List.of(DialogBody.plainMessage(user.getTranslationAsComponent(AUTO + "body", NO_VARIABLES))))
+                .inputs(inputs).build();
+        user.getPlayer().showDialog(Dialog.create(b -> b.empty().base(base).type(DialogType.confirmation(
+                button(plugin, user.getTranslationAsComponent(AUTO + "place", NO_VARIABLES), null, view -> {
+                    Map<String, Integer> wanted = new LinkedHashMap<>();
+                    for (AdminAreasStructuresCommand.Offer offer : offers) {
+                        Float n = view.getFloat(key(offer.group()));
+                        if (n != null && n >= 1F) {
+                            wanted.put(offer.group(), Math.round(n));
+                        }
+                    }
+                    go.accept(wanted);
+                }), ActionButton.builder(user.getTranslationAsComponent(AUTO + CANCEL, NO_VARIABLES)).build()))));
+    }
+
+    /**
+     * @return a name the game accepts for an input
+     */
+    private static String key(String group) {
+        return group.replaceAll("[^a-z0-9_]", "_");
     }
 
     private static ActionButton close(User user, String key) {

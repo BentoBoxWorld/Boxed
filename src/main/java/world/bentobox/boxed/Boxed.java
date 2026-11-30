@@ -99,6 +99,7 @@ public class Boxed extends GameModeAddon {
     private NewAreaListener newAreaListener;
     private BoxCleaner boxCleaner;
     private AbstractBoxedChunkGenerator netherGen;
+    private AbstractBoxedChunkGenerator endGen;
     private AreaManager areas;
     private WorkshopManager workshop;
     private BuiltInAdvancements builtIn;
@@ -151,6 +152,10 @@ public class Boxed extends GameModeAddon {
         // Nether generator
         this.netherGen = new BoxedChunkGenerator(this);
         generatorMaps.put(settings.getWorldName() + NETHER, netherGen);
+
+        // End generator
+        this.endGen = new BoxedChunkGenerator(this);
+        generatorMaps.put(settings.getWorldName() + THE_END, endGen);
 
         // Areas and the generators of their seed worlds. Areas are only loaded once because
         // they hold the open templates.
@@ -249,6 +254,9 @@ public class Boxed extends GameModeAddon {
                 loadTemplate(area, worldName, Environment.NETHER, area.netherCentreX(), area.netherCentreZ(),
                         regenerate);
             }
+            if (settings.isEndGenerate()) {
+                loadTemplate(area, worldName, Environment.THE_END, area.endCentreX(), area.endCentreZ(), regenerate);
+            }
         }
         // Create overworld
         if (getServer().getWorld(worldName) == null) {
@@ -263,7 +271,13 @@ public class Boxed extends GameModeAddon {
             }
             netherWorld = getWorld(worldName, World.Environment.NETHER);
         }
-        // The End is not supported yet
+        // Make the End if it does not exist
+        if (settings.isEndGenerate()) {
+            if (getServer().getWorld(worldName + THE_END) == null) {
+                log("Creating Boxed's End...");
+            }
+            endWorld = getWorld(worldName, World.Environment.THE_END);
+        }
     }
 
     /**
@@ -289,8 +303,13 @@ public class Boxed extends GameModeAddon {
      */
     private void loadTemplate(Area area, String worldName, Environment env, int seedX, int seedZ,
             boolean regenerate) {
-        String what = "the " + env + " land of the " + area.id() + " area";
-        String seedWorldName = area.seedWorldName(worldName, env == Environment.NETHER);
+        String name = switch (env) {
+        case NETHER -> "Nether";
+        case THE_END -> "End";
+        default -> "overworld";
+        };
+        String what = "the " + name + " land of the " + area.id() + " area";
+        String seedWorldName = area.seedWorldName(worldName, env);
         File file = getTemplateFile(area, env);
         int size = worldGen.getSize();
         Gson gson = templateGson();
@@ -417,6 +436,9 @@ public class Boxed extends GameModeAddon {
                 new BoxedSeedChunkGenerator(this, Environment.NORMAL, normal));
         generatorMaps.put(area.seedWorldName(worldName, true),
                 new BoxedSeedChunkGenerator(this, Environment.NETHER, nether));
+        // The End is the game's own: the main island with nothing changed
+        generatorMaps.put(area.seedWorldName(worldName, Environment.THE_END),
+                new BoxedSeedChunkGenerator(this, Environment.THE_END));
     }
 
     /**
@@ -650,7 +672,11 @@ public class Boxed extends GameModeAddon {
      * @return the chunkGenerator for the environment
      */
     public AbstractBoxedChunkGenerator getChunkGenerator(Environment env) {
-        return env.equals(Environment.NORMAL) ? worldGen : netherGen;
+        return switch (env) {
+        case NETHER -> netherGen;
+        case THE_END -> endGen;
+        default -> worldGen;
+        };
     }
 
     /**

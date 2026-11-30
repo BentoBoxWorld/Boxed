@@ -115,6 +115,12 @@ Notes:
 * Changing an area's seed or biomes after it is built does nothing until you run `/boxadmin areas rebuild <area> regenerate` and restart.
 * A row that no area owns has the default area's land. If players have already seen the edge of such a row, those chunks keep the default land after a new area is given that row.
 
+### The End (work in progress)
+
+The End is on unless `world.end.generate` is `false` in `config.yml` (a server that already has a `config.yml` keeps what it says). With it on, every area gets its own End, made at the next start: the game's main End island, copied for every box the same way as the overworld and the Nether. An end portal in a box leads to that box's own End.
+
+Not built yet: the dragon, the end crystals on the pillars, the portal home and an End city. Until then a player who goes to the End has to use `/box go` to get back.
+
 ### Blueprint
 
 There is one blueprint "island" that is used to generate the tree, chest and blocks below down to y = 5. The default height of the surface is about y = 65, so the blueprint has to be about 60 blocks tall. If you make any good blueprints, please share them!
@@ -402,6 +408,27 @@ Everything can also be typed, which is the only way from the console:
 | `/boxadmin areas edit discard confirm` | Throws away the area being worked on. |
 
 The permission is `boxed.admin.areas.edit`.
+
+### Placing structures automatically
+
+`/boxadmin areas structures auto` places structures on the workshop's land for you. A player gets a dialog with a slider for each kind of structure; from the console, or to ask for more than ten, name them: `/boxadmin areas structures auto village:3 mansion igloo:2 bee`. With nothing after `auto` the console lists what there is.
+
+Each kind is marked from `requirements.yml`:
+
+* **needed** - some advancement cannot be earned without it,
+* **helps** - it is one way to earn an advancement, or brings a mob that one needs,
+* **no effect on score**.
+
+They are placed in this order: one of everything that is needed, then one of everything that helps, then one of the rest, and only then the repeats, a round at a time. So asking for 200 villages does not stop the mansion being placed.
+
+Where each one goes:
+
+* in a biome it belongs in (a jungle temple in jungle, an igloo on snow), taken from the game's own rules in `structure-places.yml`, which you can edit,
+* inside the box, clear of other structures and of the place a new box starts,
+* nearest the middle if it is needed or helps, anywhere if it does not affect the score,
+* a group such as `village` uses whichever kind suits the land, and a kind that is not there yet before a second of the same.
+
+Structures under the ground (ancient city, trial chambers, mineshaft, stronghold) can share a place with ones on top. Anything with nowhere to go is left out and reported with the reason. Nothing is undone automatically: use `/boxadmin areas structures remove <number>`.
 
 ### Biome styles
 

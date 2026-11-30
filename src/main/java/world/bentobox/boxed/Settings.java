@@ -690,7 +690,8 @@ public class Settings implements WorldSettings {
      */
     @Override
     public boolean isEndIslands() {
-        return false;
+        // Every box has its own End, made from the area's End land
+        return endGenerate;
     }
 
     /**

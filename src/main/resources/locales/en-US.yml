@@ -717,7 +717,31 @@ boxed:
           done: '&a Done: [number] blocks changed. &b /[label] areas biome &a shows what the box has now.'
         structures:
           description: list the structures placed on the land being worked on, or take one away
-          parameters: '[remove <number>]'
+          parameters: '[remove <number> | auto [name[:how many] ...]]'
+          auto:
+            entry: '&e [group] &7 - [importance], [number] placed'
+            essential: '&c needed &7 by [number] advancements'
+            optional: '&a helps &7 with [number] advancements'
+            none: '&7 does not change the score'
+            unknown: '&c [name] is not something that can be placed. Use tab to see the names, and name:3 for three.'
+            nothing: '&c Nothing was chosen.'
+            started: '&a Placing [number] structures. Ones that advancements need go first, nearest the middle. This takes a few seconds for each.'
+            placed: '&a Placed &e [name] &a around [xyz]'
+            done: '&a Done. Placed [number] of [total]. &b /[label] areas structures &a lists them.'
+            missed: '&6 Not placed: &e [group] &6 x[number] - [reason]'
+            reason:
+              no_biome: 'the land has no biome it belongs in'
+              no_room: 'no room is left where it belongs'
+              no_world: 'the workshop does not have that dimension yet'
+              refused: 'the game would not build it there'
+            dialog:
+              title: 'Place structures automatically'
+              body: 'Choose how many of each. Ones that advancements need are placed first and nearest the middle, each in a biome it belongs in. Anything with nowhere to go is left out and reported.'
+              label-essential: '[group] - NEEDED by [number] advancements - [placed] placed - add'
+              label-optional: '[group] - helps [number] advancements - [placed] placed - add'
+              label-none: '[group] - no effect on score - [placed] placed - add'
+              place: 'Place them'
+              cancel: 'Cancel'
           none: '&a No structures have been placed. Stand in the workshop and use &b /[label] place <structure>'
           header: '&a Structures placed on the land:'
           entry: '&a [number]: &e [name] &7 at [xyz]'
