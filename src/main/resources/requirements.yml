@@ -827,7 +827,7 @@ advancements:
   bentobox:caving/lush_cave:
     - 'biome:lush_caves'
   bentobox:caving/mineshaft:
-    - 'never:needs a structure that cannot be placed in a box: mineshaft'
+    - 'structure:mineshaft/*'
   bentobox:caving/mudkip:
     - 'entity:axolotl'
   bentobox:caving/mushroom_block:
@@ -1169,7 +1169,7 @@ advancements:
   bentobox:exploration/badlands:
     - 'biome:badlands|eroded_badlands|wooded_badlands'
   bentobox:exploration/badlands_mineshaft:
-    - 'never:needs a structure that cannot be placed in a box: mineshaft_mesa'
+    - 'structure:mineshaft_mesa/*'
   bentobox:exploration/biomes_explore_all:
     - 'biome:mushroom_fields'
     - 'biome:deep_frozen_ocean'
@@ -1253,7 +1253,7 @@ advancements:
   bentobox:exploration/desert:
     - 'biome:desert'
   bentobox:exploration/desert_pyramids:
-    - 'never:needs a structure that cannot be placed in a box: desert_pyramid'
+    - 'structure:desert_pyramid/*'
   bentobox:exploration/emerald_ore:
     - 'block:deepslate_emerald_ore|emerald_ore || nether-block:deepslate_emerald_ore|emerald_ore'
   bentobox:exploration/enter_structure:
@@ -1281,7 +1281,7 @@ advancements:
   bentobox:exploration/igloo:
     - 'structure:igloo/*'
   bentobox:exploration/in_all_structures:
-    - 'never:needs a structure that cannot be placed in a box: buried_treasure'
+    - 'structure:buried_treasure/*'
   bentobox:exploration/jukebox_meadow:
     - 'biome:meadow'
     - 'set:wood'
@@ -1289,7 +1289,7 @@ advancements:
   bentobox:exploration/jungle_in:
     - 'biome:bamboo_jungle|jungle|sparse_jungle'
   bentobox:exploration/jungle_pyramid:
-    - 'never:needs a structure that cannot be placed in a box: jungle_pyramid'
+    - 'structure:jungle_pyramid/*'
   bentobox:exploration/jungle_tree:
     - 'set:wood'
   bentobox:exploration/leash_all_frogs:
@@ -1356,7 +1356,7 @@ advancements:
     - 'block:powder_snow || nether-block:powder_snow'
     - 'set:leather'
   bentobox:exploration/witch_hut:
-    - 'never:needs a structure that cannot be placed in a box: swamp_hut'
+    - 'structure:swamp_hut/*'
   bentobox:exploration/write_book:
     - 'block:sugar_cane'
     - 'set:leather'
@@ -1619,7 +1619,7 @@ advancements:
     - 'structure:shipwreck/*|underwater_ruin/*'
     - 'entity:drowned || block:water'
   bentobox:ocean/hidden_booty:
-    - 'never:needs a structure that cannot be placed in a box: buried_treasure'
+    - 'structure:buried_treasure/*'
   bentobox:ocean/hook_fish_mob:
     - 'entity:cod|pufferfish|salmon|tropical_fish'
   bentobox:ocean/ink:
@@ -1629,7 +1629,7 @@ advancements:
   bentobox:ocean/leather_boots:
     - 'set:leather'
   bentobox:ocean/monument:
-    - 'never:needs a structure that cannot be placed in a box: monument'
+    - 'structure:monument/*'
   bentobox:ocean/ocean_ruins:
     - 'structure:underwater_ruin/*'
   bentobox:ocean/perfect_fishing_rod:
