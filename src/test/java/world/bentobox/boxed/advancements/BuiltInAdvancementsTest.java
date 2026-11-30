@@ -59,6 +59,62 @@ class BuiltInAdvancementsTest {
     }
 
     @Test
+    void testRemovedAdvancementsGoAndWhatFollowedIsReattached() {
+        Map<NamespacedKey, String> found = new HashMap<>();
+        found.put(key("bentobox:forestry/root"), "{\"criteria\":{}}");
+        found.put(key("bentobox:forestry/planks"), "{\"parent\":\"bentobox:forestry/root\"}");
+        found.put(key("bentobox:forestry/stick"), "{\"parent\":\"bentobox:forestry/planks\"}");
+        found.put(key("bentobox:forestry/ladder"), "{\"parent\":\"bentobox:forestry/stick\",\"x\":1}");
+        found.put(key("bentobox:forestry/axe"), "{\"parent\":\"bentobox:forestry/root\"}");
+        List<String> warnings = new ArrayList<>();
+        Map<NamespacedKey, String> kept = BuiltInAdvancements.remove(found,
+                Set.of("bentobox:forestry/planks", "bentobox:forestry/stick", "bentobox:nothing/here"), warnings::add);
+        assertEquals(Set.of(key("bentobox:forestry/root"), key("bentobox:forestry/ladder"),
+                key("bentobox:forestry/axe")), kept.keySet());
+        // The ladder followed on from two that have gone, so it follows on from the root now
+        JsonObject ladder = JsonParser.parseString(kept.get(key("bentobox:forestry/ladder"))).getAsJsonObject();
+        assertEquals("bentobox:forestry/root", ladder.get("parent").getAsString());
+        assertEquals(1, ladder.get("x").getAsInt());
+        // The axe is exactly as it was
+        assertEquals("{\"parent\":\"bentobox:forestry/root\"}", kept.get(key("bentobox:forestry/axe")));
+        assertTrue(warnings.isEmpty());
+    }
+
+    @Test
+    void testTheFirstOfATabOnlyGoesWithTheWholeTab() {
+        Map<NamespacedKey, String> found = new HashMap<>();
+        found.put(key("bentobox:forestry/root"), "{\"criteria\":{}}");
+        found.put(key("bentobox:forestry/planks"), "{\"parent\":\"bentobox:forestry/root\"}");
+        List<String> warnings = new ArrayList<>();
+        Map<NamespacedKey, String> kept = BuiltInAdvancements.remove(found, Set.of("bentobox:forestry/root"),
+                warnings::add);
+        assertEquals(2, kept.size());
+        assertEquals(1, warnings.size());
+        // Unless the whole tab goes with it
+        warnings.clear();
+        assertTrue(BuiltInAdvancements.remove(found, Set.of("bentobox:forestry/root", "bentobox:forestry/planks"),
+                warnings::add).isEmpty());
+        assertTrue(warnings.isEmpty());
+        // With nothing to remove, nothing is touched
+        assertEquals(found, BuiltInAdvancements.remove(found, Set.of(), warnings::add));
+    }
+
+    @Test
+    void testEveryRemovedAdvancementInTheShippedFileExists() throws IOException {
+        org.bukkit.configuration.file.YamlConfiguration config = org.bukkit.configuration.file.YamlConfiguration
+                .loadConfiguration(new File("src/main/resources/advancements.yml"));
+        for (String id : config.getStringList("removed")) {
+            String[] parts = id.split(":", 2);
+            assertEquals(2, parts.length, id + " needs its namespace");
+            assertTrue(Files.exists(RESOURCES.resolve(parts[0]).resolve(parts[1] + ".json")),
+                    id + " is on the removed list but is not one of Boxed's advancements");
+        }
+        // Recipes score nothing whatever the file says, so they are not listed any more
+        assertTrue(config.getConfigurationSection("advancements").getKeys(false).stream()
+                .noneMatch(k -> k.startsWith("recipes/")));
+    }
+
+    @Test
     void testOneThatCannotBeReadIsLeftOut() {
         Map<NamespacedKey, String> found = new HashMap<>();
         found.put(key("bentobox:a"), "not json");

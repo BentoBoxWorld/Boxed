@@ -1,13 +1,16 @@
 package world.bentobox.boxed.advancements;
 
 import java.io.IOException;
+import java.io.File;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
 import org.bukkit.Bukkit;
@@ -17,6 +20,7 @@ import org.bukkit.NamespacedKey;
 import org.bukkit.Tag;
 import org.bukkit.advancement.Advancement;
 import org.bukkit.advancement.AdvancementProgress;
+import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.damage.DamageType;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Player;
@@ -28,6 +32,7 @@ import org.bukkit.event.world.LootGenerateEvent;
 import org.eclipse.jdt.annotation.Nullable;
 
 import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.google.gson.JsonSyntaxException;
 
@@ -89,6 +94,9 @@ public class BuiltInAdvancements implements Listener {
                     ids.put(parts[0] + ":" + parts[1], !text.contains("\"parent\""));
                 }
             });
+            // The ones the admin has taken out are not there to be earned. The first of a tab
+            // stays, as it does when they are registered.
+            removed(addon).forEach(id -> ids.remove(id, Boolean.FALSE));
         } catch (IOException | RuntimeException e) {
             addon.logWarning("Could not read the advancements that come with Boxed: " + e.getMessage());
         }
@@ -123,7 +131,92 @@ public class BuiltInAdvancements implements Listener {
                 }
             }
         });
-        return register(prepare(found, tags, addon::logWarning));
+        Map<NamespacedKey, String> kept = remove(found, removed(addon), addon::logWarning);
+        return register(prepare(kept, tags, addon::logWarning));
+    }
+
+    /**
+     * Reads the advancements that the admin does not want, from the removed list in
+     * advancements.yml.
+     * @param addon Boxed
+     * @return their ids
+     */
+    public static Set<String> removed(Boxed addon) {
+        List<String> list = YamlConfiguration.loadConfiguration(new File(addon.getDataFolder(), "advancements.yml"))
+                .getStringList("removed");
+        Set<String> ids = new HashSet<>();
+        // An id without a namespace is one of the game's, as elsewhere in the file
+        list.forEach(id -> ids.add(id.contains(":") ? id : "minecraft:" + id));
+        return ids;
+    }
+
+    /**
+     * Takes out the advancements that are not wanted. One that followed on from an
+     * advancement that has gone follows on from the one before it instead, so a tab does not
+     * break apart. The first advancement of a tab can only be taken out with everything else
+     * in the tab, which removes the tab, because everything in the tab hangs from it.
+     * @param found the text of each advancement
+     * @param removed ids of the advancements to take out
+     * @param warn told about any that cannot be taken out
+     * @return the advancements that are left
+     */
+    static Map<NamespacedKey, String> remove(Map<NamespacedKey, String> found, Set<String> removed,
+            Consumer<String> warn) {
+        if (removed.isEmpty()) {
+            return found;
+        }
+        Map<String, String> parents = new HashMap<>();
+        Set<String> gone = new HashSet<>();
+        found.forEach((key, text) -> {
+            String parent = parentOf(text);
+            if (parent != null) {
+                parents.put(key.toString(), parent);
+            }
+            if (removed.contains(key.toString())) {
+                gone.add(key.toString());
+            }
+        });
+        // The first of a tab stays if anything in the tab does
+        for (NamespacedKey key : found.keySet()) {
+            String id = key.toString();
+            String top = id;
+            while (parents.containsKey(top)) {
+                top = parents.get(top);
+            }
+            if (!gone.contains(id) && !top.equals(id) && gone.remove(top)) {
+                warn.accept("Advancement " + top + " is the first of its tab and cannot be removed while " + id
+                        + " is still in the tab");
+            }
+        }
+        Map<NamespacedKey, String> kept = new HashMap<>();
+        found.forEach((key, text) -> {
+            if (gone.contains(key.toString())) {
+                return;
+            }
+            String parent = parents.get(key.toString());
+            String ancestor = parent;
+            while (ancestor != null && gone.contains(ancestor)) {
+                ancestor = parents.get(ancestor);
+            }
+            kept.put(key, parent == null || parent.equals(ancestor) ? text : withParent(text, ancestor));
+        });
+        return kept;
+    }
+
+    private static String parentOf(String json) {
+        try {
+            JsonElement parent = JsonParser.parseString(json).getAsJsonObject().get("parent");
+            return parent == null ? null : parent.getAsString();
+        } catch (JsonSyntaxException | IllegalStateException _) {
+            // Reported when the advancement is made ready
+            return null;
+        }
+    }
+
+    private static String withParent(String json, String parent) {
+        JsonObject object = JsonParser.parseString(json).getAsJsonObject();
+        object.addProperty("parent", parent);
+        return object.toString();
     }
 
     /**
@@ -135,7 +228,7 @@ public class BuiltInAdvancements implements Listener {
      * @return the advancements, parents first
      */
     static Map<NamespacedKey, String> prepare(Map<NamespacedKey, String> found, AdvancementTags tags,
-            java.util.function.Consumer<String> warn) {
+            Consumer<String> warn) {
         Map<NamespacedKey, String> ready = new HashMap<>();
         Map<NamespacedKey, NamespacedKey> parents = new HashMap<>();
         found.forEach((key, text) -> {

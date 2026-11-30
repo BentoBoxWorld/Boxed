@@ -545,9 +545,21 @@ The following PlaceholderAPI placeholders are registered by Boxed:
 
 ## Boxed's own advancements
 
-Boxed comes with 415 advancements on top of the game's own: 347 in eleven tabs (building, caving, collection, combat, exploration, forestry, livestock, nether structures, ocean, redstone and villages) and 68 more in the game's tabs. They used to be a separate data pack. Now Boxed gives them to the server itself when it starts, so there is nothing to install and nothing is added to your world folder.
+Boxed comes with about 300 advancements on top of the game's own, in ten tabs of their own (building, caving, collection, combat, exploration, livestock, nether structures, ocean, redstone and villages) and in the game's tabs. They used to be a separate data pack. Now Boxed gives them to the server itself when it starts, so there is nothing to install and nothing is added to your world folder.
 
 Each one grows the box by `settings.unknown-advancement-increase` in `advancements.yml` (1 by default) unless you list it there with a score of its own, by the part of its name after the colon, for example `ocean/riptide`.
+
+### Removing some
+
+The jar holds more advancements than Boxed uses: 415 in all. The `removed` list in `advancements.yml` names the ones that are left out, and it starts with 113 on it:
+
+* **The forestry tab.** Almost all of it could be earned with the tree a new box starts with.
+* **Things that only have to be made**, such as a torch, a chest or a piston. A box is a column of land from the sky to bedrock, so even a tiny one has wood, stone and ore, and these could all be earned before the box had grown at all.
+* **Copies of the game's own advancements.** These were earned twice for the same thing.
+
+An advancement on the list is not given to the server, so it cannot be earned and does not show. Anything that followed on from it follows on from the one before instead. To bring one back, take its line off the list. To remove another, add its whole id, for example `bentobox:ocean/riptide`. The first advancement of a tab can only be removed along with everything else in the tab, which removes the tab.
+
+`/boxadmin areas check <area>` lists every advancement by the box size that brings it within reach, which is how to find ones that are too easy.
 
 ### Changing them or adding your own
 
