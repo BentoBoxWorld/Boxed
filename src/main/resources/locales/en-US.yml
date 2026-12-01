@@ -609,14 +609,6 @@ boxed:
           parameters: <area>
           teleporting: '&a Teleporting you to the [name] area...'
           spectator: '&a You are now in spectator mode because only operators can walk around outside a box. Use /gamemode to change back when you return to a box.'
-        create:
-          description: make a new area and a blueprint bundle for it
-          parameters: <name> [seed]
-          invalid-name: '&c Area names can only have lower case letters, numbers and underscores'
-          invalid-seed: '&c The seed must be a whole number'
-          exists: '&c There is already an area or blueprint bundle with that name'
-          failed: '&c The area could not be made. Check the console for the error'
-          success: '&a Made area [name] with seed [seed]. Restart the server to build its land. Until then boxes cannot be made in it.'
         rebuild:
           description: build the land of an area again at the next restart
           parameters: <area> [regenerate]
@@ -629,25 +621,39 @@ boxed:
           in-use: '&c There is a box in use there. Delete the box first.'
           success: '&a The land of the box position at [xyz] is being put back. See the console for when it is done.'
         check:
-          description: play out how a box grows in an area and report where players get stuck
-          parameters: <area>
+          description: play out how a box grows and report what is missing. With no name it checks the area being worked on, where you picked
+          parameters: '[area]'
+          unknown-area: '&c There is no area with that name. Areas: &e [areas]&c. To check the area you are working on, use &b /[label] areas check &c with no name.'
+          no-workshop: '&c No area is being worked on. Give the name of an area, or start work with &b /[label] areas edit'
           started: '&a Surveying the land of [name]. This takes a few seconds...'
-          result: '&a [description]'
+          started-here: '&a Copying the land around the place you picked and playing out a box in it. This takes a minute or so...'
+          points: '&a Points within reach: &e [earned] of [total] &a([number]%).'
+          fills: '&a The box can grow to fill its land (size [max]).'
+          stops: '&c The box stops growing at size [size] of [max]: it runs out of things to earn.'
+          lack:
+            biome: '&7 [number] advancements need a biome the land does not have. See &b /[label] areas biome'
+            structure: '&7 [number] advancements need a structure that is not there. See &b /[label] areas structures auto'
+            mob: '&7 [number] advancements need a mob that nothing here brings. Biomes and structures bring mobs.'
+            block: '&7 [number] advancements need a block the land does not have.'
+            other: '&7 [number] advancements cannot be earned for other reasons. The report says why.'
           report: '&a The full report is in &e [file]'
+          next: '&a Add biomes and structures, then check again. When you are happy, save it with &b /[label] areas make'
         edit:
-          description: work on a new area, or change one, in a temporary world
-          parameters: '[start <seed|random|same> [biome style] [area] | go [nether] | discard confirm]'
+          description: open the area workshop, where areas are made and changed. Shows what to do next
+          parameters: '[start <seed|random|same> [biome style] [area] | go [nether|end] | discard confirm]'
+          invalid-seed: '&c The seed must be a whole number'
           none: '&c No area is being worked on. Start one with &b /[label] areas edit'
-          exists: '&c An area is already being worked on. Finish it or discard it first.'
+          exists: '&c The workshop is already open. Close it first with &b discard confirm&c.'
           unknown-style: '&c There is no biome style with that name. Styles: &e [styles]'
           started: '&a Started work on an area with seed &e [seed] &a and the &e [style] &a biome style.'
-          status: '&a An area is being worked on. Seed &e [seed]&a, biome style &e [style]&a, started from area &e [area]'
+          status: '&a The workshop is open. Seed &e [seed]&a, biome style &e [style]&a, started from area &e [area]'
+          steps: '&7 1. &b /[label] areas spots &7 pick a place. 2. &b areas check &7 see what is missing. 3. &b areas biome &7 and &b areas structures auto &7 add it. 4. &b areas make <name> &7 save it as an area. The workshop stays open for another place.'
           ready: '&a The world is ready.'
-          welcome: '&a You are in the area workshop, in creative mode. Places to start a box are being looked for. Press &b F &a(swap hands) to see them.'
+          welcome: '&a You are in the area workshop, in creative mode. Places to start a box are being looked for. Press &b F &a(swap hands) for the workshop menu at any time.'
           failed: '&c That did not work. See the console for the reason.'
-          discard-confirm: '&c This deletes the area being worked on and its worlds. Type &b discard confirm &c to do it.'
-          discarded: '&a The area that was being worked on has been removed.'
-          discard-failed: '&c The area was removed, but a world could not be unloaded. See the console.'
+          discard-confirm: '&c This closes the workshop and deletes its worlds. Areas you have saved are kept. Type &b discard confirm &c to do it.'
+          discarded: '&a The workshop is closed.'
+          discard-failed: '&c The workshop is closed, but a world could not be unloaded. See the console.'
           dialog:
             start-title: Work on an area
             start-body: Pick an area to change, or make a new one. Leave the seed empty for a random seed, or to keep the seed of the area you picked.
@@ -658,41 +664,53 @@ boxed:
             same-style: Same as the area (the seed's own biomes for a new area)
             go: Go
             cancel: Cancel
-            status-title: Area in progress
-            status-body: 'Seed: [seed]. Biome style: [style]. Started from area: [area]'
+            status-title: Area workshop
+            status-body: 'Seed: [seed]. Place picked: [xyz]. Areas saved from here: [areas]'
+            status-steps: '1. Places: pick where every box starts. 2. Check: see how far a box can grow and what is missing. 3. Biomes and Structures: add what is missing, then check again. 4. Save as an area: give it a name and players can use it. The workshop stays open, so you can pick another place in this seed and save that too.'
             go-overworld: Go to the overworld
             go-nether: Go to the Nether
-            discard: Discard it
-            save-for-later: Save for later
-            discard-title: Discard this area?
-            discard-body: The temporary worlds and everything done in them will be deleted. Areas that are already made are not affected.
+            go-end: Go to the End
+            places: 1. Places to start
+            check: 2. Check this place
+            biomes: 3. Biomes
+            structures: 3. Structures
+            save: 4. Save as an area
+            discard: Close the workshop
+            save-for-later: Back to work
+            discard-title: Close the workshop?
+            discard-body: 'The temporary worlds are removed, with anything in them that was not saved as an area. Areas saved from here are kept: [areas]'
         spots:
           description: show the places found for the middle of the box, or pick one
           parameters: '[nether] [number | border]'
           no-nether: '&c The workshop has no Nether.'
           looking-nether: '&a Still looking for fortresses in the Nether. You will be told when the search has finished.'
-          nether-finished: '&a The search of the Nether has finished: [number] places. Press &b F &a(swap hands) in the Nether, or click here, to see them.[run_command: /[label] areas spots nether][hover: Show the places found in the Nether]'
+          nether-finished: '&a The search of the Nether has finished: [number] places. Click here to see them, or press &b F &a(swap hands) for the workshop menu.[run_command: /[label] areas spots nether][hover: Show the places found in the Nether]'
           selected-nether: '&a Place [number] at &e [xyz] &a is now the middle of the box in the Nether. &7 [description]'
           looking: '&a Still looking for places to start a box. You will be told when one is found.'
-          found: '&a The first place to start is ready. Press &b F &a(swap hands) or click here to see the places as they are found.[run_command: /[label] areas spots][hover: Show the places found]'
-          finished: '&a The search has finished: [number] places. Press &b F &a(swap hands) or click here to see them.[run_command: /[label] areas spots][hover: Show the places found]'
-          progress: '&a Places to start: [number] of [total] ready. Press F to see them.'
-          entry: '&e [number]: &a [xyz] &7 score [score], [biome]. [description]'
-          entry-picked: '&e [number]: &a [xyz] &7 score [score], [biome]. [description] &b (picked)'
+          found: '&a The first place to start is ready. Click here to see the places as they are found, or press &b F &a(swap hands) for the workshop menu.[run_command: /[label] areas spots][hover: Show the places found]'
+          finished: '&a The search has finished: [number] places. Click here to see them, or press &b F &a(swap hands) for the workshop menu.[run_command: /[label] areas spots][hover: Show the places found]'
+          progress: '&a Places to start: [number] of [total] ready. Press F for the workshop menu.'
+          entry: '&e [number]: &a [xyz] &7 [rating], [biome]. [description]'
+          entry-picked: '&e [number]: &a [xyz] &7 [rating], [biome]. [description] &b (picked)'
+          rating:
+            strong: strong start
+            promising: promising start
+            possible: possible start
+            unlikely: unlikely start
           more-coming: '&7 [number] more are still being looked at.'
           unknown: '&c There is no place with that number yet.'
-          selected: '&a Place [number] at &e [xyz] &a is now the middle of the box.'
+          selected: '&a Place [number] at &e [xyz] &a is now the middle of the box. Next: &b /[label] areas check &a shows how far a box can grow here and what is missing.[run_command: /[label] areas check][hover: Check this place]'
           no-centre: '&c Pick a place first.'
           border-on: '&a The border is shown.'
           border-off: '&a The border is hidden.'
           dialog:
             title: Places to start a box
             title-nether: Places for the middle of the Nether
-            body-nether: A fortress cannot be placed like other structures, so it has to come with the land. Click a place to go there and make it the middle of the Nether of every box. The first place is where the Nether started. Press F (swap hands) to open this again.
-            body: Click a place to go there and make it the middle of every box. A diamond block marks the middle and the border shows how far a box can grow. Press F (swap hands) to open this again.
-            body-looking: Click a place to go there and make it the middle of every box. [number] more are still being looked at. Press F (swap hands) to open this again.
-            button: '[number]: [xyz] (score [score])'
-            button-picked: '> [number]: [xyz] (score [score]) <'
+            body-nether: A fortress cannot be placed like other structures, so it has to come with the land. Click a place to go there and make it the middle of the Nether of every box. The first place is where the Nether started.
+            body: Click a place to go there and make it the middle of every box. The rating is for the start only (dry land, wood, water, stone and ore close by). It does not say the land is complete, so check the place after you pick it. A diamond block marks the middle and the border shows how far a box can grow.
+            body-looking: Click a place to go there and make it the middle of every box. The rating is for the start only, so check the place after you pick it. [number] more are still being looked at.
+            button: '[number]: [rating] ([xyz])'
+            button-picked: '> [number]: [rating] ([xyz]) <'
             tooltip: '[biome]. [description]'
             border: Show or hide the border
             close: Close
@@ -768,16 +786,16 @@ boxed:
           confirm-how-replace: '&c Area [name] exists and its land will be replaced. &a To do it, type &b /[label] areas make [name] confirm'
           not-prepared: '&c The land for [name] has not been copied yet. Run &b /[label] areas make [name] &c first.'
           failed: '&c That did not work. See the console for the reason.'
-          success: '&a Area &e [name] &a is ready. Players can pick it now. The workshop has closed and its world is kept as the seed world of the area.'
+          success: '&a Area &e [name] &a is ready. Players can pick it now. The workshop is still open: carry on, pick another place, or close it from the menu (press &b F&a).'
           dialog:
-            name-title: Make the area
+            name-title: Save as an area
             name-body: Give the area a name of lower case letters, numbers and underscores. The land is copied and checked first, and you are shown the result before anything is made. Use the name of an area that has no boxes to replace its land.
             name: Name
             check: Copy and check
             cancel: Cancel
             confirm-title: 'Make area [name]?'
-            confirm-body: '[description] Players will be able to pick the area straight away. The workshop closes and you are sent out of it.'
-            confirm-body-replace: '[description] Area [name] exists and its land will be replaced. The workshop closes and you are sent out of it.'
+            confirm-body: '[description] Players will be able to pick the area straight away. The workshop stays open.'
+            confirm-body-replace: '[description] Area [name] exists and its land will be replaced. The workshop stays open.'
             make: Make it
             not-yet: Not yet
         find:

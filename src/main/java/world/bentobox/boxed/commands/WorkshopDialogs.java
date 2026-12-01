@@ -102,7 +102,8 @@ final class WorkshopDialogs {
             int number = i + 1;
             boolean picked = workshop.hasCentre(env) && spot.x() == centre[0] && spot.z() == centre[1];
             String[] variables = { TextVariables.NUMBER, String.valueOf(number), TextVariables.XYZ,
-                    spot.x() + "," + spot.z(), "[score]", String.valueOf(spot.score()), "[biome]", spot.biome(),
+                    spot.x() + "," + spot.z(), AdminAreasSpotsCommand.RATING,
+                    AdminAreasSpotsCommand.rating(user, spot.score()), "[biome]", spot.biome(),
                     TextVariables.DESCRIPTION, spot.description() };
             buttons.add(button(plugin, user.getTranslationAsComponent(SPOTS + (picked ? "button-picked" : "button"), variables),
                     user.getTranslationAsComponent(SPOTS + "tooltip", variables), view -> select.accept(number)));
@@ -248,7 +249,8 @@ final class WorkshopDialogs {
     }
 
     /**
-     * Shows the area being worked on, with buttons to go to it or throw it away.
+     * Shows the area being worked on and everything that can be done with it, in the order
+     * it is usually done.
      */
     void showStatus(User user, Workshop workshop) {
         Boxed addon = command.getAddon();
@@ -257,19 +259,39 @@ final class WorkshopDialogs {
         if (addon.getWorkshop().hasDimension(Environment.NETHER)) {
             buttons.add(button(user, "go-nether", view -> command.go(user, Environment.NETHER)));
         }
+        if (addon.getWorkshop().hasDimension(Environment.THE_END)) {
+            buttons.add(button(user, "go-end", view -> command.go(user, Environment.THE_END)));
+        }
+        buttons.add(runs(user, "places", "spots"));
+        buttons.add(runs(user, "check", "check"));
+        buttons.add(runs(user, "biomes", "biome"));
+        buttons.add(runs(user, "structures", "structures auto"));
+        buttons.add(runs(user, "save", "make"));
         buttons.add(button(user, "discard", view -> showDiscard(user)));
-        DialogBase base = DialogBase.builder(text(user, "status-title")).canCloseWithEscape(true)
-                .body(List.of(DialogBody.plainMessage(text(user, "status-body", "[seed]",
-                        String.valueOf(workshop.getSeed()), "[style]", BiomeStyles.name(workshop.getBiomes()),
-                        "[area]", workshop.getArea() == null ? "-" : workshop.getArea()))))
-                .build();
+        int[] centre = workshop.getCentre(Environment.NORMAL);
+        List<DialogBody> body = new ArrayList<>();
+        body.add(DialogBody.plainMessage(text(user, "status-body", "[seed]", String.valueOf(workshop.getSeed()),
+                TextVariables.XYZ, workshop.hasCentre(Environment.NORMAL) ? centre[0] + "," + centre[1] : "-",
+                "[areas]", workshop.getMade().isEmpty() ? "-" : String.join(", ", workshop.getMade()))));
+        body.add(DialogBody.plainMessage(text(user, "status-steps")));
+        DialogBase base = DialogBase.builder(text(user, "status-title")).canCloseWithEscape(true).body(body).build();
         user.getPlayer().showDialog(Dialog.create(b -> b.empty().base(base)
-                .type(DialogType.multiAction(buttons).exitAction(close(user, "save-for-later")).columns(1).build())));
+                .type(DialogType.multiAction(buttons).exitAction(close(user, "save-for-later")).columns(2).build())));
+    }
+
+    /**
+     * @return a button that runs one of the areas commands as the player
+     */
+    private ActionButton runs(User user, String key, String areasCommand) {
+        return button(user, key, view -> Bukkit.dispatchCommand(user.getPlayer(),
+                command.getTopLabel() + " areas " + areasCommand));
     }
 
     private void showDiscard(User user) {
         DialogBase base = DialogBase.builder(text(user, "discard-title")).canCloseWithEscape(true)
-                .body(List.of(DialogBody.plainMessage(text(user, "discard-body")))).build();
+                .body(List.of(DialogBody.plainMessage(text(user, "discard-body", "[areas]",
+                        String.join(", ", command.<Boxed>getAddon().getWorkshop().get().map(Workshop::getMade)
+                                .orElse(List.of())))))).build();
         user.getPlayer().showDialog(Dialog.create(b -> b.empty().base(base).type(DialogType.confirmation(
                 button(user, "discard", view -> command.discard(user)), close(user, CANCEL)))));
     }

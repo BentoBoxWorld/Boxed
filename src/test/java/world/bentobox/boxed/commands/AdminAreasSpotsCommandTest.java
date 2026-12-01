@@ -94,10 +94,13 @@ class AdminAreasSpotsCommandTest extends CommonTestSetup {
     void testConsoleGetsAList() {
         when(user.isPlayer()).thenReturn(false);
         workshop.setCentre(Environment.NORMAL, 1280, -640);
+        // The marks are shown as a word
+        when(user.getTranslation(PREFIX + "rating.strong")).thenReturn("strong");
+        when(user.getTranslation(PREFIX + "rating.promising")).thenReturn("promising");
         assertTrue(cmd.execute(user, "spots", List.of()));
-        verify(user).sendMessage(PREFIX + "entry", "[number]", "1", "[xyz]", "0,0", "[score]", "90", "[biome]",
+        verify(user).sendMessage(PREFIX + "entry", "[number]", "1", "[xyz]", "0,0", "[rating]", "strong", "[biome]",
                 "plains", "[description]", "dry land");
-        verify(user).sendMessage(PREFIX + "entry-picked", "[number]", "2", "[xyz]", "1280,-640", "[score]", "98",
+        verify(user).sendMessage(PREFIX + "entry-picked", "[number]", "2", "[xyz]", "1280,-640", "[rating]", "strong",
                 "[biome]", "forest", "[description]", "wood at size 2");
         verify(user).sendMessage(PREFIX + "more-coming", "[number]", "1");
     }
@@ -177,8 +180,9 @@ class AdminAreasSpotsCommandTest extends CommonTestSetup {
     void testTheNetherHasItsOwnPlaces() {
         netherSpots();
         when(user.isPlayer()).thenReturn(false);
+        when(user.getTranslation(PREFIX + "rating.promising")).thenReturn("promising");
         assertTrue(cmd.execute(user, "spots", List.of("nether")));
-        verify(user).sendMessage(PREFIX + "entry", "[number]", "2", "[xyz]", "1408,-160", "[score]", "84", "[biome]",
+        verify(user).sendMessage(PREFIX + "entry", "[number]", "2", "[xyz]", "1408,-160", "[rating]", "promising", "[biome]",
                 "warped_forest", "[description]", "fortress at size 10, blaze spawner at size 32");
         when(manager.select(null, Environment.NETHER, 1)).thenReturn(CompletableFuture.completedFuture(true));
         assertTrue(cmd.execute(user, "spots", List.of("NETHER", "2")));

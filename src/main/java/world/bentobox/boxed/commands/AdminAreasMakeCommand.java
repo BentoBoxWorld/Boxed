@@ -105,7 +105,11 @@ public class AdminAreasMakeCommand extends CompositeCommand {
             }
             prepared = ready;
             Area existing = this.<Boxed>getAddon().getAreas().getArea(name);
-            user.sendMessage(PREFIX + "result", TextVariables.DESCRIPTION, ready.summary());
+            if (ready.digest() == null) {
+                user.sendMessage(PREFIX + "result", TextVariables.DESCRIPTION, ready.summary());
+            } else {
+                AdminAreasCommand.sendDigest(user, ready.digest(), getTopLabel());
+            }
             if (user.isPlayer()) {
                 WorkshopDialogs.showMakeConfirm(getPlugin(), user, ready, existing != null, () -> confirm(user, name));
             } else {

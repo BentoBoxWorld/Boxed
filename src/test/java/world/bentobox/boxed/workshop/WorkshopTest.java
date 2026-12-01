@@ -44,6 +44,19 @@ class WorkshopTest {
     }
 
     @Test
+    void testAreasMadeAreSaved() throws IOException {
+        Workshop w = new Workshop(1L, "biomes/none.yml", null);
+        assertTrue(w.getMade().isEmpty());
+        w.addMade("meadow");
+        w.addMade("coast");
+        // Making an area again moves it to the end
+        w.addMade("meadow");
+        File file = new File(folder, "areas/workshop.yml");
+        w.save(file);
+        assertEquals(List.of("coast", "meadow"), Workshop.load(file).getMade());
+    }
+
+    @Test
     void testStructuresAreSaved() throws IOException {
         Workshop w = new Workshop(5L, "biomes/none.yml", "meadow");
         assertTrue(w.getStructures(Environment.NORMAL).isEmpty());

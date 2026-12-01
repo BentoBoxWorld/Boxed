@@ -66,7 +66,7 @@ Want to use your own terrain or a custom-built map instead? See [Using a Custom 
 
 An *area* is a kind of land that a box can be made in. Every box in the same area has exactly the same land; boxes in different areas have different land, biomes and structures. Out of the box there is one area called `default`.
 
-To add an area, run `/boxadmin areas create <name> [seed]` and restart the server. The command adds the area to `areas.yml`, gives it a biomes file (a copy of `biomes.yml` to edit) and an empty structures file, and makes a blueprint bundle with the same name. Players who pick that bundle get a box in that area; bundles that do not match an area use the default area. The land of the new area is built once at the restart (about 20 seconds) and saved in `areas/<name>/`.
+To add an area, run `/boxadmin areas edit` (or `/boxadmin areas create`, which is the same command). It opens [the area workshop](#the-area-workshop), where you pick a place, check it, add what is missing and save it as an area. No restart is needed. Saving makes a blueprint bundle with the area's name. Players who pick that bundle get a box in that area; bundles that do not name an area use `default`.
 
 You can also do the same by hand: add the area to `areas.yml` and make a blueprint bundle whose unique id is the area's name.
 
@@ -74,16 +74,15 @@ You can also do the same by hand: add the area to `areas.yml` and make a bluepri
 |---------|--------------|
 | `/boxadmin areas` | Lists the areas with their row, seed and number of boxes. |
 | `/boxadmin areas tp <area>` | Takes you to the land where the area's next box will be, so you can look at it and place structures before any player has a box there. |
-| `/boxadmin areas create <name> [seed]` | Makes a new area and its blueprint bundle. Needs a restart. |
 | `/boxadmin areas rebuild <area> [regenerate]` | Builds the area's land again at the next restart. With `regenerate` the seed worlds are thrown away first, which is needed after changing the area's seed, centres or biomes. Without it, the land is rebuilt from the seed worlds as they are, which keeps changes made to them by hand. |
 | `/boxadmin areas clean [x z]` | Puts the land of the box position you are in (or the one at x, z) back the way it was. Use it after trying out structures in a position nobody has a box in. Positions with a box in use are refused. |
-| `/boxadmin areas check <area>` | Plays out how a box grows in the area and reports where players get stuck. See [Checking that an area can be played](#checking-that-an-area-can-be-played). |
+| `/boxadmin areas check [area]` | Plays out how a box grows and reports what is missing. With no name it checks the area being worked on in the workshop, at the place you picked. See [Checking that an area can be played](#checking-that-an-area-can-be-played). |
 | `boxadmin areas find <area> [seed\|random] [radius]` | Console only. Looks through a seed for good places to start a box. See [Finding a good place to start](#finding-a-good-place-to-start). |
-| `/boxadmin areas edit` | Opens the area workshop, where a new area is tried out in a temporary world. See [The area workshop](#the-area-workshop). |
+| `/boxadmin areas edit` | Opens the area workshop and its menu, which lists the steps in order. Pressing F (swap hands) in the workshop opens the same menu. See [The area workshop](#the-area-workshop). |
 | `/boxadmin areas spots` | Shows the places the workshop found and picks the middle of the box. |
 | `/boxadmin areas biome` | Shows the biomes of the box in the workshop and the ones it lacks, and puts patches of biome on the land. See [Adding biomes](#adding-biomes). |
 | `/boxadmin areas structures` | Lists the structures placed in the workshop and takes them away. See [Adding structures](#adding-structures). |
-| `/boxadmin areas make [name]` | Makes the workshop into an area that players can use, without a restart. |
+| `/boxadmin areas make [name]` | Saves the place being worked on as an area that players can use, without a restart. The workshop stays open, so another place in the same seed can be saved as another area. |
 
 Areas can be chained so that a player's box in one area has to reach a certain size before the next area is unlocked, and can be closed to new boxes:
 
@@ -251,18 +250,29 @@ Run `/boxadmin areas edit`. A dialog box asks for:
 * **Seed** - leave it empty for a random seed, or to keep the seed of the area you picked. `-1` is always a random seed.
 * **Biome style** - see [Biome styles](#biome-styles). A new area starts with the biomes the seed has (the `none` style), and you add the ones that are missing by hand. See [Adding biomes](#adding-biomes).
 
-You are then taken to the temporary world. While you are there:
+You are then taken to the temporary world. Press **F** (the swap hands key) there, or run `/boxadmin areas edit` again, for the workshop menu. It has a button for each step, in the order they are usually done:
+
+1. **Places to start** - pick where every box starts.
+2. **Check this place** - copies the land around the place and plays out a box in it. You are told how many of the points are within reach, whether the box can grow to fill its land, and how many advancements are held back by a missing biome, structure, mob or block. Typed, it is `/boxadmin areas check` with no name.
+3. **Biomes** and **Structures** - add what is missing, then check again.
+4. **Save as an area** - give it a name and players can use it at once.
+
+Saving does not close the workshop. You can carry on working, or pick another place in the same seed and save that as another area. **Close the workshop** removes the temporary worlds; areas saved from them are kept, and the worlds become those areas' seed worlds, so their land can be rebuilt later with everything you changed by hand.
+
+The menu also takes you to the Nether and the End of the workshop. The End is the game's own; it is copied as it is when the area is saved.
+
+While you are in the workshop:
 
 * Everyone who comes in is put in creative mode and gets their old game mode back when they leave. If you switch to survival and die, you come back where you died, in creative mode.
 * The world is peaceful and nothing spawns, so nothing changes the land except you.
-* You can leave and come back. The workshop, and everything built in it, stays until you discard it, including over a server restart. There is one workshop at a time, and other admins can join it.
+* You can leave and come back. The workshop, and everything built in it, stays until you close it, including over a server restart. There is one workshop at a time, and other admins can join it.
 * If you start from an existing area without changing its seed or biome style, the workshop starts as a copy of the land that area was built from, so changes made to it by hand are kept.
 
 #### Picking the middle of the box
 
 As soon as the world is made, Boxed starts looking through the seed for good places to start a box, in the same way as `/boxadmin areas find`. It looks for dry land with water a short walk away and no mountains within about 130 blocks, so that a new player can see what there is to reach. You can fly around while it works. You are told in chat when the first place is ready and when the search has finished. In between, progress is shown above the hotbar. The first ones arrive within a few seconds and there are up to thirteen.
 
-Press **F** (the swap hands key), click the message, or run `/boxadmin areas spots`, to see the places as numbered buttons with their coordinates and scores. Hover over a button to see what the score is made of. The first place is always where the workshop started: 0,0, or the middle of the area you started from.
+Click the message, use the menu, or run `/boxadmin areas spots`, to see the places as numbered buttons. Each has a rating in words (strong, promising, possible or unlikely start) and its coordinates; hover over a button to see what the rating is made of. The rating is only for the start: dry land, wood, water, stone and ore close by. It does not say the land has everything a box needs, which is what the check is for. The first place is always where the workshop started: 0,0, or the middle of the area you started from.
 
 Clicking a button:
 

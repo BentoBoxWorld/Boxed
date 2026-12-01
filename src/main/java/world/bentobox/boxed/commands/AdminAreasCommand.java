@@ -27,6 +27,10 @@ import world.bentobox.bentobox.api.user.User;
 import world.bentobox.bentobox.blueprints.dataobjects.BlueprintBundle;
 import world.bentobox.bentobox.managers.BlueprintsManager;
 import world.bentobox.bentobox.util.Util;
+import org.eclipse.jdt.annotation.Nullable;
+import world.bentobox.boxed.reach.CheckDigest;
+import world.bentobox.boxed.workshop.AreaMaker;
+import world.bentobox.boxed.workshop.Workshop;
 import world.bentobox.boxed.Boxed;
 import world.bentobox.boxed.areas.Area;
 import world.bentobox.boxed.areas.AreaLocationStrategy;
@@ -58,7 +62,6 @@ public class AdminAreasCommand extends CompositeCommand {
         this.setOnlyPlayer(false);
         this.setDescription(PREFIX + "description");
         new Tp(this);
-        new Create(this);
         new Rebuild(this);
         new Clean(this);
         new Check(this);
@@ -218,88 +221,6 @@ public class AdminAreasCommand extends CompositeCommand {
     }
 
     /**
-     * Makes a new area: adds it to areas.yml, gives it a biomes file and a structures file and
-     * makes a blueprint bundle for it. The land is built when the server next starts.
-     */
-    static class Create extends CompositeCommand {
-
-        Create(CompositeCommand parent) {
-            super(parent, "create");
-        }
-
-        @Override
-        public void setup() {
-            this.setPermission("admin.areas.create");
-            this.setOnlyPlayer(false);
-            this.setParametersHelp(PREFIX + "create.parameters");
-            this.setDescription(PREFIX + "create.description");
-        }
-
-        @Override
-        public boolean execute(User user, String label, List<String> args) {
-            if (args.isEmpty() || args.size() > 2) {
-                this.showHelp(this, user);
-                return false;
-            }
-            Boxed addon = getAddon();
-            String name = args.get(0).toLowerCase(Locale.ENGLISH);
-            if (!AreaManager.isValidName(name)) {
-                user.sendMessage(PREFIX + "create.invalid-name");
-                return false;
-            }
-            if (addon.getAreas().getArea(name) != null || addon.getAreas().isPending(name)
-                    || getPlugin().getBlueprintsManager().getBlueprintBundles(addon).containsKey(name)) {
-                user.sendMessage(PREFIX + "create.exists");
-                return false;
-            }
-            long seed;
-            try {
-                seed = args.size() == 2 ? Long.parseLong(args.get(1)) : ThreadLocalRandom.current().nextLong();
-            } catch (NumberFormatException _) {
-                user.sendMessage(PREFIX + "create.invalid-seed");
-                return false;
-            }
-            try {
-                createArea(addon, name, seed);
-            } catch (IOException e) {
-                addon.logError("Could not create area " + name + ": " + e.getMessage());
-                user.sendMessage(PREFIX + "create.failed");
-                return false;
-            }
-            user.sendMessage(PREFIX + "create.success", TextVariables.NAME, name, "[seed]", String.valueOf(seed));
-            return true;
-        }
-
-        private void createArea(Boxed addon, String name, long seed) throws IOException {
-            File folder = addon.getDataFolder();
-            String biomes = "biomes-" + name + ".yml";
-            String structures = "structures-" + name + ".yml";
-            // Start from the default area's biomes; an admin will want to change them
-            File biomesFile = new File(folder, biomes);
-            File defaultBiomes = new File(folder, "biomes.yml");
-            if (!biomesFile.exists() && defaultBiomes.exists()) {
-                Files.copy(defaultBiomes.toPath(), biomesFile.toPath());
-            }
-            // No structures to begin with
-            File structuresFile = new File(folder, structures);
-            if (!structuresFile.exists()) {
-                Files.writeString(structuresFile.toPath(), "# This file is written by the /boxadmin place command\n");
-            }
-            File areasFile = new File(folder, "areas.yml");
-            YamlConfiguration config = YamlConfiguration.loadConfiguration(areasFile);
-            config.set(AREAS + name + ".seed", seed);
-            config.set(AREAS + name + ".biomes", biomes);
-            config.set(AREAS + name + ".structures", structures);
-            config.save(areasFile);
-
-            createBundle(addon, name);
-
-            // Boxes cannot be made in it until the land is built on the next start
-            addon.getAreas().addPending(name);
-        }
-    }
-
-    /**
      * Asks for the land of an area to be built again when the server next starts.
      */
     static class Rebuild extends CompositeCommand {
@@ -391,9 +312,62 @@ public class AdminAreasCommand extends CompositeCommand {
     }
 
     /**
-     * Plays out how a box grows in an area and reports where players get stuck.
+     * Writes the full report of a check, and the curve on its own for a spreadsheet or a chart.
+     * @param addon Boxed
+     * @param folder folder to write into
+     * @param name what was checked
+     * @param outcome the check
+     * @return the report file, or null if it could not be written
+     */
+    @Nullable
+    public static File writeReport(Boxed addon, File folder, String name, AreaCheck.Outcome outcome) {
+        File report = new File(folder, "reachability.txt");
+        try {
+            Files.createDirectories(folder.toPath());
+            int start = Math.max(1, addon.getSettings().getIslandProtectionRange());
+            List<String> lines = new ArrayList<>(ReachReport.lines(name, outcome.survey(), outcome.result(),
+                    outcome.bounty(), outcome.fromBounty()));
+            lines.add("");
+            lines.add("== Where a box would run dry ==");
+            List<String> dry = ReachReport.dryPoints(outcome.curve(), start);
+            lines.addAll(dry.isEmpty() ? List.of("  nowhere: there is always something within reach")
+                    : dry.stream().map(d -> "  " + d).toList());
+            Files.write(report.toPath(), lines);
+            Files.write(new File(folder, "reach-curve.csv").toPath(), ReachReport.curveLines(outcome.curve()));
+            return report;
+        } catch (IOException e) {
+            addon.logError("Could not write " + report + ": " + e.getMessage());
+            return null;
+        }
+    }
+
+    /**
+     * Says what a check found in a few lines: how far the box grows, how many of the points
+     * are within reach and what the rest are short of.
+     * @param user who to tell
+     * @param digest the check in numbers
+     * @param label the admin command, for the hints
+     */
+    static void sendDigest(User user, CheckDigest digest, String label) {
+        user.sendMessage(PREFIX + "check.points", "[earned]", String.valueOf(digest.earnedPoints()), "[total]",
+                String.valueOf(digest.totalPoints()), TextVariables.NUMBER, String.valueOf(digest.percent()));
+        user.sendMessage(PREFIX + (digest.finalSize() >= digest.maxSize() ? "check.fills" : "check.stops"), "[size]",
+                String.valueOf(digest.finalSize()), "[max]", String.valueOf(digest.maxSize()));
+        for (CheckDigest.Lack lack : CheckDigest.Lack.values()) {
+            if (digest.count(lack) > 0) {
+                user.sendMessage(PREFIX + "check.lack." + lack.name().toLowerCase(Locale.ENGLISH), TextVariables.NUMBER,
+                        String.valueOf(digest.count(lack)), TextVariables.LABEL, label);
+            }
+        }
+    }
+
+    /**
+     * Plays out how a box grows. With the name of an area it checks that area. With no name
+     * it checks the area being worked on, at the place that is picked, as it stands now.
      */
     static class Check extends CompositeCommand {
+
+        private AreaMaker maker;
 
         Check(CompositeCommand parent) {
             super(parent, "check");
@@ -407,51 +381,86 @@ public class AdminAreasCommand extends CompositeCommand {
             this.setDescription(PREFIX + "check.description");
         }
 
+        /**
+         * For tests
+         * @param maker the maker to use
+         */
+        void setMaker(AreaMaker maker) {
+            this.maker = maker;
+        }
+
         @Override
         public boolean execute(User user, String label, List<String> args) {
             Boxed addon = getAddon();
-            if (args.size() != 1) {
+            if (args.size() > 1) {
                 this.showHelp(this, user);
                 return false;
+            }
+            if (args.isEmpty()) {
+                return checkWorkshop(user);
             }
             Area area = addon.getAreas().getArea(args.get(0).toLowerCase(Locale.ENGLISH));
             Template normal = area == null ? null : addon.getAreas().getTemplate(area, Environment.NORMAL);
             if (area == null || normal == null) {
-                user.sendMessage(PREFIX + "unknown-area");
+                user.sendMessage(PREFIX + "check.unknown-area", TextVariables.LABEL, getTopLabel(), "[areas]",
+                        String.join(", ", addon.getAreas().getAreas().stream().map(Area::id).toList()));
                 return false;
             }
             Template nether = addon.getAreas().getTemplate(area, Environment.NETHER);
             // Everything is read on the main thread. Only the survey of the land runs off it.
             AreaCheck check = new AreaCheck(addon, normal, nether, area.structures(), area);
-            File report = new File(addon.getAreaFolder(area), "reachability.txt");
             user.sendMessage(PREFIX + "check.started", TextVariables.NAME, area.id());
             Bukkit.getScheduler().runTaskAsynchronously(getPlugin(), () -> {
                 AreaCheck.Outcome outcome = check.run();
-                String written;
-                try {
-                    int start = Math.max(1, addon.getSettings().getIslandProtectionRange());
-                    List<String> lines = new ArrayList<>(ReachReport.lines(area.id(), outcome.survey(),
-                            outcome.result(), outcome.bounty(), outcome.fromBounty()));
-                    lines.add("");
-                    lines.add("== Where a box would run dry ==");
-                    List<String> dry = ReachReport.dryPoints(outcome.curve(), start);
-                    lines.addAll(dry.isEmpty() ? List.of("  nowhere: there is always something within reach")
-                            : dry.stream().map(d -> "  " + d).toList());
-                    Files.write(report.toPath(), lines);
-                    // The curve on its own, for a spreadsheet or a chart
-                    Files.write(new File(report.getParentFile(), "reach-curve.csv").toPath(),
-                            ReachReport.curveLines(outcome.curve()));
-                    written = report.getPath();
-                } catch (IOException e) {
-                    addon.logError("Could not write " + report + ": " + e.getMessage());
-                    written = "-";
-                }
-                String path = written;
+                File report = writeReport(addon, addon.getAreaFolder(area), area.id(), outcome);
                 Bukkit.getScheduler().runTask(getPlugin(), () -> {
                     addon.log("Area " + area.id() + ": " + outcome.summary());
-                    user.sendMessage(PREFIX + "check.result", TextVariables.DESCRIPTION, outcome.summary());
-                    user.sendMessage(PREFIX + "check.report", "[file]", path);
+                    sendDigest(user, CheckDigest.of(outcome.result()), getTopLabel());
+                    user.sendMessage(PREFIX + "check.report", "[file]", report == null ? "-" : report.getPath());
                 });
+            });
+            return true;
+        }
+
+        /**
+         * Checks the area being worked on, where it stands.
+         */
+        private boolean checkWorkshop(User user) {
+            Boxed addon = getAddon();
+            if (maker == null) {
+                maker = new AreaMaker(addon, addon.getWorkshop());
+            }
+            Workshop workshop = addon.getWorkshop().get().orElse(null);
+            if (workshop == null) {
+                user.sendMessage(PREFIX + "check.no-workshop", TextVariables.LABEL, getTopLabel());
+                return false;
+            }
+            if (addon.getWorkshop().isBusy()) {
+                user.sendMessage(PREFIX + "make.busy");
+                return false;
+            }
+            if (!workshop.hasCentre(Environment.NORMAL)) {
+                user.sendMessage(PREFIX + "make.no-centre", TextVariables.LABEL, getTopLabel());
+                return false;
+            }
+            user.sendMessage(PREFIX + "check.started-here");
+            maker.checkHere(percent -> {
+                if (user.isPlayer()) {
+                    user.getPlayer().sendActionBar(user.getTranslationAsComponent(PREFIX + "make.progress",
+                            TextVariables.NUMBER, String.valueOf(percent)));
+                }
+            }).whenComplete((checked, error) -> {
+                if (error != null) {
+                    addon.logError("Could not check the area being worked on: " + error);
+                    user.sendMessage(PREFIX + "make.failed");
+                    return;
+                }
+                addon.log("The area being worked on: " + checked.outcome().summary());
+                CheckDigest digest = CheckDigest.of(checked.outcome().result());
+                sendDigest(user, digest, getTopLabel());
+                user.sendMessage(PREFIX + "check.report", "[file]",
+                        checked.report() == null ? "-" : checked.report().getPath());
+                user.sendMessage(PREFIX + "check.next", TextVariables.LABEL, getTopLabel());
             });
             return true;
         }

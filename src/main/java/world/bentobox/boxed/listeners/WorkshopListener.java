@@ -7,10 +7,12 @@ import java.util.UUID;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
+import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
+import org.bukkit.event.entity.CreatureSpawnEvent;
 import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.player.PlayerChangedWorldEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
@@ -91,15 +93,26 @@ public class WorkshopListener implements Listener {
     }
 
     /**
-     * The swap hands key (F by default) opens the list of places in the workshop, so admins
-     * do not have to go back to chat for it.
+     * The swap hands key (F by default) opens the workshop menu, so admins do not have to
+     * remember or type the commands.
      */
     @EventHandler(priority = EventPriority.NORMAL, ignoreCancelled = true)
     public void onSwapHands(PlayerSwapHandItemsEvent e) {
         if (manager.isWorkshopWorld(e.getPlayer().getWorld())) {
             e.setCancelled(true);
             String label = addon.getAdminCommand().map(CompositeCommand::getTopLabel).orElse("boxadmin");
-            Bukkit.dispatchCommand(e.getPlayer(), label + " areas spots");
+            Bukkit.dispatchCommand(e.getPlayer(), label + " areas edit");
+        }
+    }
+
+    /**
+     * The game starts a dragon fight in any End world a player is in. The workshop's End is
+     * only land to be copied, so the dragon is kept out of it.
+     */
+    @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
+    public void onDragon(CreatureSpawnEvent e) {
+        if (e.getEntityType() == EntityType.ENDER_DRAGON && manager.isWorkshopWorld(e.getLocation().getWorld())) {
+            e.setCancelled(true);
         }
     }
 

@@ -159,13 +159,13 @@ class WorkshopListenerTest extends CommonTestSetup {
     }
 
     @Test
-    void testSwapHandsOpensThePlaces() {
+    void testSwapHandsOpensTheMenu() {
         when(mockPlayer.getWorld()).thenReturn(workshopWorld);
         PlayerSwapHandItemsEvent e = mock(PlayerSwapHandItemsEvent.class);
         when(e.getPlayer()).thenReturn(mockPlayer);
         listener.onSwapHands(e);
         verify(e).setCancelled(true);
-        mockedBukkit.verify(() -> Bukkit.dispatchCommand(mockPlayer, "boxadmin areas spots"));
+        mockedBukkit.verify(() -> Bukkit.dispatchCommand(mockPlayer, "boxadmin areas edit"));
     }
 
     @Test

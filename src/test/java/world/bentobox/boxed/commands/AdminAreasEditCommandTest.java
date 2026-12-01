@@ -147,7 +147,7 @@ class AdminAreasEditCommandTest extends CommonTestSetup {
     @Test
     void testStartProblems() throws IOException {
         assertFalse(cmd.execute(user, "edit", List.of("start", "abc")));
-        verify(user).sendMessage("boxed.commands.boxadmin.areas.create.invalid-seed");
+        verify(user).sendMessage(PREFIX + "invalid-seed");
         assertFalse(cmd.execute(user, "edit", List.of("start", "1", "nosuch")));
         verify(user).sendMessage(PREFIX + "unknown-style", "[styles]", "original, rings");
         assertFalse(cmd.execute(user, "edit", List.of("start", "1", "rings", "nowhere")));
@@ -224,7 +224,7 @@ class AdminAreasEditCommandTest extends CommonTestSetup {
                 cmd.tabComplete(user, "edit", List.of("areas", "edit", "start", "1", "")).orElseThrow());
         assertEquals(List.of("icelands"),
                 cmd.tabComplete(user, "edit", List.of("areas", "edit", "start", "1", "rings", "")).orElseThrow());
-        assertEquals(List.of("nether"), cmd.tabComplete(user, "edit", List.of("areas", "edit", "go", "")).orElseThrow());
+        assertEquals(List.of("nether", "end"), cmd.tabComplete(user, "edit", List.of("areas", "edit", "go", "")).orElseThrow());
         assertEquals(List.of("confirm"), cmd.tabComplete(user, "edit", List.of("areas", "edit", "discard", "c")).orElseThrow());
     }
 }

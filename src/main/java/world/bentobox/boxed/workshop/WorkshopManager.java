@@ -84,6 +84,12 @@ public class WorkshopManager {
      */
     public static final String WORLD = "workshop";
     private static final String NETHER = "_nether";
+    private static final String END = "_the_end";
+    /**
+     * The dimensions a workshop can have, in the order they are made
+     */
+    private static final List<Environment> DIMENSIONS = List.of(Environment.NORMAL, Environment.NETHER,
+            Environment.THE_END);
     private static final String SPOTS_PREFIX = "boxed.commands.boxadmin.areas.spots.";
     /**
      * How far from 0,0 places to start are looked for, in blocks
@@ -169,7 +175,7 @@ public class WorkshopManager {
             return;
         }
         addon.log("An area is being worked on (seed " + workshop.getSeed() + "). Loading its worlds...");
-        for (Environment env : List.of(Environment.NORMAL, Environment.NETHER)) {
+        for (Environment env : DIMENSIONS) {
             File folder = worldFolder(env);
             if (folder != null && folder.isDirectory()) {
                 getWorld(env);
@@ -197,11 +203,20 @@ public class WorkshopManager {
      * @return true if the workshop can have this dimension
      */
     public boolean hasDimension(Environment env) {
-        return env == Environment.NORMAL || (env == Environment.NETHER && addon.getSettings().isNetherGenerate());
+        return switch (env) {
+        case NORMAL -> true;
+        case NETHER -> addon.getSettings().isNetherGenerate();
+        case THE_END -> addon.getSettings().isEndGenerate();
+        default -> false;
+        };
     }
 
     private static String suffix(Environment env) {
-        return env == Environment.NETHER ? NETHER : "";
+        return switch (env) {
+        case NETHER -> NETHER;
+        case THE_END -> END;
+        default -> "";
+        };
     }
 
     private String worldName(Environment env) {
@@ -276,15 +291,8 @@ public class WorkshopManager {
                 addon.getSettings().getWorldName().toLowerCase(Locale.ENGLISH), env == Environment.NETHER)) != null) {
             return;
         }
-        try (Stream<Path> files = Files.walk(from.toPath())) {
-            for (Path path : files.toList()) {
-                Path target = to.toPath().resolve(from.toPath().relativize(path).toString());
-                if (Files.isDirectory(path)) {
-                    Files.createDirectories(target);
-                } else if (!path.getFileName().toString().equals("session.lock")) {
-                    Files.copy(path, target);
-                }
-            }
+        try {
+            copyFolder(from, to);
         } catch (IOException e) {
             addon.logWarning("Could not copy the land of area " + area.id() + ", so it will be generated again: "
                     + e.getMessage());
@@ -306,8 +314,11 @@ public class WorkshopManager {
         if (world != null) {
             return world;
         }
-        AbstractSeedBiomeProvider provider = newProvider(env);
-        world = WorldCreator.name(worldName(env)).generator(new BoxedSeedChunkGenerator(addon, env, provider))
+        // The End keeps the biomes the game gives it
+        AbstractSeedBiomeProvider provider = env == Environment.THE_END ? null : newProvider(env);
+        world = WorldCreator.name(worldName(env))
+                .generator(provider == null ? new BoxedSeedChunkGenerator(addon, env)
+                        : new BoxedSeedChunkGenerator(addon, env, provider))
                 .environment(env).seed(workshop.getSeed()).createWorld();
         if (world == null) {
             addon.logError("Could not make the workshop world " + worldName(env));
@@ -321,7 +332,9 @@ public class WorkshopManager {
             }
         }
         worlds.put(env, world);
-        biomes.put(env, provider);
+        if (provider != null) {
+            biomes.put(env, provider);
+        }
         if (env == Environment.NORMAL) {
             scan(workshop, world, provider);
         } else if (env == Environment.NETHER && workshop.getSpots(env).isEmpty()) {
@@ -426,7 +439,9 @@ public class WorkshopManager {
             return CompletableFuture.failedFuture(new IllegalStateException(CANNOT_CHANGE));
         }
         World scratch = WorldCreator.name(worldName(env) + SCRATCH + System.currentTimeMillis())
-                .generator(new BoxedSeedChunkGenerator(addon, env, newProvider(env))).environment(env)
+                .generator(env == Environment.THE_END ? new BoxedSeedChunkGenerator(addon, env)
+                        : new BoxedSeedChunkGenerator(addon, env, newProvider(env)))
+                .environment(env)
                 .seed(workshop.getSeed()).createWorld();
         if (scratch == null) {
             return CompletableFuture.failedFuture(new IllegalStateException("Could not make a world to generate in"));
@@ -1275,22 +1290,36 @@ public class WorkshopManager {
     }
 
     /**
-     * Throws the workshop away. Everyone in it is sent out first, and its worlds are deleted.
+     * Closes the workshop. Everyone in it is sent out first. If areas were made from it, its
+     * worlds are kept as their seed worlds, so their land can be built again with everything
+     * that was changed by hand. Otherwise the worlds are deleted.
      * @return completes with true when it has gone, or false if there was nothing to remove
      */
     public CompletableFuture<Boolean> discard() {
-        return close(null);
+        if (workshop == null || closing || busy) {
+            return CompletableFuture.completedFuture(false);
+        }
+        closing = true;
+        List<CompletableFuture<Boolean>> moves = new ArrayList<>();
+        for (World world : worlds.values()) {
+            world.getPlayers().forEach(p -> moves.add(sendOut(p)));
+        }
+        CompletableFuture<Boolean> done = new CompletableFuture<>();
+        CompletableFuture.allOf(moves.toArray(CompletableFuture[]::new)).whenComplete(
+                (v, error) -> Bukkit.getScheduler().runTask(addon.getPlugin(), () -> done.complete(remove())));
+        return done;
     }
 
     /**
-     * Ends the workshop because its land has become an area. Everyone in it is sent out and
-     * its worlds are kept as the area's seed worlds, so the land can be built from them again
-     * with everything that was changed by hand.
+     * Notes that an area has been made from the workshop. The workshop stays open, so that
+     * the land can be worked on further or another place in the same seed made into an area.
      * @param area the area that was made
-     * @return completes with true when the workshop has gone
      */
-    public CompletableFuture<Boolean> keepAs(Area area) {
-        return close(area);
+    public void made(Area area) {
+        if (workshop != null) {
+            workshop.addMade(area.id());
+            save();
+        }
     }
 
     /**
@@ -1307,34 +1336,20 @@ public class WorkshopManager {
         this.busy = busy;
     }
 
-    private CompletableFuture<Boolean> close(@Nullable Area keepAs) {
-        if (workshop == null || closing || (busy && keepAs == null)) {
-            return CompletableFuture.completedFuture(false);
-        }
-        closing = true;
-        List<CompletableFuture<Boolean>> moves = new ArrayList<>();
-        for (World world : worlds.values()) {
-            world.getPlayers().forEach(p -> moves.add(sendOut(p)));
-        }
-        CompletableFuture<Boolean> done = new CompletableFuture<>();
-        CompletableFuture.allOf(moves.toArray(CompletableFuture[]::new)).whenComplete(
-                (v, error) -> Bukkit.getScheduler().runTask(addon.getPlugin(), () -> done.complete(remove(keepAs))));
-        return done;
-    }
-
     /**
-     * Unloads the worlds and forgets the workshop. The worlds are deleted, or kept as the
-     * seed worlds of an area. Call on the main thread.
+     * Unloads the worlds and forgets the workshop. The worlds become the seed worlds of the
+     * areas made from them and are then deleted. Call on the main thread.
      */
-    private boolean remove(@Nullable Area keepAs) {
+    private boolean remove() {
         // Players who could not be sent anywhere better go to the server's spawn
         Location fallback = Bukkit.getWorlds().get(0).getSpawnLocation();
+        List<Area> made = workshop.getMade().stream().map(addon.getAreas()::getArea).filter(Objects::nonNull).toList();
         List<File> folders = new ArrayList<>();
         boolean unloaded = true;
         for (World world : worlds.values()) {
             List.copyOf(world.getPlayers()).forEach(p -> p.teleport(fallback));
             File folder = world.getWorldFolder();
-            if (Bukkit.unloadWorld(world, keepAs != null)) {
+            if (Bukkit.unloadWorld(world, !made.isEmpty())) {
                 folders.add(folder);
             } else {
                 addon.logWarning("Could not unload " + world.getName() + ". Delete its folder when the server is stopped.");
@@ -1342,7 +1357,7 @@ public class WorkshopManager {
             }
         }
         // A world that was copied from an area and never gone to is only a folder
-        for (Environment env : List.of(Environment.NORMAL, Environment.NETHER)) {
+        for (Environment env : DIMENSIONS) {
             File folder = worlds.containsKey(env) ? null : worldFolder(env);
             if (folder != null && folder.isDirectory()) {
                 folders.add(folder);
@@ -1363,22 +1378,18 @@ public class WorkshopManager {
         }
         busy = false;
         Bukkit.getScheduler().runTaskAsynchronously(addon.getPlugin(), () -> folders.forEach(f -> {
-            if (keepAs == null) {
-                delete(f);
-            } else {
-                keep(f, keepAs);
-            }
+            made.forEach(area -> keep(f, area));
+            delete(f);
         }));
         return unloaded;
     }
 
     /**
-     * Turns a workshop world into the seed world of an area.
+     * Copies a workshop world to be the seed world of an area.
      */
     private void keep(File folder, Area area) {
-        boolean nether = folder.getName().endsWith(NETHER);
-        File seed = new File(folder.getParentFile(), area.seedWorldName("", nether).substring(1));
-        // Be very sure of what is being replaced and what is being moved
+        File seed = new File(folder.getParentFile(), area.seedWorldName("", dimensionOf(folder)).substring(1));
+        // Be very sure of what is being replaced and what is being copied
         if (!seed.getName().startsWith("seed") || !folder.getName().startsWith(WORLD)) {
             return;
         }
@@ -1390,10 +1401,30 @@ public class WorkshopManager {
                     }
                 }
             }
-            Files.move(folder.toPath(), seed.toPath());
+            copyFolder(folder, seed);
         } catch (IOException e) {
             addon.logWarning("Could not keep " + folder + " as the seed world of area " + area.id() + ": "
                     + e.getMessage());
+        }
+    }
+
+    private static Environment dimensionOf(File folder) {
+        if (folder.getName().endsWith(END)) {
+            return Environment.THE_END;
+        }
+        return folder.getName().endsWith(NETHER) ? Environment.NETHER : Environment.NORMAL;
+    }
+
+    private static void copyFolder(File from, File to) throws IOException {
+        try (Stream<Path> files = Files.walk(from.toPath())) {
+            for (Path path : files.toList()) {
+                Path target = to.toPath().resolve(from.toPath().relativize(path).toString());
+                if (Files.isDirectory(path)) {
+                    Files.createDirectories(target);
+                } else if (!path.getFileName().toString().equals("session.lock")) {
+                    Files.copy(path, target);
+                }
+            }
         }
     }
 
