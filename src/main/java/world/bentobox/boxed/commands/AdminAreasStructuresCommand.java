@@ -106,9 +106,6 @@ public class AdminAreasStructuresCommand extends CompositeCommand {
     }
 
     /**
-     * A player in the workshop's Nether works on the Nether. Everyone else works on the overworld.
-     */
-    /**
      * Places structures by itself. With nothing after it, a player gets a dialog to choose
      * from and the console gets the list of what there is.
      */
@@ -130,11 +127,12 @@ public class AdminAreasStructuresCommand extends CompositeCommand {
             return true;
         }
         Map<String, Integer> wanted = parseWanted(user, args);
-        return wanted != null && run(user, manager, wanted, ratings);
+        return !wanted.isEmpty() && run(user, manager, wanted, ratings);
     }
 
     /**
-     * @return how many of each group were asked for, from words like village:3, or null if a word is wrong
+     * @return how many of each group were asked for, from words like village:3. Empty if a
+     *         word is wrong, which the user has then been told.
      */
     private Map<String, Integer> parseWanted(User user, List<String> args) {
         Map<String, Integer> wanted = new LinkedHashMap<>();
@@ -143,7 +141,7 @@ public class AdminAreasStructuresCommand extends CompositeCommand {
             boolean number = parts.length == 1 || (parts.length == 2 && Util.isInteger(parts[1], true));
             if (!number || catalogue.getEntries(parts[0]).isEmpty()) {
                 user.sendMessage(PREFIX + "auto.unknown", TextVariables.NAME, arg);
-                return null;
+                return Map.of();
             }
             wanted.merge(parts[0], parts.length == 1 ? 1 : Math.max(0, Integer.parseInt(parts[1])), Integer::sum);
         }
