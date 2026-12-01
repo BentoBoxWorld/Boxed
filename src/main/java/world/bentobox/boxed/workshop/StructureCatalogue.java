@@ -124,27 +124,12 @@ public class StructureCatalogue {
      * @return how much it matters, and how many advancements it helps with
      */
     public Rating rate(String group, Requirements requirements) {
-        // Land that has nothing but these structures and what they bring
-        LandSurvey land = new LandSurvey(1);
-        for (Entry e : getEntries(group)) {
-            Kind kind = e.env() == Environment.NETHER ? Kind.NETHER_STRUCTURE : Kind.STRUCTURE;
-            for (String name : e.piece() ? List.of(e.id()) : LandSurvey.piecesOf(e.id())) {
-                land.add(kind, name, 1, 1);
-            }
-        }
+        LandSurvey land = landWithOnly(group);
         requirements.applyTo(land);
         int essential = 0;
         int optional = 0;
         for (String advancement : requirements.getAdvancements()) {
-            List<Requirements.Need> needs = requirements.getNeeds(advancement);
-            if (needs.stream().flatMap(n -> n.alternatives().stream())
-                    .anyMatch(a -> a.type() == Requirements.Type.NEVER)) {
-                continue;
-            }
-            Importance best = Importance.NONE;
-            for (Requirements.Need need : needs) {
-                best = stronger(best, rate(need, land));
-            }
+            Importance best = rate(requirements.getNeeds(advancement), land);
             if (best == Importance.ESSENTIAL) {
                 essential++;
             } else if (best == Importance.OPTIONAL) {
@@ -158,6 +143,35 @@ public class StructureCatalogue {
             importance = Importance.OPTIONAL;
         }
         return new Rating(importance, essential, optional);
+    }
+
+    /**
+     * @return land that has nothing but a group's structures
+     */
+    private LandSurvey landWithOnly(String group) {
+        LandSurvey land = new LandSurvey(1);
+        for (Entry e : getEntries(group)) {
+            Kind kind = e.env() == Environment.NETHER ? Kind.NETHER_STRUCTURE : Kind.STRUCTURE;
+            for (String name : e.piece() ? List.of(e.id()) : LandSurvey.piecesOf(e.id())) {
+                land.add(kind, name, 1, 1);
+            }
+        }
+        return land;
+    }
+
+    /**
+     * @return what land that has only the structures does for an advancement. Nothing, if
+     *         the advancement can never be earned.
+     */
+    private static Importance rate(List<Requirements.Need> needs, LandSurvey land) {
+        if (needs.stream().flatMap(n -> n.alternatives().stream()).anyMatch(a -> a.type() == Requirements.Type.NEVER)) {
+            return Importance.NONE;
+        }
+        Importance best = Importance.NONE;
+        for (Requirements.Need need : needs) {
+            best = stronger(best, rate(need, land));
+        }
+        return best;
     }
 
     private static Importance stronger(Importance a, Importance b) {

@@ -670,7 +670,7 @@ public class WorkshopManager {
             Class.forName("org.apache.logging.log4j.core.config.Configurator")
                     .getMethod("setLevel", String.class, Level.class).invoke(null, CHUNK_LOGGER, level);
             return was;
-        } catch (ReflectiveOperationException | RuntimeException e) {
+        } catch (ReflectiveOperationException | RuntimeException _) {
             return null;
         }
     }
