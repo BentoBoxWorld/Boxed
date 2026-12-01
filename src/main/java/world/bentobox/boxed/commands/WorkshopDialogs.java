@@ -48,6 +48,7 @@ final class WorkshopDialogs {
     private static final float AUTO_MOST = 10F;
     private static final String NAME = "name";
     private static final String CANCEL = "cancel";
+    private static final String CHECK = "check";
     private static final String BORDER = "border";
     private static final String[] NO_VARIABLES = {};
     private static final String SEED = "seed";
@@ -103,7 +104,7 @@ final class WorkshopDialogs {
             boolean picked = workshop.hasCentre(env) && spot.x() == centre[0] && spot.z() == centre[1];
             String[] variables = { TextVariables.NUMBER, String.valueOf(number), TextVariables.XYZ,
                     spot.x() + "," + spot.z(), AdminAreasSpotsCommand.RATING,
-                    AdminAreasSpotsCommand.rating(user, spot.score()), "[biome]", spot.biome(),
+                    AdminAreasSpotsCommand.ratingOf(user, spot.score()), "[biome]", spot.biome(),
                     TextVariables.DESCRIPTION, spot.description() };
             buttons.add(button(plugin, user.getTranslationAsComponent(SPOTS + (picked ? "button-picked" : "button"), variables),
                     user.getTranslationAsComponent(SPOTS + "tooltip", variables), view -> select.accept(number)));
@@ -194,7 +195,7 @@ final class WorkshopDialogs {
                         .initial(initial).maxLength(32).build()))
                 .build();
         user.getPlayer().showDialog(Dialog.create(b -> b.empty().base(base).type(DialogType.confirmation(
-                button(plugin, user.getTranslationAsComponent(MAKE + "check", NO_VARIABLES), null,
+                button(plugin, user.getTranslationAsComponent(MAKE + CHECK, NO_VARIABLES), null,
                         view -> go.accept(view.getText(NAME))),
                 ActionButton.builder(user.getTranslationAsComponent(MAKE + CANCEL, NO_VARIABLES)).build()))));
     }
@@ -263,7 +264,7 @@ final class WorkshopDialogs {
             buttons.add(button(user, "go-end", view -> command.go(user, Environment.THE_END)));
         }
         buttons.add(runs(user, "places", "spots"));
-        buttons.add(runs(user, "check", "check"));
+        buttons.add(runs(user, CHECK, CHECK));
         buttons.add(runs(user, "biomes", "biome"));
         buttons.add(runs(user, "structures", "structures auto"));
         buttons.add(runs(user, "save", "make"));

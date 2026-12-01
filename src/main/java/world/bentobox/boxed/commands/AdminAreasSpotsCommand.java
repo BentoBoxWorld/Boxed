@@ -97,7 +97,7 @@ public class AdminAreasSpotsCommand extends CompositeCommand {
      * @param score marks out of 100
      * @return the word for it
      */
-    static String rating(User user, int score) {
+    static String ratingOf(User user, int score) {
         String key;
         if (score >= STRONG) {
             key = "strong";
@@ -130,7 +130,7 @@ public class AdminAreasSpotsCommand extends CompositeCommand {
                 boolean picked = workshop.hasCentre(env) && spot.x() == centre[0] && spot.z() == centre[1];
                 user.sendMessage(PREFIX + (picked ? "entry-picked" : "entry"), TextVariables.NUMBER,
                         String.valueOf(i + 1), TextVariables.XYZ, spot.x() + "," + spot.z(), RATING,
-                        rating(user, spot.score()), "[biome]", spot.biome(), TextVariables.DESCRIPTION,
+                        ratingOf(user, spot.score()), "[biome]", spot.biome(), TextVariables.DESCRIPTION,
                         spot.description());
             }
         }

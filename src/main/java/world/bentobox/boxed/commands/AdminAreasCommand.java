@@ -10,14 +10,12 @@ import java.nio.file.Files;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
-import java.util.concurrent.ThreadLocalRandom;
 
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.World.Environment;
-import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.event.player.PlayerTeleportEvent.TeleportCause;
 
@@ -34,7 +32,6 @@ import world.bentobox.boxed.workshop.Workshop;
 import world.bentobox.boxed.Boxed;
 import world.bentobox.boxed.areas.Area;
 import world.bentobox.boxed.areas.AreaLocationStrategy;
-import world.bentobox.boxed.areas.AreaManager;
 import world.bentobox.boxed.generators.template.Template;
 import world.bentobox.boxed.reach.AreaCheck;
 import world.bentobox.boxed.reach.ReachReport;
@@ -49,7 +46,6 @@ public class AdminAreasCommand extends CompositeCommand {
 
     private static final String PREFIX = "boxed.commands.boxadmin.areas.";
 
-    private static final String AREAS = "areas.";
     private static final String UNKNOWN_AREA = PREFIX + "unknown-area";
 
     public AdminAreasCommand(CompositeCommand parent) {
