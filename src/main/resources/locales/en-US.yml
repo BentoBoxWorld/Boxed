@@ -769,7 +769,9 @@ boxed:
               refused: 'the game would not build it there'
             dialog:
               title: 'Place structures automatically'
-              body: 'Slide to choose how many of each to add. <red>Red</red>: an advancement needs it. <green>Green</green>: it helps. <gray>Grey</gray>: no effect on score. A number in brackets is how many are there already.'
+              title-nether: 'Place Nether structures automatically'
+              title-end: 'Place End structures automatically'
+              body: 'Slide to choose how many of each to add. <red>Red</red>: an advancement needs it. <green>Green</green>: it helps. <gray>Grey</gray>: no effect on score. A number in brackets is how many are there already. Only structures of the dimension you are standing in are listed: go to the Nether or the End for theirs.'
               label-essential: '<red>[group]'
               label-optional: '<green>[group]'
               label-none: '<gray>[group]'

@@ -140,10 +140,17 @@ final class WorkshopDialogs {
      * @param plugin plugin to schedule with
      * @param user a player
      * @param offers what can be placed
+     * @param env the dimension they belong in, or null if they are of every dimension
      * @param go what to do with how many of each were asked for
      */
-    static void showAuto(Plugin plugin, User user, List<AdminAreasStructuresCommand.Offer> offers,
+    static void showAuto(Plugin plugin, User user, List<AdminAreasStructuresCommand.Offer> offers, Environment env,
             Consumer<Map<String, Integer>> go) {
+        String title = TITLE;
+        if (env == Environment.NETHER) {
+            title = "title-nether";
+        } else if (env == Environment.THE_END) {
+            title = "title-end";
+        }
         List<DialogInput> inputs = new ArrayList<>();
         for (AdminAreasStructuresCommand.Offer offer : offers) {
             String importance = offer.rating().importance().name().toLowerCase(Locale.ENGLISH);
@@ -156,7 +163,7 @@ final class WorkshopDialogs {
             inputs.add(DialogInput.numberRange(key(offer.group()), label, 0F, AUTO_MOST).step(1F).initial(0F)
                     .width(220).build());
         }
-        DialogBase base = DialogBase.builder(user.getTranslationAsComponent(AUTO + TITLE, NO_VARIABLES))
+        DialogBase base = DialogBase.builder(user.getTranslationAsComponent(AUTO + title, NO_VARIABLES))
                 .canCloseWithEscape(true)
                 .body(List.of(DialogBody.plainMessage(user.getTranslationAsComponent(AUTO + "body", NO_VARIABLES))))
                 .inputs(inputs).build();

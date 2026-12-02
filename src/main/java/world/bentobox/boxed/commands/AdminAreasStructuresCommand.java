@@ -117,9 +117,12 @@ public class AdminAreasStructuresCommand extends CompositeCommand {
         Map<String, Rating> ratings = ratings();
         if (args.isEmpty()) {
             if (user.isPlayer()) {
-                WorkshopDialogs.showAuto(getPlugin(), user, offers(ratings), wanted -> run(user, manager, wanted, ratings));
+                // A player in the workshop is offered what belongs in the dimension they are in
+                Environment here = manager.isWorkshopWorld(user.getWorld()) ? user.getWorld().getEnvironment() : null;
+                WorkshopDialogs.showAuto(getPlugin(), user, offers(ratings, here), here,
+                        wanted -> run(user, manager, wanted, ratings));
             } else {
-                offers(ratings).forEach(o -> user.sendMessage(PREFIX + "auto.entry", GROUP, o.group(), "[importance]",
+                offers(ratings, null).forEach(o -> user.sendMessage(PREFIX + "auto.entry", GROUP, o.group(), "[importance]",
                         user.getTranslation(PREFIX + "auto." + o.rating().importance().name().toLowerCase(Locale.ENGLISH),
                                 TextVariables.NUMBER, String.valueOf(o.rating().essential() + o.rating().optional())),
                         TextVariables.NUMBER, String.valueOf(o.placed())));
@@ -196,9 +199,10 @@ public class AdminAreasStructuresCommand extends CompositeCommand {
     }
 
     /**
-     * @return everything that can be placed, the ones that matter most first
+     * @param only the dimension to list, or null for every dimension the workshop has
+     * @return what can be placed, the ones that matter most first
      */
-    private List<Offer> offers(Map<String, Rating> ratings) {
+    private List<Offer> offers(Map<String, Rating> ratings, Environment only) {
         WorkshopManager manager = this.<Boxed>getAddon().getWorkshop();
         Map<String, Integer> placed = new HashMap<>();
         for (Environment env : Environment.values()) {
@@ -209,6 +213,7 @@ public class AdminAreasStructuresCommand extends CompositeCommand {
         return catalogue.getGroups().stream()
                 // Nothing can be put in a dimension the workshop does not have
                 .filter(g -> manager.hasDimension(catalogue.getEntries(g).get(0).env()))
+                .filter(g -> only == null || catalogue.getEntries(g).get(0).env() == only)
                 .map(g -> new Offer(g, ratings.get(g), placed.getOrDefault(g, 0)))
                 .sorted(Comparator.comparing(o -> o.rating().importance())).toList();
     }
