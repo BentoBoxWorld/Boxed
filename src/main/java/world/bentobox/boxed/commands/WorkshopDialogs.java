@@ -6,9 +6,9 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.IntConsumer;
+import java.util.function.ObjIntConsumer;
 
 import org.bukkit.Bukkit;
 import org.bukkit.World.Environment;
@@ -52,6 +52,7 @@ final class WorkshopDialogs {
     private static final String SIZE = "size";
     private static final int REASONS_SHOWN = 2;
     private static final String NAME = "name";
+    private static final String TITLE = "title";
     private static final String CANCEL = "cancel";
     private static final String CHECK = "check";
     private static final String BORDER = "border";
@@ -155,7 +156,7 @@ final class WorkshopDialogs {
             inputs.add(DialogInput.numberRange(key(offer.group()), label, 0F, AUTO_MOST).step(1F).initial(0F)
                     .width(220).build());
         }
-        DialogBase base = DialogBase.builder(user.getTranslationAsComponent(AUTO + "title", NO_VARIABLES))
+        DialogBase base = DialogBase.builder(user.getTranslationAsComponent(AUTO + TITLE, NO_VARIABLES))
                 .canCloseWithEscape(true)
                 .body(List.of(DialogBody.plainMessage(user.getTranslationAsComponent(AUTO + "body", NO_VARIABLES))))
                 .inputs(inputs).build();
@@ -180,7 +181,7 @@ final class WorkshopDialogs {
      * @param picks the biomes, the ones that matter most first
      * @param go what to do with the biomes that stay ticked and the size
      */
-    static void showBiomes(Plugin plugin, User user, List<BiomePlan.Pick> picks, BiConsumer<List<String>, Integer> go) {
+    static void showBiomes(Plugin plugin, User user, List<BiomePlan.Pick> picks, ObjIntConsumer<List<String>> go) {
         List<DialogInput> inputs = new ArrayList<>();
         inputs.add(DialogInput.numberRange(SIZE, user.getTranslationAsComponent(BIOMES + SIZE, NO_VARIABLES),
                 BiomePlan.SMALLEST, 96F).step(8F).initial((float) BiomePlan.USUAL).width(220).build());
@@ -192,7 +193,7 @@ final class WorkshopDialogs {
             inputs.add(DialogInput.bool(key(pick.biome()), user.getTranslationAsComponent(BIOMES + "label", "[biome]",
                     Util.prettifyText(pick.biome()), TextVariables.DESCRIPTION, why)).initial(true).build());
         }
-        DialogBase base = DialogBase.builder(user.getTranslationAsComponent(BIOMES + "title", NO_VARIABLES))
+        DialogBase base = DialogBase.builder(user.getTranslationAsComponent(BIOMES + TITLE, NO_VARIABLES))
                 .canCloseWithEscape(true)
                 .body(List.of(DialogBody.plainMessage(user.getTranslationAsComponent(BIOMES + "body",
                         TextVariables.NUMBER, String.valueOf(picks.size())))))

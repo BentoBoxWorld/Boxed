@@ -42,6 +42,7 @@ public class AdminAreasBiomeCommand extends CompositeCommand {
     private static final String BIOME = "[biome]";
     private static final String FAILED = "boxed.commands.boxadmin.areas.edit.failed";
     private static final String AUTO = "auto";
+    private static final String RADIUS = "[radius]";
     private static final String ALL = "all";
     private static final String BUSY = PREFIX + "busy";
     private static final int DEFAULT_RADIUS = 48;
@@ -111,7 +112,7 @@ public class AdminAreasBiomeCommand extends CompositeCommand {
         for (int i = 0; i < patches.size(); i++) {
             BiomePatch p = patches.get(i);
             user.sendMessage(PREFIX + "patch", TextVariables.NUMBER, String.valueOf(i + 1), BIOME, p.biome(),
-                    "[radius]", String.valueOf(p.radius()), TextVariables.XYZ, p.x() + "," + p.z());
+                    RADIUS, String.valueOf(p.radius()), TextVariables.XYZ, p.x() + "," + p.z());
         }
         Requirements requirements = requirements();
         user.sendMessage(PREFIX + "looking");
@@ -227,7 +228,7 @@ public class AdminAreasBiomeCommand extends CompositeCommand {
     private void report(User user, BiomePlacer.Outcome outcome) {
         if (!outcome.added().isEmpty()) {
             user.sendMessage(PREFIX + "auto.done", TextVariables.NUMBER, String.valueOf(outcome.added().size()),
-                    "[radius]", String.valueOf(outcome.radius()), TextVariables.DESCRIPTION,
+                    RADIUS, String.valueOf(outcome.radius()), TextVariables.DESCRIPTION,
                     String.join(", ", outcome.added().stream().map(BiomePatch::biome).toList()));
         }
         if (!outcome.left().isEmpty()) {
@@ -321,7 +322,7 @@ public class AdminAreasBiomeCommand extends CompositeCommand {
             return false;
         }
         BiomePatch patch = new BiomePatch(x, z, radius, biome);
-        user.sendMessage(PREFIX + "adding", BIOME, patch.biome(), "[radius]", String.valueOf(patch.radius()),
+        user.sendMessage(PREFIX + "adding", BIOME, patch.biome(), RADIUS, String.valueOf(patch.radius()),
                 TextVariables.XYZ, x + "," + z);
         manager.addPatch(env, patch).whenComplete((changed, error) -> done(user, changed, error));
         return true;
