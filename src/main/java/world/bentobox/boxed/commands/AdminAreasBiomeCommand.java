@@ -71,6 +71,11 @@ public class AdminAreasBiomeCommand extends CompositeCommand {
             user.sendMessage("boxed.commands.boxadmin.areas.edit.none", TextVariables.LABEL, getTopLabel());
             return false;
         }
+        if (user.isPlayer() && manager.isWorkshopWorld(user.getWorld())
+                && user.getWorld().getEnvironment() == Environment.THE_END) {
+            user.sendMessage(PREFIX + "end");
+            return false;
+        }
         // A player in the workshop's Nether works on the Nether. Everyone else works on the overworld.
         Environment env = user.isPlayer() && manager.isWorkshopWorld(user.getWorld())
                 && user.getWorld().getEnvironment() == Environment.NETHER ? Environment.NETHER : Environment.NORMAL;

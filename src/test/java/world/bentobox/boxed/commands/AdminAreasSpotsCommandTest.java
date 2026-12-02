@@ -77,6 +77,17 @@ class AdminAreasSpotsCommandTest extends CommonTestSetup {
     }
 
     @Test
+    void testTheEndHasNoPlacesToPick() {
+        org.bukkit.World end = mock(org.bukkit.World.class);
+        when(end.getEnvironment()).thenReturn(org.bukkit.World.Environment.THE_END);
+        when(user.getWorld()).thenReturn(end);
+        when(manager.isWorkshopWorld(end)).thenReturn(true);
+        assertFalse(cmd.execute(user, "spots", List.of()));
+        assertFalse(cmd.execute(user, "spots", List.of("2")));
+        verify(user, org.mockito.Mockito.times(2)).sendMessage("boxed.commands.boxadmin.areas.spots.end");
+    }
+
+    @Test
     void testNoWorkshop() {
         when(manager.get()).thenReturn(Optional.empty());
         assertFalse(cmd.execute(user, "spots", List.of()));

@@ -310,9 +310,18 @@ final class WorkshopDialogs {
         if (addon.getWorkshop().hasDimension(Environment.THE_END)) {
             buttons.add(button(user, "go-end", view -> command.go(user, Environment.THE_END)));
         }
-        buttons.add(runs(user, "places", "spots"));
+        // The buttons work on the dimension the player is in. The End has one place to
+        // start and its biomes are its own, so it has neither of those buttons.
+        Environment here = addon.getWorkshop().isWorkshopWorld(user.getWorld()) ? user.getWorld().getEnvironment()
+                : Environment.NORMAL;
+        boolean end = here == Environment.THE_END;
+        if (!end) {
+            buttons.add(runs(user, "places", "spots"));
+        }
         buttons.add(runs(user, CHECK, CHECK));
-        buttons.add(runs(user, "biomes", "biome auto"));
+        if (!end) {
+            buttons.add(runs(user, "biomes", "biome auto"));
+        }
         buttons.add(runs(user, "structures", "structures auto"));
         buttons.add(runs(user, "save", "make"));
         buttons.add(button(user, "discard", view -> showDiscard(user)));
@@ -321,6 +330,7 @@ final class WorkshopDialogs {
         body.add(DialogBody.plainMessage(text(user, "status-body", "[seed]", String.valueOf(workshop.getSeed()),
                 TextVariables.XYZ, workshop.hasCentre(Environment.NORMAL) ? centre[0] + "," + centre[1] : "-",
                 "[areas]", workshop.getMade().isEmpty() ? "-" : String.join(", ", workshop.getMade()))));
+        body.add(DialogBody.plainMessage(text(user, "status-here-" + here.name().toLowerCase(Locale.ENGLISH))));
         body.add(DialogBody.plainMessage(text(user, "status-steps")));
         DialogBase base = DialogBase.builder(text(user, "status-title")).canCloseWithEscape(true).body(body).build();
         user.getPlayer().showDialog(Dialog.create(b -> b.empty().base(base)

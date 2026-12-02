@@ -666,6 +666,9 @@ boxed:
             cancel: Cancel
             status-title: Area workshop
             status-body: 'Seed: [seed]. Place picked: [xyz]. Areas saved from here: [areas]'
+            status-here-normal: 'You are working on the overworld. Places, Biomes and Structures act on the overworld.'
+            status-here-nether: 'You are working on the Nether. Places, Biomes and Structures act on the Nether.'
+            status-here-the_end: 'You are working on the End. It starts on its main island and keeps its own biomes, so only Structures applies here.'
             status-steps: '1. Places: pick where every box starts. 2. Check: see how far a box can grow and what is missing. 3. Biomes and Structures: add what is missing, then check again. 4. Save as an area: give it a name and players can use it. The workshop stays open, so you can pick another place in this seed and save that too.'
             go-overworld: Go to the overworld
             go-nether: Go to the Nether
@@ -683,6 +686,7 @@ boxed:
           description: show the places found for the middle of the box, or pick one
           parameters: '[nether] [number | border]'
           no-nether: '&c The workshop has no Nether.'
+          end: '&c The End has one place to start, its main island, so there is nothing to pick here. Go to the overworld or the Nether to pick a place there.'
           looking-nether: '&a Still looking for fortresses in the Nether. You will be told when the search has finished.'
           nether-finished: '&a The search of the Nether has finished: [number] places. Click here to see them, or press &b F &a(swap hands) for the workshop menu.[run_command: /[label] areas spots nether][hover: Show the places found in the Nether]'
           selected-nether: '&a Place [number] at &e [xyz] &a is now the middle of the box in the Nether. &7 [description]'
@@ -745,6 +749,7 @@ boxed:
           where: '&c Stand in the workshop where the patch should go, or give x and z.'
           adding: '&a Putting &e [biome] &a within [radius] blocks of [xyz]. The land there is being made again, so anything built on it will go...'
           removing: '&a Taking away patch [number]. The land there is being made again...'
+          end: '&c The biomes of the End cannot be changed. Go to the overworld or the Nether to add biomes there.'
           removing-all: '&a Taking away [number] patches. The land under each is being made again...'
           no-patch: '&c There is no patch with that number.'
           done: '&a Done: [number] blocks changed. &b /[label] areas biome &a shows what the box has now.'

@@ -206,7 +206,7 @@ public class AdminAreasStructuresCommand extends CompositeCommand {
         WorkshopManager manager = this.<Boxed>getAddon().getWorkshop();
         Map<String, Integer> placed = new HashMap<>();
         for (Environment env : Environment.values()) {
-            if (env != Environment.CUSTOM && manager.hasDimension(env)) {
+            if (env != Environment.CUSTOM && manager.hasDimension(env) && (only == null || only == env)) {
                 placer.countPlaced(env).forEach((g, n) -> placed.merge(g, n, Integer::sum));
             }
         }

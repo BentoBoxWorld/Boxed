@@ -107,6 +107,15 @@ class AdminAreasBiomeCommandTest extends CommonTestSetup {
     }
 
     @Test
+    void testTheEndKeepsItsBiomes() {
+        when(workshopWorld.getEnvironment()).thenReturn(Environment.THE_END);
+        assertFalse(cmd.execute(user, "biome", List.of("auto")));
+        assertFalse(cmd.execute(user, "biome", List.of()));
+        verify(user, org.mockito.Mockito.times(2)).sendMessage(PREFIX + "end");
+        verify(manager, never()).surveyBiomes(any(), any());
+    }
+
+    @Test
     void testNoWorld() {
         when(manager.getWorld(any())).thenReturn(null);
         assertFalse(cmd.execute(user, "biome", List.of("add", "swamp")));
