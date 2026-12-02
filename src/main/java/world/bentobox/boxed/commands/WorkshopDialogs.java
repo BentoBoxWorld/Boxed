@@ -50,6 +50,7 @@ final class WorkshopDialogs {
     private static final float AUTO_MOST = 10F;
     private static final String BIOMES = "boxed.commands.boxadmin.areas.biome.auto.dialog.";
     private static final String SIZE = "size";
+    private static final String BLUEPRINT = "boxed.commands.boxadmin.areas.blueprint.dialog.";
     private static final int REASONS_SHOWN = 2;
     private static final String NAME = "name";
     private static final String TITLE = "title";
@@ -215,6 +216,41 @@ final class WorkshopDialogs {
     }
 
     /**
+     * Shows the blueprints there are as buttons. Clicking one makes it the blueprint new
+     * boxes are given in a dimension.
+     * @param plugin plugin to schedule with
+     * @param user a player
+     * @param names names of the blueprints
+     * @param current the one new boxes are given now, or null
+     * @param env the dimension
+     * @param choose what to do with the name that is clicked, or with "show" or "default"
+     */
+    static void showBlueprints(Plugin plugin, User user, List<String> names, String current, Environment env,
+            Consumer<String> choose) {
+        List<ActionButton> buttons = new ArrayList<>();
+        for (String name : names) {
+            buttons.add(button(plugin, user.getTranslationAsComponent(
+                    BLUEPRINT + (name.equals(current) ? "button-chosen" : "button"), TextVariables.NAME, name), null,
+                    view -> choose.accept(name)));
+        }
+        buttons.add(button(plugin, user.getTranslationAsComponent(BLUEPRINT + "show", NO_VARIABLES), null,
+                view -> choose.accept("show")));
+        buttons.add(button(plugin, user.getTranslationAsComponent(BLUEPRINT + "usual", NO_VARIABLES), null,
+                view -> choose.accept("default")));
+        DialogBase base = DialogBase
+                .builder(user.getTranslationAsComponent(BLUEPRINT + (env == Environment.NETHER ? "title-nether" : TITLE),
+                        NO_VARIABLES))
+                .canCloseWithEscape(true)
+                .body(List.of(DialogBody.plainMessage(user.getTranslationAsComponent(BLUEPRINT + "body",
+                        TextVariables.NAME, String.valueOf(current), TextVariables.LABEL, user.getTranslation(
+                                "boxed.commands.boxadmin.areas.blueprint.label")))))
+                .build();
+        user.getPlayer().showDialog(Dialog.create(b -> b.empty().base(base).type(DialogType.multiAction(buttons)
+                .exitAction(ActionButton.builder(user.getTranslationAsComponent(BLUEPRINT + CANCEL, NO_VARIABLES)).build())
+                .columns(2).build())));
+    }
+
+    /**
      * @return a name the game accepts for an input
      */
     private static String key(String group) {
@@ -323,6 +359,9 @@ final class WorkshopDialogs {
             buttons.add(runs(user, "biomes", "biome auto"));
         }
         buttons.add(runs(user, "structures", "structures auto"));
+        if (!end) {
+            buttons.add(runs(user, "blueprint", "blueprint"));
+        }
         buttons.add(runs(user, "save", "make"));
         buttons.add(button(user, "discard", view -> showDiscard(user)));
         int[] centre = workshop.getCentre(Environment.NORMAL);

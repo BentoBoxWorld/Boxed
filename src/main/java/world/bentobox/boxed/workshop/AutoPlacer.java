@@ -50,6 +50,8 @@ public class AutoPlacer {
         NO_BIOME,
         /** There is no room left for it */
         NO_ROOM,
+        /** It belongs on the outer islands of the End, which are outside a box */
+        OUTER_END,
         /** The workshop has no world for the dimension it belongs in */
         NO_WORLD,
         /** The game would not build it */
@@ -207,8 +209,8 @@ public class AutoPlacer {
             boolean near = importance.getOrDefault(group, Importance.NONE) != Importance.NONE;
             Choice choice = AutoPlan.choose(entries, list, zones, placed, radius(), near, random);
             if (choice == null) {
-                miss(group, AutoPlan.why(entries, list) == AutoPlan.Failure.NO_BIOME ? Reason.NO_BIOME : Reason.NO_ROOM,
-                        index);
+                Reason noBiome = env == Environment.THE_END ? Reason.OUTER_END : Reason.NO_BIOME;
+                miss(group, AutoPlan.why(entries, list) == AutoPlan.Failure.NO_BIOME ? noBiome : Reason.NO_ROOM, index);
                 return;
             }
             Entry entry = choice.entry();

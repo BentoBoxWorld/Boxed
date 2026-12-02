@@ -118,11 +118,11 @@ Notes:
 
 The End is on unless `world.end.generate` is `false` in `config.yml` (a server that already has a `config.yml` keeps what it says). With it on, every area gets its own End, made at the next start: the game's main End island, copied for every box the same way as the overworld and the Nether. An end portal in a box leads to that box's own End.
 
-Not built yet: the dragon, the end crystals on the pillars, the portal home and an End city. Until then a player who goes to the End has to use `/box go` to get back.
+Not built yet: the dragon, the end crystals on the pillars, the portal home and an End city. End cities grow on the outer islands, about 1000 blocks from the middle, and a box only has the main island, so one cannot be placed in the workshop's End yet. Until then a player who goes to the End has to use `/box go` to get back.
 
 ### Blueprint
 
-There is one blueprint "island" that is used to generate the tree, chest and blocks below down to y = 5. The default height of the surface is about y = 65, so the blueprint has to be about 60 blocks tall. If you make any good blueprints, please share them!
+Boxed comes with one blueprint, "island", that is used to generate the tree, chest and blocks below down to y = 5. Each area can have its own: see [Choosing the starter blueprint](#choosing-the-starter-blueprint). The default height of the surface is about y = 65, so the blueprint has to be about 60 blocks tall. If you make any good blueprints, please share them!
 
 ### The book in the chest
 
@@ -397,6 +397,27 @@ Taking a structure away makes the land it stood on again, which takes a few seco
 From the console, structures go in the workshop's overworld and x, y and z must be given.
 
 The permission for the list is `boxed.admin.areas.structures`.
+
+#### Choosing the starter blueprint
+
+Every area can give new boxes its own blueprint: its own starter blocks, chest and book. Run `/boxadmin areas blueprint`, or click **Starter blueprint** in the workshop menu, to see the blueprints there are and pick one for the area being worked on.
+
+* Picking one shows it at the middle of the box, at the height a new box would get it, as blocks that only you can see. Nothing in the land changes, so you can swap between blueprints as often as you like. The blocks go when you touch them; `/boxadmin areas blueprint show` brings them back.
+* `/boxadmin areas check` then scores the land with that blueprint, so you can see what a harder or easier start does to how far a box grows.
+* The choice is written to the area's blueprint bundle when you save the area. An area you never chose one for keeps the one it has, and a new area gets the usual one.
+* Stand in the workshop's Nether to choose the blueprint for the Nether. Nothing is pasted in the End.
+* `/boxadmin areas blueprint default` goes back to the usual one.
+
+To make your own, build it anywhere, mark it with `/boxadmin blueprint pos1` and `pos2`, stand where the middle of the box should be and run `/boxadmin blueprint origin`, then `copy` and `save <name>`. Put a sign that says `[spawn_here]` where the player is to stand: Boxed sets the box so that the sign is on the ground. The new blueprint then appears in the list. If you built it on the workshop's land, take it away again before saving the area, or it will be part of every box. To give the area its own book, see [The book in the chest](#the-book-in-the-chest).
+
+| Command | Description |
+|---------|-------------|
+| `/boxadmin areas blueprint` | Lists the blueprints and which one new boxes get. |
+| `/boxadmin areas blueprint <name>` | Uses that blueprint for the area, in the dimension you are in, and shows it. |
+| `/boxadmin areas blueprint show` | Shows the chosen blueprint at the middle of the box again. |
+| `/boxadmin areas blueprint default` | Goes back to the usual blueprint. |
+
+The permission is `boxed.admin.areas.blueprint`.
 
 #### Making the area
 
