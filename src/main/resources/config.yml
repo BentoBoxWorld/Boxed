@@ -101,7 +101,7 @@ world:
   end:
     # End World - if this is false, the end world will not be made and access to
     # the end will not occur. Other plugins may still enable portal usage.
-    generate: false
+    generate: true
   # Mob white list - these mobs will NOT be removed when logging in or doing /boxed
   remove-mobs-whitelist: []
   # World flags. These are boolean settings for various flags for this world

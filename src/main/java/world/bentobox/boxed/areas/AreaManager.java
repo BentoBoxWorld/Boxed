@@ -84,9 +84,12 @@ public class AreaManager {
             int[] centre = parseCentre(s.getString("centre", s.getString("center", "")), id, errorLog);
             int[] netherCentre = parseCentre(s.getString("nether-centre", s.getString("nether-center", "")), id,
                     errorLog);
+            // The End is the main island unless told otherwise
+            int[] endCentre = parseCentre(s.getString("end-centre", s.getString("end-center", "")), id, errorLog);
             Area area = new Area(id, s.getLong("seed", defaultSeed), s.getString("biomes", "biomes.yml"),
                     s.getString("structures", "structures.yml"), grid.getInt(path), s.getBoolean("enabled", true),
-                    requires, Math.max(0, s.getInt("unlocks-next-at", 0)), centre[0], centre[1], netherCentre[0], netherCentre[1]);
+                    requires, Math.max(0, s.getInt("unlocks-next-at", 0)), centre[0], centre[1], netherCentre[0],
+                    netherCentre[1], endCentre[0], endCentre[1]);
             areas.put(id, area);
             areaByRow.put(area.row(), area);
             setPatches(id, Environment.NORMAL, readPatches(s, PATCHES));
@@ -219,7 +222,8 @@ public class AreaManager {
         Area old = areas.get(id);
         Area area = new Area(id, seed, biomes, structures, grid.getInt(path), old == null || old.enabled(),
                 old == null ? null : old.requires(), old == null ? 0 : old.unlockSize(), centre[0], centre[1],
-                netherCentre[0], netherCentre[1]);
+                netherCentre[0], netherCentre[1], old == null ? 0 : old.endCentreX(),
+                old == null ? 0 : old.endCentreZ());
         areas.put(id, area);
         areaByRow.put(area.row(), area);
         pending.remove(id);

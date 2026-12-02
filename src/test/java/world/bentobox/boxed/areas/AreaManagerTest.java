@@ -240,6 +240,13 @@ class AreaManagerTest {
         AreaManager am = manager("areas:\n  ice: {}\n");
         assertEquals("boxed_world/seed", am.getDefaultArea().seedWorldName("boxed_world", false));
         assertEquals("boxed_world/seed_nether", am.getDefaultArea().seedWorldName("boxed_world", true));
+        assertEquals("boxed_world/seed_the_end",
+                am.getDefaultArea().seedWorldName("boxed_world", org.bukkit.World.Environment.THE_END));
+        assertEquals("boxed_world/seed_ice_the_end",
+                am.getAreaForBundle("ice").seedWorldName("boxed_world", org.bukkit.World.Environment.THE_END));
+        // The End is the main island unless an area says otherwise
+        assertEquals(0, am.getDefaultArea().endCentreX());
+        assertEquals(0, am.getDefaultArea().centre(org.bukkit.World.Environment.THE_END)[1]);
         assertEquals("boxed_world/seed_ice", am.getAreaForBundle("ice").seedWorldName("boxed_world", false));
         assertEquals("boxed_world/seed_ice_nether", am.getAreaForBundle("ice").seedWorldName("boxed_world", true));
     }

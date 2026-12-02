@@ -115,6 +115,12 @@ Notes:
 * Changing an area's seed or biomes after it is built does nothing until you run `/boxadmin areas rebuild <area> regenerate` and restart.
 * A row that no area owns has the default area's land. If players have already seen the edge of such a row, those chunks keep the default land after a new area is given that row.
 
+### The End (work in progress)
+
+The End is on unless `world.end.generate` is `false` in `config.yml` (a server that already has a `config.yml` keeps what it says). With it on, every area gets its own End, made at the next start: the game's main End island, copied for every box the same way as the overworld and the Nether. An end portal in a box leads to that box's own End.
+
+Not built yet: the dragon, the end crystals on the pillars, the portal home and an End city. Until then a player who goes to the End has to use `/box go` to get back.
+
 ### Blueprint
 
 There is one blueprint "island" that is used to generate the tree, chest and blocks below down to y = 5. The default height of the surface is about y = 65, so the blueprint has to be about 60 blocks tall. If you make any good blueprints, please share them!

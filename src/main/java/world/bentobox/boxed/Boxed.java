@@ -44,6 +44,7 @@ import world.bentobox.bentobox.blueprints.BundleAvailability;
 import world.bentobox.bentobox.blueprints.dataobjects.BlueprintBundle;
 import world.bentobox.bentobox.database.objects.Island;
 import world.bentobox.bentobox.hooks.WorldManagementHook;
+import world.bentobox.bentobox.managers.BlueprintsManager;
 import world.bentobox.bentobox.managers.island.NewIslandLocationStrategy;
 import world.bentobox.boxed.advancements.BuiltInAdvancements;
 import world.bentobox.boxed.areas.Area;
@@ -99,6 +100,7 @@ public class Boxed extends GameModeAddon {
     private NewAreaListener newAreaListener;
     private BoxCleaner boxCleaner;
     private AbstractBoxedChunkGenerator netherGen;
+    private AbstractBoxedChunkGenerator endGen;
     private AreaManager areas;
     private WorkshopManager workshop;
     private BuiltInAdvancements builtIn;
@@ -151,6 +153,10 @@ public class Boxed extends GameModeAddon {
         // Nether generator
         this.netherGen = new BoxedChunkGenerator(this);
         generatorMaps.put(settings.getWorldName() + NETHER, netherGen);
+
+        // End generator
+        this.endGen = new BoxedChunkGenerator(this);
+        generatorMaps.put(settings.getWorldName() + THE_END, endGen);
 
         // Areas and the generators of their seed worlds. Areas are only loaded once because
         // they hold the open templates.
@@ -249,6 +255,9 @@ public class Boxed extends GameModeAddon {
                 loadTemplate(area, worldName, Environment.NETHER, area.netherCentreX(), area.netherCentreZ(),
                         regenerate);
             }
+            if (settings.isEndGenerate()) {
+                loadTemplate(area, worldName, Environment.THE_END, area.endCentreX(), area.endCentreZ(), regenerate);
+            }
         }
         // Create overworld
         if (getServer().getWorld(worldName) == null) {
@@ -263,7 +272,13 @@ public class Boxed extends GameModeAddon {
             }
             netherWorld = getWorld(worldName, World.Environment.NETHER);
         }
-        // The End is not supported yet
+        // Make the End if it does not exist
+        if (settings.isEndGenerate()) {
+            if (getServer().getWorld(worldName + THE_END) == null) {
+                log("Creating Boxed's End...");
+            }
+            endWorld = getWorld(worldName, World.Environment.THE_END);
+        }
     }
 
     /**
@@ -289,8 +304,13 @@ public class Boxed extends GameModeAddon {
      */
     private void loadTemplate(Area area, String worldName, Environment env, int seedX, int seedZ,
             boolean regenerate) {
-        String what = "the " + env + " land of the " + area.id() + " area";
-        String seedWorldName = area.seedWorldName(worldName, env == Environment.NETHER);
+        String name = switch (env) {
+        case NETHER -> "Nether";
+        case THE_END -> "End";
+        default -> "overworld";
+        };
+        String what = "the " + name + " land of the " + area.id() + " area";
+        String seedWorldName = area.seedWorldName(worldName, env);
         File file = getTemplateFile(area, env);
         int size = worldGen.getSize();
         Gson gson = templateGson();
@@ -417,6 +437,9 @@ public class Boxed extends GameModeAddon {
                 new BoxedSeedChunkGenerator(this, Environment.NORMAL, normal));
         generatorMaps.put(area.seedWorldName(worldName, true),
                 new BoxedSeedChunkGenerator(this, Environment.NETHER, nether));
+        // The End is the game's own: the main island with nothing changed
+        generatorMaps.put(area.seedWorldName(worldName, Environment.THE_END),
+                new BoxedSeedChunkGenerator(this, Environment.THE_END));
     }
 
     /**
@@ -650,7 +673,11 @@ public class Boxed extends GameModeAddon {
      * @return the chunkGenerator for the environment
      */
     public AbstractBoxedChunkGenerator getChunkGenerator(Environment env) {
-        return env.equals(Environment.NORMAL) ? worldGen : netherGen;
+        return switch (env) {
+        case NETHER -> netherGen;
+        case THE_END -> endGen;
+        default -> worldGen;
+        };
     }
 
     /**
@@ -740,6 +767,28 @@ public class Boxed extends GameModeAddon {
         // Register generators for worlds with multiverse etc.
         this.log("Registering Boxed worlds with other plugins (if applicable)...");
         generatorMap.keySet().forEach(this::registerToWorldManagementPlugins);
+        forgetMissingEndBlueprints();
+    }
+
+    /**
+     * Boxed's bundles used to name an End blueprint that does not exist, which did no harm
+     * while there was no End. Nothing is pasted in the End, so the name is taken out of any
+     * bundle that still has it. An End blueprint that an admin has really made is left alone.
+     */
+    private void forgetMissingEndBlueprints() {
+        BlueprintsManager manager = getPlugin().getBlueprintsManager();
+        if (manager == null) {
+            return;
+        }
+        manager.getBlueprintBundles(this).values().forEach(bundle -> {
+            String name = bundle.getBlueprint(Environment.THE_END);
+            if (name != null && !manager.getBlueprints(this).containsKey(name)) {
+                bundle.clearBlueprint(Environment.THE_END);
+                manager.saveBlueprintBundle(this, bundle);
+                log("Took the End blueprint '" + name + "', which does not exist, out of blueprint bundle "
+                        + bundle.getUniqueId());
+            }
+        });
     }
 
     /**
