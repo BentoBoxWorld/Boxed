@@ -154,7 +154,7 @@ class AdminAreasStructuresCommandTest extends CommonTestSetup {
 
     @Test
     void testTabComplete() {
-        assertEquals(List.of("remove"), cmd.tabComplete(user, "structures", List.of("areas", "structures", "")).orElseThrow());
+        assertEquals(List.of("remove", "auto"), cmd.tabComplete(user, "structures", List.of("areas", "structures", "")).orElseThrow());
         assertEquals(List.of("1"),
                 cmd.tabComplete(user, "structures", List.of("areas", "structures", "remove", "")).orElseThrow());
     }

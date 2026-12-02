@@ -197,8 +197,9 @@ STRUCTURES = {
     'ruined_portal': 'ruined_portal/*', 'igloo': 'igloo/*', 'ancient_city': 'ancient_city/*',
     'mansion': 'woodland_mansion/*', 'trail_ruins': 'trail_ruins/*', 'trial_chambers': 'trial_chambers/*',
     'bastion_remnant': 'NETHER:bastion/*', 'nether_fossil': 'NETHER:nether_fossils/*', 'end_city': None,
-    'fortress': 'FORTRESS', 'stronghold': None, 'monument': None, 'mineshaft': None, 'mineshaft_mesa': None,
-    'desert_pyramid': None, 'jungle_pyramid': None, 'swamp_hut': None, 'buried_treasure': None,
+    'fortress': 'FORTRESS', 'stronghold': None, 'monument': 'monument/*', 'mineshaft': 'mineshaft/*',
+    'mineshaft_mesa': 'mineshaft_mesa/*', 'desert_pyramid': 'desert_pyramid/*', 'jungle_pyramid': 'jungle_pyramid/*',
+    'swamp_hut': 'swamp_hut/*', 'buried_treasure': 'buried_treasure/*',
 }
 NETHER_BIOMES = {'nether_wastes', 'soul_sand_valley', 'crimson_forest', 'warped_forest', 'basalt_deltas'}
 END_BIOMES = {'the_end', 'end_highlands', 'end_midlands', 'small_end_islands', 'end_barrens'}

@@ -409,6 +409,27 @@ Everything can also be typed, which is the only way from the console:
 
 The permission is `boxed.admin.areas.edit`.
 
+### Placing structures automatically
+
+`/boxadmin areas structures auto` places structures on the workshop's land for you. A player gets a dialog with a slider for each kind of structure; from the console, or to ask for more than ten, name them: `/boxadmin areas structures auto village:3 mansion igloo:2 bee`. With nothing after `auto` the console lists what there is.
+
+Each kind is marked from `requirements.yml`:
+
+* **needed** - some advancement cannot be earned without it,
+* **helps** - it is one way to earn an advancement, or brings a mob that one needs,
+* **no effect on score**.
+
+They are placed in this order: one of everything that is needed, then one of everything that helps, then one of the rest, and only then the repeats, a round at a time. So asking for 200 villages does not stop the mansion being placed.
+
+Where each one goes:
+
+* in a biome it belongs in (a jungle temple in jungle, an igloo on snow), taken from the game's own rules in `structure-places.yml`, which you can edit,
+* inside the box, clear of other structures and of the place a new box starts,
+* nearest the middle if it is needed or helps, anywhere if it does not affect the score,
+* a group such as `village` uses whichever kind suits the land, and a kind that is not there yet before a second of the same.
+
+Structures under the ground (ancient city, trial chambers, mineshaft, stronghold) can share a place with ones on top. Anything with nowhere to go is left out and reported with the reason. Nothing is undone automatically: use `/boxadmin areas structures remove <number>`.
+
 ### Biome styles
 
 A box is small, so Boxed lays chosen biomes out around the middle of it to give players variety: snow, ice, desert, jungle and their plants and animals, all within reach. A biome style is a file that says how. The styles that come with Boxed are:

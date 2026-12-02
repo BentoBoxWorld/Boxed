@@ -1,5 +1,19 @@
 package world.bentobox.boxed.commands;
 
+import java.io.File;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.Locale;
+import java.util.Map;
+
+import org.bukkit.configuration.file.YamlConfiguration;
+
+import world.bentobox.boxed.reach.Requirements;
+import world.bentobox.boxed.workshop.AutoPlacer;
+import world.bentobox.boxed.workshop.StructureCatalogue;
+import world.bentobox.boxed.workshop.StructureCatalogue.Importance;
+import world.bentobox.boxed.workshop.StructureCatalogue.Rating;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.IntStream;
@@ -25,6 +39,12 @@ public class AdminAreasStructuresCommand extends CompositeCommand {
 
     private static final String PREFIX = "boxed.commands.boxadmin.areas.structures.";
     private static final String REMOVE = "remove";
+    private static final String AUTO = "auto";
+    private static final String PLACES_FILE = "structure-places.yml";
+    private static final String REQUIREMENTS_FILE = "requirements.yml";
+    private static final String GROUP = "[group]";
+    private AutoPlacer placer;
+    private StructureCatalogue catalogue;
 
     /**
      * @param parent the areas command
@@ -55,6 +75,9 @@ public class AdminAreasStructuresCommand extends CompositeCommand {
             list(user, list, wholes);
             return true;
         }
+        if (AUTO.equalsIgnoreCase(args.get(0))) {
+            return auto(user, manager, args.subList(1, args.size()));
+        }
         if (args.size() != 2 || !REMOVE.equalsIgnoreCase(args.get(0)) || !Util.isInteger(args.get(1), true)) {
             this.showHelp(this, user);
             return false;
@@ -83,8 +106,128 @@ public class AdminAreasStructuresCommand extends CompositeCommand {
     }
 
     /**
-     * A player in the workshop's Nether works on the Nether. Everyone else works on the overworld.
+     * Places structures by itself. With nothing after it, a player gets a dialog to choose
+     * from and the console gets the list of what there is.
      */
+    private boolean auto(User user, WorkshopManager manager, List<String> args) {
+        if (placer == null) {
+            catalogue = new StructureCatalogue(load(PLACES_FILE));
+            placer = new AutoPlacer(getAddon(), manager, catalogue);
+        }
+        Map<String, Rating> ratings = ratings();
+        if (args.isEmpty()) {
+            if (user.isPlayer()) {
+                WorkshopDialogs.showAuto(getPlugin(), user, offers(ratings), wanted -> run(user, manager, wanted, ratings));
+            } else {
+                offers(ratings).forEach(o -> user.sendMessage(PREFIX + "auto.entry", GROUP, o.group(), "[importance]",
+                        user.getTranslation(PREFIX + "auto." + o.rating().importance().name().toLowerCase(Locale.ENGLISH),
+                                TextVariables.NUMBER, String.valueOf(o.rating().essential() + o.rating().optional())),
+                        TextVariables.NUMBER, String.valueOf(o.placed())));
+            }
+            return true;
+        }
+        Map<String, Integer> wanted = parseWanted(user, args);
+        return !wanted.isEmpty() && run(user, manager, wanted, ratings);
+    }
+
+    /**
+     * @return how many of each group were asked for, from words like village:3. Empty if a
+     *         word is wrong, which the user has then been told.
+     */
+    private Map<String, Integer> parseWanted(User user, List<String> args) {
+        Map<String, Integer> wanted = new LinkedHashMap<>();
+        for (String arg : args) {
+            String[] parts = arg.toLowerCase(Locale.ENGLISH).split(":");
+            boolean number = parts.length == 1 || (parts.length == 2 && Util.isInteger(parts[1], true));
+            if (!number || catalogue.getEntries(parts[0]).isEmpty()) {
+                user.sendMessage(PREFIX + "auto.unknown", TextVariables.NAME, arg);
+                return Map.of();
+            }
+            wanted.merge(parts[0], parts.length == 1 ? 1 : Math.max(0, Integer.parseInt(parts[1])), Integer::sum);
+        }
+        return wanted;
+    }
+
+    private boolean run(User user, WorkshopManager manager, Map<String, Integer> wanted, Map<String, Rating> ratings) {
+        int total = wanted.values().stream().mapToInt(Integer::intValue).sum();
+        if (total == 0) {
+            user.sendMessage(PREFIX + "auto.nothing");
+            return false;
+        }
+        if (placer.isRunning() || manager.isBusy()) {
+            user.sendMessage("boxed.commands.boxadmin.areas.biome.busy");
+            return false;
+        }
+        user.sendMessage(PREFIX + "auto.started", TextVariables.NUMBER, String.valueOf(total));
+        Map<String, Importance> importance = new HashMap<>();
+        ratings.forEach((group, rating) -> importance.put(group, rating.importance()));
+        placer.place(wanted, importance, done -> user.sendMessage(PREFIX + "auto.placed", TextVariables.NAME, done.id(),
+                TextVariables.XYZ, done.x() + "," + done.z())).whenComplete((outcome, error) -> {
+                    if (error != null) {
+                        getAddon().logError("Could not place structures: " + error);
+                        user.sendMessage("boxed.commands.boxadmin.areas.edit.failed");
+                        return;
+                    }
+                    report(user, outcome, total);
+                });
+        return true;
+    }
+
+    private void report(User user, AutoPlacer.Outcome outcome, int total) {
+        user.sendMessage(PREFIX + "auto.done", TextVariables.NUMBER, String.valueOf(outcome.done().size()), "[total]",
+                String.valueOf(total), TextVariables.LABEL, getTopLabel());
+        // One line for each thing and reason, however many times it was asked for
+        Map<String, Integer> missed = new LinkedHashMap<>();
+        outcome.missed().forEach(m -> missed.merge(m.group() + ":" + m.reason().name(), 1, Integer::sum));
+        missed.forEach((key, count) -> {
+            String[] parts = key.split(":");
+            user.sendMessage(PREFIX + "auto.missed", GROUP, parts[0], TextVariables.NUMBER, String.valueOf(count),
+                    "[reason]", user.getTranslation(PREFIX + "auto.reason." + parts[1].toLowerCase(Locale.ENGLISH)));
+        });
+    }
+
+    /**
+     * Something the dialog offers.
+     * @param group its name
+     * @param rating what it does for the growth of a box
+     * @param placed how many are on the land already
+     */
+    record Offer(String group, Rating rating, int placed) {
+    }
+
+    /**
+     * @return everything that can be placed, the ones that matter most first
+     */
+    private List<Offer> offers(Map<String, Rating> ratings) {
+        WorkshopManager manager = this.<Boxed>getAddon().getWorkshop();
+        Map<String, Integer> placed = new HashMap<>();
+        for (Environment env : Environment.values()) {
+            if (env != Environment.CUSTOM && manager.hasDimension(env)) {
+                placer.countPlaced(env).forEach((g, n) -> placed.merge(g, n, Integer::sum));
+            }
+        }
+        return catalogue.getGroups().stream()
+                // Nothing can be put in a dimension the workshop does not have
+                .filter(g -> manager.hasDimension(catalogue.getEntries(g).get(0).env()))
+                .map(g -> new Offer(g, ratings.get(g), placed.getOrDefault(g, 0)))
+                .sorted(Comparator.comparing(o -> o.rating().importance())).toList();
+    }
+
+    private Map<String, Rating> ratings() {
+        Requirements requirements = new Requirements(load(REQUIREMENTS_FILE), getAddon()::logWarning);
+        Map<String, Rating> ratings = new LinkedHashMap<>();
+        catalogue.getGroups().forEach(g -> ratings.put(g, catalogue.rate(g, requirements)));
+        return ratings;
+    }
+
+    private YamlConfiguration load(String name) {
+        File file = new File(getAddon().getDataFolder(), name);
+        if (!file.exists()) {
+            getAddon().saveResource(name, false);
+        }
+        return YamlConfiguration.loadConfiguration(file);
+    }
+
     private static Environment environment(User user, WorkshopManager manager) {
         return user.isPlayer() && manager.isWorkshopWorld(user.getWorld())
                 && user.getWorld().getEnvironment() == Environment.NETHER ? Environment.NETHER : Environment.NORMAL;
@@ -115,7 +258,13 @@ public class AdminAreasStructuresCommand extends CompositeCommand {
         String last = args.isEmpty() ? "" : args.get(args.size() - 1);
         int parameter = AdminAreasCommand.parameter(this, args);
         if (parameter == 1) {
-            return Optional.of(Util.tabLimit(List.of(REMOVE), last));
+            return Optional.of(Util.tabLimit(List.of(REMOVE, AUTO), last));
+        }
+        if (parameter >= 2 && AUTO.equalsIgnoreCase(args.get(args.size() - parameter))) {
+            if (catalogue == null) {
+                catalogue = new StructureCatalogue(load(PLACES_FILE));
+            }
+            return Optional.of(Util.tabLimit(catalogue.getGroups(), last));
         }
         if (parameter == 2 && REMOVE.equalsIgnoreCase(args.get(args.size() - 2))) {
             Environment env = environment(user, manager);
