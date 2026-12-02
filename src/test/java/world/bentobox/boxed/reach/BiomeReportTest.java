@@ -83,6 +83,17 @@ class BiomeReportTest {
     }
 
     @Test
+    void testWantsKeepTheNamesApart() {
+        List<BiomeReport.Want> wants = BiomeReport.wants(survey, requirements, false);
+        assertTrue(wants.contains(new BiomeReport.Want("swamp|mangrove_swamp", List.of("frog"))));
+        assertTrue(wants.contains(new BiomeReport.Want("desert", List.of("adventure/adventuring_time"))));
+        assertEquals(5, wants.size());
+        assertEquals(List.of(new BiomeReport.Want("basalt_deltas", List.of("magma_cube")),
+                new BiomeReport.Want("warped_forest", List.of("nether/explore_nether"))),
+                BiomeReport.wants(survey, requirements, true));
+    }
+
+    @Test
     void testNether() {
         BiomeReport report = BiomeReport.of(survey, requirements, true);
         assertEquals(List.of("nether_wastes"), List.copyOf(report.present().keySet()));

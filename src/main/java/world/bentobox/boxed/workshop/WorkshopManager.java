@@ -410,9 +410,41 @@ public class WorkshopManager {
     }
 
     /**
+     * Puts several patches of biome on the land at once and makes the land under each again.
+     * @param env dimension. Its world must have been made.
+     * @param added the patches
+     * @param progress told how many patches are done as the number goes up
+     * @return how many blocks changed. Completes on the main thread.
+     */
+    public CompletableFuture<Integer> addPatches(Environment env, List<BiomePatch> added, IntConsumer progress) {
+        List<BiomePatch> list = new ArrayList<>(workshop.getPatches(env));
+        list.removeAll(added);
+        list.addAll(added);
+        return setPatches(env, list, added, progress);
+    }
+
+    /**
+     * Takes every patch of biome away and makes the land under each again.
+     * @param env dimension. Its world must have been made.
+     * @param progress told how many patches are done as the number goes up
+     * @return how many blocks changed. Completes on the main thread.
+     */
+    public CompletableFuture<Integer> clearPatches(Environment env, IntConsumer progress) {
+        return setPatches(env, List.of(), workshop.getPatches(env), progress);
+    }
+
+    /**
      * Changes the patches of a dimension and makes the land around one of them again.
      */
     private CompletableFuture<Integer> setPatches(Environment env, List<BiomePatch> list, BiomePatch changed) {
+        return setPatches(env, list, List.of(changed), done -> { });
+    }
+
+    /**
+     * Changes the patches of a dimension and makes the land around some of them again.
+     */
+    private CompletableFuture<Integer> setPatches(Environment env, List<BiomePatch> list, List<BiomePatch> changed,
+            IntConsumer progress) {
         if (worlds.get(env) == null || busy || closing) {
             return CompletableFuture.failedFuture(new IllegalStateException(CANNOT_CHANGE));
         }
@@ -420,13 +452,32 @@ public class WorkshopManager {
         save();
         // Land that is generated from now on has the new biomes
         biomes.get(env).setPatches(list);
-        return remake(env, changed.x(), changed.z(), changed.reach());
+        return remake(env, changed.stream().map(p -> Region.around(p.x(), p.z(), p.reach())).toList(), progress);
+    }
+
+    /**
+     * A square of chunks
+     */
+    private record Region(int minX, int minZ, int maxX, int maxZ) {
+
+        /**
+         * @return the chunks within reach of a block, and one chunk more all round, so that
+         *         trees on the edge are whole
+         */
+        static Region around(int x, int z, int reach) {
+            return new Region(((x - reach) >> 4) - 1, ((z - reach) >> 4) - 1, ((x + reach) >> 4) + 1,
+                    ((z + reach) >> 4) + 1);
+        }
+
+        boolean touches(PlacedStructure s, int reach) {
+            return s.x() + reach >= minX << 4 && s.x() - reach <= (maxX << 4) + 15 && s.z() + reach >= minZ << 4
+                    && s.z() - reach <= (maxZ << 4) + 15;
+        }
     }
 
     /**
      * Makes the land around a place again as the seed and the biomes have it, then puts back
-     * the structures that stand there. The land is generated in a world of its own and
-     * copied over, because land cannot be generated again where it is.
+     * the structures that stand there.
      * @param env dimension
      * @param x block x of the place
      * @param z block z of the place
@@ -434,9 +485,25 @@ public class WorkshopManager {
      * @return how many blocks changed. Completes on the main thread.
      */
     private CompletableFuture<Integer> remake(Environment env, int x, int z, int reach) {
+        return remake(env, List.of(Region.around(x, z, reach)), done -> { });
+    }
+
+    /**
+     * Makes squares of land again as the seed and the biomes have them, one after another,
+     * then puts back the structures that stand there. The land is generated in a world of its
+     * own and copied over, because land cannot be generated again where it is.
+     * @param env dimension
+     * @param regions the squares
+     * @param progress told how many squares are done as the number goes up
+     * @return how many blocks changed. Completes on the main thread.
+     */
+    private CompletableFuture<Integer> remake(Environment env, List<Region> regions, IntConsumer progress) {
         World target = worlds.get(env);
         if (target == null || busy || closing) {
             return CompletableFuture.failedFuture(new IllegalStateException(CANNOT_CHANGE));
+        }
+        if (regions.isEmpty()) {
+            return CompletableFuture.completedFuture(0);
         }
         World scratch = WorldCreator.name(worldName(env) + SCRATCH + System.currentTimeMillis())
                 .generator(env == Environment.THE_END ? new BoxedSeedChunkGenerator(addon, env)
@@ -449,25 +516,43 @@ public class WorkshopManager {
         scratch.setAutoSave(false);
         busy = true;
         Workshop w = workshop;
-        // One chunk more all round, so that trees on the edge are whole
-        int minX = ((x - reach) >> 4) - 1;
-        int minZ = ((z - reach) >> 4) - 1;
-        int maxX = ((x + reach) >> 4) + 1;
-        int maxZ = ((z + reach) >> 4) + 1;
-        return new LandCopier(addon.getPlugin(), scratch, target).copy(minX, minZ, maxX, maxZ)
-                .whenComplete((result, error) -> {
-                    busy = false;
-                    File folder = scratch.getWorldFolder();
-                    if (Bukkit.unloadWorld(scratch, false)) {
-                        Bukkit.getScheduler().runTaskAsynchronously(addon.getPlugin(), () -> delete(folder));
+        CompletableFuture<Integer> copied = new CompletableFuture<>();
+        copyNext(scratch, target, regions, 0, 0, progress, copied);
+        return copied.whenComplete((result, error) -> {
+            busy = false;
+            File folder = scratch.getWorldFolder();
+            if (Bukkit.unloadWorld(scratch, false)) {
+                Bukkit.getScheduler().runTaskAsynchronously(addon.getPlugin(), () -> delete(folder));
+            }
+            if (error == null && workshop == w && worlds.get(env) == target) {
+                // The copy took away any structure that stood on this land
+                w.getStructures(env).stream().filter(s -> {
+                    int reach = reach(s);
+                    return regions.stream().anyMatch(r -> r.touches(s, reach));
+                }).forEach(s -> put(target, s));
+            }
+        });
+    }
+
+    /**
+     * Copies one square and then the next, so that only one square of land is held at a time.
+     */
+    private void copyNext(World scratch, World target, List<Region> regions, int index, int blocks,
+            IntConsumer progress, CompletableFuture<Integer> result) {
+        if (index >= regions.size()) {
+            result.complete(blocks);
+            return;
+        }
+        Region r = regions.get(index);
+        new LandCopier(addon.getPlugin(), scratch, target).copy(r.minX(), r.minZ(), r.maxX(), r.maxZ())
+                .whenComplete((copy, error) -> {
+                    if (error != null) {
+                        result.completeExceptionally(error);
+                        return;
                     }
-                    if (error == null && workshop == w && worlds.get(env) == target) {
-                        // The copy took away any structure that stood on this land
-                        w.getStructures(env).stream()
-                                .filter(s -> touches(s, minX << 4, minZ << 4, (maxX << 4) + 15, (maxZ << 4) + 15))
-                                .forEach(s -> put(target, s));
-                    }
-                }).thenApply(LandCopier.Result::blocks);
+                    progress.accept(index + 1);
+                    copyNext(scratch, target, regions, index + 1, blocks + copy.blocks(), progress, result);
+                });
     }
 
     /**
@@ -818,11 +903,6 @@ public class WorkshopManager {
         org.bukkit.structure.Structure structure = load(s);
         return structure == null ? DEFAULT_REACH
                 : Math.max(structure.getSize().getBlockX(), structure.getSize().getBlockZ());
-    }
-
-    private static boolean touches(PlacedStructure s, int minX, int minZ, int maxX, int maxZ) {
-        int reach = reach(s);
-        return s.x() + reach >= minX && s.x() - reach <= maxX && s.z() + reach >= minZ && s.z() - reach <= maxZ;
     }
 
     /**

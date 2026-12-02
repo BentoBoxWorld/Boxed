@@ -315,6 +315,22 @@ Run `/boxadmin areas biome` to see what the box has. The first time, the land of
 * **Biomes in the box**, each with the box size that first reaches it. `swamp (157)` means a player's box has to grow to size 157 before it takes in any swamp.
 * **Biomes that are not in the box**, each with what it is wanted for: the mob it brings (`swamp or mangrove_swamp - frog`) or the advancement that asks for it. These come from `requirements.yml`.
 
+#### Adding everything the box lacks
+
+`/boxadmin areas biome auto` adds the missing biomes by itself. A player gets a list of them with a tick box each and a slider for the patch size; from the console, or with `all` after it, every one is added. This is also what the **Biomes** button of the workshop menu does.
+
+* As few biomes as will do are chosen: if frogs need a swamp or a mangrove swamp, one of them is added, and one that settles several needs at once is preferred.
+* Each biome becomes a round patch, as near the middle of the box as there is room. Water biomes go on water and mountain biomes on high ground where the land has them; shores and swamps go on low ground.
+* The start of the box (40 blocks around the middle) is left as it is, structures are left alone, patches do not overlap, and a biome the land already has is never covered completely. Cave biomes go under the ground, so they can lie under the middle and under other patches.
+* The size you give (48 unless you say otherwise) is the largest a patch will be. If they do not all fit, they are all made smaller, down to 24. If they still do not fit, the ones at the end of the list are left out and you are told which. Biomes that a mob needs come first in the list; biomes that only count towards an advancement that wants every biome there is come last.
+* The land under every patch is made again, one patch after another. A full set of forty or so takes about half a minute, and the server keeps running meanwhile.
+
+Add biomes before structures: making land again takes away a whole structure that stands on it, and many structures need their biome to be there first. `/boxadmin areas biome remove all` takes every patch away again, so you can try another size or another choice.
+
+`/boxadmin areas biome auto 32 swamp jungle` adds just the biomes you name, at that size, in places chosen the same way.
+
+#### Adding one biome by hand
+
 To add a biome, stand where it should go and run `/boxadmin areas biome add <biome> [radius]`. This puts a round patch of the biome there, 48 blocks in radius unless you say otherwise (8 to 160). The edge wanders, so it does not look drawn with a compass. The land under the patch is then made again so that it has the ground, plants and trees of the biome. This takes a few seconds.
 
 Things to know:
@@ -333,7 +349,8 @@ Patches are kept with the area when it is made (`patches` and `nether-patches` i
 |---------|-------------|
 | `/boxadmin areas biome` | Lists the patches, the biomes in the box and the biomes it lacks. |
 | `/boxadmin areas biome add <biome> [radius] [x z]` | Puts a patch where you stand, or at x, z. |
-| `/boxadmin areas biome remove <number>` | Takes a patch away. |
+| `/boxadmin areas biome auto [radius] [all \| biome ...]` | Adds every biome the box lacks, or the ones you name, in places it chooses. |
+| `/boxadmin areas biome remove <number \| all>` | Takes a patch away, or all of them. |
 
 The permission is `boxed.admin.areas.biome`.
 

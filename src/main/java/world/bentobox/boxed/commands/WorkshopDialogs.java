@@ -6,6 +6,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.IntConsumer;
 
@@ -30,6 +31,7 @@ import world.bentobox.bentobox.util.Util;
 import world.bentobox.boxed.Boxed;
 import world.bentobox.boxed.areas.Area;
 import world.bentobox.boxed.workshop.AreaMaker;
+import world.bentobox.boxed.workshop.BiomePlan;
 import world.bentobox.boxed.workshop.BiomeStyles;
 import world.bentobox.boxed.workshop.Workshop;
 
@@ -46,6 +48,9 @@ final class WorkshopDialogs {
     private static final String MAKE = "boxed.commands.boxadmin.areas.make.dialog.";
     private static final String AUTO = "boxed.commands.boxadmin.areas.structures.auto.dialog.";
     private static final float AUTO_MOST = 10F;
+    private static final String BIOMES = "boxed.commands.boxadmin.areas.biome.auto.dialog.";
+    private static final String SIZE = "size";
+    private static final int REASONS_SHOWN = 2;
     private static final String NAME = "name";
     private static final String CANCEL = "cancel";
     private static final String CHECK = "check";
@@ -168,6 +173,40 @@ final class WorkshopDialogs {
     }
 
     /**
+     * Offers the biomes the box lacks, each with a tick box, and a slider for how big the
+     * patches are to be.
+     * @param plugin plugin to schedule with
+     * @param user a player
+     * @param picks the biomes, the ones that matter most first
+     * @param go what to do with the biomes that stay ticked and the size
+     */
+    static void showBiomes(Plugin plugin, User user, List<BiomePlan.Pick> picks, BiConsumer<List<String>, Integer> go) {
+        List<DialogInput> inputs = new ArrayList<>();
+        inputs.add(DialogInput.numberRange(SIZE, user.getTranslationAsComponent(BIOMES + SIZE, NO_VARIABLES),
+                BiomePlan.SMALLEST, 96F).step(8F).initial((float) BiomePlan.USUAL).width(220).build());
+        for (BiomePlan.Pick pick : picks) {
+            // What it is wanted for, without the tab an advancement is on, and not all of a long list
+            List<String> reasons = pick.reasons().stream().map(r -> r.substring(r.lastIndexOf('/') + 1)).toList();
+            String why = String.join(", ", reasons.subList(0, Math.min(REASONS_SHOWN, reasons.size())))
+                    + (reasons.size() > REASONS_SHOWN ? " +" + (reasons.size() - REASONS_SHOWN) : "");
+            inputs.add(DialogInput.bool(key(pick.biome()), user.getTranslationAsComponent(BIOMES + "label", "[biome]",
+                    Util.prettifyText(pick.biome()), TextVariables.DESCRIPTION, why)).initial(true).build());
+        }
+        DialogBase base = DialogBase.builder(user.getTranslationAsComponent(BIOMES + "title", NO_VARIABLES))
+                .canCloseWithEscape(true)
+                .body(List.of(DialogBody.plainMessage(user.getTranslationAsComponent(BIOMES + "body",
+                        TextVariables.NUMBER, String.valueOf(picks.size())))))
+                .inputs(inputs).build();
+        user.getPlayer().showDialog(Dialog.create(b -> b.empty().base(base).type(DialogType.confirmation(
+                button(plugin, user.getTranslationAsComponent(BIOMES + "add", NO_VARIABLES), null, view -> {
+                    Float size = view.getFloat(SIZE);
+                    go.accept(picks.stream().map(BiomePlan.Pick::biome)
+                            .filter(biome -> !Boolean.FALSE.equals(view.getBoolean(key(biome)))).toList(),
+                            size == null ? BiomePlan.USUAL : Math.round(size));
+                }), ActionButton.builder(user.getTranslationAsComponent(BIOMES + CANCEL, NO_VARIABLES)).build()))));
+    }
+
+    /**
      * @return a name the game accepts for an input
      */
     private static String key(String group) {
@@ -265,7 +304,7 @@ final class WorkshopDialogs {
         }
         buttons.add(runs(user, "places", "spots"));
         buttons.add(runs(user, CHECK, CHECK));
-        buttons.add(runs(user, "biomes", "biome"));
+        buttons.add(runs(user, "biomes", "biome auto"));
         buttons.add(runs(user, "structures", "structures auto"));
         buttons.add(runs(user, "save", "make"));
         buttons.add(button(user, "discard", view -> showDiscard(user)));
