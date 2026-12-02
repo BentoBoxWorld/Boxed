@@ -37,6 +37,7 @@ public class AdminAreasEditCommand extends CompositeCommand {
     private static final String CONFIRM = "confirm";
     private static final String RANDOM = "random";
     private static final String NETHER = "nether";
+    private static final String END = "end";
     private static final String SEED_VAR = "[seed]";
     /**
      * Stands for "the same as the area that is being edited"
@@ -53,7 +54,7 @@ public class AdminAreasEditCommand extends CompositeCommand {
      * @param parent the areas command
      */
     public AdminAreasEditCommand(CompositeCommand parent) {
-        super(parent, "edit");
+        super(parent, "edit", "create");
     }
 
     @Override
@@ -95,7 +96,10 @@ public class AdminAreasEditCommand extends CompositeCommand {
         if (args.size() == 1) {
             return go(user, Environment.NORMAL);
         }
-        return args.size() == 2 && NETHER.equalsIgnoreCase(args.get(1)) ? go(user, Environment.NETHER) : help(user);
+        if (args.size() == 2 && NETHER.equalsIgnoreCase(args.get(1))) {
+            return go(user, Environment.NETHER);
+        }
+        return args.size() == 2 && END.equalsIgnoreCase(args.get(1)) ? go(user, Environment.THE_END) : help(user);
     }
 
     private boolean help(User user) {
@@ -114,6 +118,7 @@ public class AdminAreasEditCommand extends CompositeCommand {
             Workshop w = workshop.get();
             user.sendMessage(PREFIX + "status", SEED_VAR, String.valueOf(w.getSeed()), "[style]",
                     BiomeStyles.name(w.getBiomes()), "[area]", w.getArea() == null ? "-" : w.getArea());
+            user.sendMessage(PREFIX + "steps", TextVariables.LABEL, getTopLabel());
         } else {
             user.sendMessage(NONE, TextVariables.LABEL, getTopLabel());
         }
@@ -147,7 +152,7 @@ public class AdminAreasEditCommand extends CompositeCommand {
         }
         Long seed = parseSeed(seedText, area);
         if (seed == null) {
-            user.sendMessage("boxed.commands.boxadmin.areas.create.invalid-seed");
+            user.sendMessage(PREFIX + "invalid-seed");
             return false;
         }
         String biomes;
@@ -263,6 +268,7 @@ public class AdminAreasEditCommand extends CompositeCommand {
             addon.getAreas().getAreas().forEach(a -> options.add(a.id()));
         } else if (sub.equals(GO) && parameter == 2) {
             options.add(NETHER);
+            options.add(END);
         } else if (sub.equals(DISCARD) && parameter == 2) {
             options.add(CONFIRM);
         }

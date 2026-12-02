@@ -27,6 +27,7 @@ import world.bentobox.boxed.generators.biomes.BiomePatch;
 import world.bentobox.boxed.generators.template.Template;
 import world.bentobox.boxed.generators.template.TemplateBuilder;
 import world.bentobox.boxed.reach.AreaCheck;
+import world.bentobox.boxed.reach.CheckDigest;
 
 /**
  * Turns the workshop into an area that players can use straight away. It is done in two
@@ -52,9 +53,33 @@ public class AreaMaker {
      * @param workshop the workshop the land was copied from
      * @param centre block x and z of the middle of the overworld land
      * @param netherCentre block x and z of the middle of the Nether land
+     * @param endCentre block x and z of the middle of the End land
+     * @param digest the result of the check in numbers, or null if the land could not be checked
      */
     public record Prepared(String name, Map<Environment, File> files, String summary, Workshop workshop,
-            Centre centre, Centre netherCentre) {
+            Centre centre, Centre netherCentre, Centre endCentre, @Nullable CheckDigest digest) {
+
+        /**
+         * Land with the End in the middle of its world and no numbers.
+         * @param name name of the area
+         * @param files the template file of each dimension
+         * @param summary how far a box can grow in the land, in a sentence
+         * @param workshop the workshop the land was copied from
+         * @param centre block x and z of the middle of the overworld land
+         * @param netherCentre block x and z of the middle of the Nether land
+         */
+        public Prepared(String name, Map<Environment, File> files, String summary, Workshop workshop, Centre centre,
+                Centre netherCentre) {
+            this(name, files, summary, workshop, centre, netherCentre, new Centre(0, 0), null);
+        }
+    }
+
+    /**
+     * What a check of the workshop's land found.
+     * @param outcome the check
+     * @param report the file the full report was written to, or null if it could not be written
+     */
+    public record Checked(AreaCheck.Outcome outcome, @Nullable File report) {
     }
 
     /**
@@ -73,7 +98,9 @@ public class AreaMaker {
     }
 
     private static final String STAGING = "workshop-build";
+    private static final String CHECKING = "workshop-check";
     private static final String AREAS = "areas.";
+    private static final String AREAS_FOLDER = "areas";
     /**
      * How many box positions each side of the middle of a row are put right when an area's
      * land is replaced
@@ -138,19 +165,66 @@ public class AreaMaker {
     public CompletableFuture<Prepared> prepare(String name, IntConsumer progress) {
         Workshop workshop = manager.get().orElseThrow();
         manager.setBusy(true);
-        File staging = new File(addon.getDataFolder(), "areas" + File.separator + STAGING);
-        boolean nether = manager.hasDimension(Environment.NETHER);
+        File staging = new File(addon.getDataFolder(), AREAS_FOLDER + File.separator + STAGING);
         Map<Environment, File> files = new EnumMap<>(Environment.class);
-        CompletableFuture<Prepared> result = build(workshop, Environment.NORMAL, staging, files,
-                p -> progress.accept(nether ? p / 2 : p))
-                        .thenCompose(v -> nether ? build(workshop, Environment.NETHER, staging, files,
-                                p -> progress.accept(50 + p / 2)) : CompletableFuture.completedFuture(null))
-                        .thenCompose(v -> check(name, files))
-                        .thenApply(summary -> new Prepared(name, files, summary, workshop,
-                                Centre.of(workshop.getCentre(Environment.NORMAL)),
-                                Centre.of(workshop.getCentre(Environment.NETHER))));
+        CompletableFuture<Prepared> result = buildAll(workshop, staging, files, progress)
+                .thenCompose(v -> check(name, files)).thenApply(outcome -> new Prepared(name, files,
+                        outcome == null ? "?" : outcome.summary(), workshop,
+                        Centre.of(workshop.getCentre(Environment.NORMAL)),
+                        Centre.of(workshop.getCentre(Environment.NETHER)),
+                        Centre.of(workshop.getCentre(Environment.THE_END)),
+                        outcome == null ? null : CheckDigest.of(outcome.result())));
         // Whatever happens, the workshop can be used again afterwards
         return result.whenComplete((p, error) -> manager.setBusy(false));
+    }
+
+    /**
+     * Copies the land of the workshop as it stands and works out how far a box can grow in
+     * it, without making anything. The full report is written to a file. The area being
+     * worked on needs no name for this.
+     * @param progress told the percentage copied as it goes up
+     * @return what the check found
+     */
+    public CompletableFuture<Checked> checkHere(IntConsumer progress) {
+        Workshop workshop = manager.get().orElseThrow();
+        manager.setBusy(true);
+        File staging = new File(addon.getDataFolder(), AREAS_FOLDER + File.separator + CHECKING);
+        Map<Environment, File> files = new EnumMap<>(Environment.class);
+        // The End has nothing that is scored, so it is not copied for a check
+        String source = workshop.getArea() == null ? "" : workshop.getArea();
+        CompletableFuture<Checked> result = buildAll(workshop, staging, files, progress, Environment.THE_END)
+                .thenCompose(v -> check(source, files)).thenApply(outcome -> {
+                    if (outcome == null) {
+                        throw new IllegalStateException("The land could not be checked");
+                    }
+                    File report = AdminAreasCommand.writeReport(addon, staging, "the area being worked on", outcome);
+                    files.values().forEach(f -> {
+                        try {
+                            Files.deleteIfExists(f.toPath());
+                        } catch (IOException e) {
+                            addon.logWarning("Could not delete " + f + ": " + e.getMessage());
+                        }
+                    });
+                    return new Checked(outcome, report);
+                });
+        return result.whenComplete((p, error) -> manager.setBusy(false));
+    }
+
+    /**
+     * Copies every dimension the workshop can have, one after the other.
+     */
+    private CompletableFuture<Void> buildAll(Workshop workshop, File staging, Map<Environment, File> files,
+            IntConsumer progress, Environment... skip) {
+        List<Environment> dimensions = List.of(Environment.NORMAL, Environment.NETHER, Environment.THE_END).stream()
+                .filter(manager::hasDimension).filter(env -> !List.of(skip).contains(env)).toList();
+        CompletableFuture<Void> chain = CompletableFuture.completedFuture(null);
+        for (int i = 0; i < dimensions.size(); i++) {
+            Environment env = dimensions.get(i);
+            int done = i;
+            chain = chain.thenCompose(v -> build(workshop, env, staging, files,
+                    p -> progress.accept((done * 100 + p) / dimensions.size())));
+        }
+        return chain;
     }
 
     private CompletableFuture<Void> build(Workshop workshop, Environment env, File staging,
@@ -173,10 +247,11 @@ public class AreaMaker {
     }
 
     /**
-     * Works out how far a box can grow in the copied land. Completes on the main thread.
+     * Works out how far a box can grow in the copied land. Completes on the main thread,
+     * with null if the check failed.
      */
-    private CompletableFuture<String> check(String name, Map<Environment, File> files) {
-        CompletableFuture<String> result = new CompletableFuture<>();
+    private CompletableFuture<AreaCheck.Outcome> check(String name, Map<Environment, File> files) {
+        CompletableFuture<AreaCheck.Outcome> result = new CompletableFuture<>();
         Template normal;
         Template nether;
         AreaCheck check;
@@ -192,17 +267,17 @@ public class AreaMaker {
             return CompletableFuture.failedFuture(e);
         }
         Bukkit.getScheduler().runTaskAsynchronously(addon.getPlugin(), () -> {
-            String summary;
+            AreaCheck.Outcome outcome;
             try {
-                summary = check.run().summary();
+                outcome = check.run();
             } catch (RuntimeException e) {
-                summary = null;
+                outcome = null;
                 addon.logError("Could not check the land: " + e);
             }
             close(normal);
             close(nether);
-            String found = summary;
-            Bukkit.getScheduler().runTask(addon.getPlugin(), () -> result.complete(found == null ? "?" : found));
+            AreaCheck.Outcome found = outcome;
+            Bukkit.getScheduler().runTask(addon.getPlugin(), () -> result.complete(found));
         });
         return result;
     }
@@ -219,7 +294,7 @@ public class AreaMaker {
 
     /**
      * Makes the area from land that has been prepared. Players can pick it as soon as this
-     * returns. The workshop ends and its worlds become the area's seed worlds.
+     * returns. The workshop stays open; its worlds become the area's seed worlds when it closes.
      * @param prepared the land
      * @return the area
      * @throws IOException if the area could not be made. Nothing players can see has changed.
@@ -236,6 +311,7 @@ public class AreaMaker {
         }
         int[] centre = prepared.centre().xz();
         int[] netherCentre = prepared.netherCentre().xz();
+        int[] endCentre = prepared.endCentre().xz();
         if (!prepared.centre().equals(Centre.of(workshop.getCentre(Environment.NORMAL)))
                 || !prepared.netherCentre().equals(Centre.of(workshop.getCentre(Environment.NETHER)))) {
             throw new IOException("The middle of the box has moved since the land was copied");
@@ -249,6 +325,7 @@ public class AreaMaker {
         config.set(AREAS + name + ".seed", workshop.getSeed());
         config.set(AREAS + name + ".centre", centre[0] + "," + centre[1]);
         config.set(AREAS + name + ".nether-centre", netherCentre[0] + "," + netherCentre[1]);
+        config.set(AREAS + name + ".end-centre", endCentre[0] + "," + endCentre[1]);
         config.set(AREAS + name + ".biomes", workshop.getBiomes());
         config.set(AREAS + name + ".structures", structures);
         List<BiomePatch> patches = workshop.getPatches(Environment.NORMAL);
@@ -261,7 +338,7 @@ public class AreaMaker {
             addon.clearLand(old);
         }
         Area area = addon.getAreas().put(name, workshop.getSeed(), workshop.getBiomes(), structures, centre,
-                netherCentre);
+                netherCentre, endCentre);
         addon.getAreas().setPatches(name, Environment.NORMAL, patches);
         addon.getAreas().setPatches(name, Environment.NETHER, netherPatches);
         Files.createDirectories(addon.getAreaFolder(area).toPath());
@@ -271,13 +348,13 @@ public class AreaMaker {
             addon.setLand(area, en.getKey(), file);
         }
         // The folder the land was copied into is empty now
-        Files.deleteIfExists(new File(folder, "areas" + File.separator + STAGING).toPath());
+        Files.deleteIfExists(new File(folder, AREAS_FOLDER + File.separator + STAGING).toPath());
         addon.registerSeedGenerators(area);
         AdminAreasCommand.createBundle(addon, name);
         if (old != null) {
             restoreRow(area);
         }
-        manager.keepAs(area);
+        manager.made(area);
         return area;
     }
 

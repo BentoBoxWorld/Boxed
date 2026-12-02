@@ -214,6 +214,25 @@ public class AreaManager {
      * @return the area
      */
     public Area put(String id, long seed, String biomes, String structures, int[] centre, int[] netherCentre) {
+        Area old = areas.get(id);
+        return put(id, seed, biomes, structures, centre, netherCentre,
+                new int[] { old == null ? 0 : old.endCentreX(), old == null ? 0 : old.endCentreZ() });
+    }
+
+    /**
+     * Adds an area while the server is running, or replaces the settings of one.
+     * @param id name of the area
+     * @param seed world seed its land was generated from
+     * @param biomes name of its biomes file
+     * @param structures name of its structures file
+     * @param centre block x and z of the place in the overworld seed that is the middle of every box
+     * @param netherCentre the same for the Nether
+     * @param endCentre the same for the End
+     * @return the area
+     * @see #put(String, long, String, String, int[], int[])
+     */
+    public Area put(String id, long seed, String biomes, String structures, int[] centre, int[] netherCentre,
+            int[] endCentre) {
         String path = ROWS + "." + id;
         if (!grid.contains(path)) {
             grid.set(path, nextFreeRow());
@@ -222,8 +241,7 @@ public class AreaManager {
         Area old = areas.get(id);
         Area area = new Area(id, seed, biomes, structures, grid.getInt(path), old == null || old.enabled(),
                 old == null ? null : old.requires(), old == null ? 0 : old.unlockSize(), centre[0], centre[1],
-                netherCentre[0], netherCentre[1], old == null ? 0 : old.endCentreX(),
-                old == null ? 0 : old.endCentreZ());
+                netherCentre[0], netherCentre[1], endCentre[0], endCentre[1]);
         areas.put(id, area);
         areaByRow.put(area.row(), area);
         pending.remove(id);

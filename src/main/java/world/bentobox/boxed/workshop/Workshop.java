@@ -43,6 +43,7 @@ public class Workshop {
     private static final String STRUCTURES_KEY = "structures";
     private static final String SHOW_KEY = "structures-to-show";
     private static final String WHOLE_KEY = "whole-structures";
+    private static final String MADE_KEY = "made";
 
     /**
      * A place that could be the middle of every box.
@@ -73,6 +74,7 @@ public class Workshop {
     private final Map<Environment, List<PlacedStructure>> structures = new EnumMap<>(Environment.class);
     private final Set<Environment> toShow = EnumSet.noneOf(Environment.class);
     private final Map<Environment, List<WholeStructure>> wholes = new EnumMap<>(Environment.class);
+    private final List<String> made = new ArrayList<>();
 
     /**
      * @param seed world seed of the land
@@ -284,6 +286,22 @@ public class Workshop {
     }
 
     /**
+     * @return names of the areas that have been made from this workshop, oldest first. Its
+     *         worlds become their seed worlds when the workshop closes.
+     */
+    public List<String> getMade() {
+        return List.copyOf(made);
+    }
+
+    /**
+     * @param name name of an area that has been made from this workshop
+     */
+    public void addMade(String name) {
+        made.remove(name);
+        made.add(name);
+    }
+
+    /**
      * @param file file to save to
      * @throws IOException if the file cannot be written
      */
@@ -302,6 +320,7 @@ public class Workshop {
         structures.forEach((env, p) -> config.set(STRUCTURES_KEY + "." + env.name().toLowerCase(Locale.ENGLISH),
                 p.stream().map(PlacedStructure::text).toList()));
         config.set(SHOW_KEY, toShow.stream().map(Environment::name).toList());
+        config.set(MADE_KEY, made);
         wholes.forEach((env, list) -> config.set(WHOLE_KEY + "." + env.name().toLowerCase(Locale.ENGLISH),
                 list.stream().map(WholeStructure::text).toList()));
         File parent = file.getParentFile();
@@ -337,6 +356,7 @@ public class Workshop {
                 // Not a place
             }
         }
+        workshop.made.addAll(config.getStringList(MADE_KEY));
         workshop.loadPatches(config.getConfigurationSection(PATCHES_KEY));
         workshop.loadStructures(config.getConfigurationSection(STRUCTURES_KEY));
         ConfigurationSection whole = config.getConfigurationSection(WHOLE_KEY);

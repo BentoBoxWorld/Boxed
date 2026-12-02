@@ -342,7 +342,7 @@ public class AdminAreasFindCommand extends CompositeCommand {
                 try {
                     seed = Long.parseLong(args.get(1));
                 } catch (NumberFormatException _) {
-                    user.sendMessage("boxed.commands.boxadmin.areas.create.invalid-seed");
+                    user.sendMessage("boxed.commands.boxadmin.areas.edit.invalid-seed");
                     return false;
                 }
             }

@@ -26,6 +26,13 @@ public class AdminAreasSpotsCommand extends CompositeCommand {
     private static final String PREFIX = "boxed.commands.boxadmin.areas.spots.";
     private static final String BORDER = "border";
     private static final String NETHER = "nether";
+    /**
+     * Stands for how promising a place is, in words
+     */
+    static final String RATING = "[rating]";
+    private static final int STRONG = 85;
+    private static final int PROMISING = 65;
+    private static final int POSSIBLE = 40;
 
     /**
      * @param parent the areas command
@@ -83,6 +90,26 @@ public class AdminAreasSpotsCommand extends CompositeCommand {
     }
 
     /**
+     * Says how promising a place is as a start. The marks are for what a new box needs at
+     * once, not for how complete the area would be, so they are given as a word: a number
+     * out of 100 reads as though the land were finished.
+     * @param user who the words are for
+     * @param score marks out of 100
+     * @return the word for it
+     */
+    static String ratingOf(User user, int score) {
+        String key;
+        if (score >= STRONG) {
+            key = "strong";
+        } else if (score >= PROMISING) {
+            key = "promising";
+        } else {
+            key = score >= POSSIBLE ? "possible" : "unlikely";
+        }
+        return user.getTranslation(PREFIX + "rating." + key);
+    }
+
+    /**
      * Shows the places found so far: buttons for a player, a list for the console.
      */
     private void show(User user, Workshop workshop, Environment env) {
@@ -102,8 +129,8 @@ public class AdminAreasSpotsCommand extends CompositeCommand {
             if (spot.scored()) {
                 boolean picked = workshop.hasCentre(env) && spot.x() == centre[0] && spot.z() == centre[1];
                 user.sendMessage(PREFIX + (picked ? "entry-picked" : "entry"), TextVariables.NUMBER,
-                        String.valueOf(i + 1), TextVariables.XYZ, spot.x() + "," + spot.z(), "[score]",
-                        String.valueOf(spot.score()), "[biome]", spot.biome(), TextVariables.DESCRIPTION,
+                        String.valueOf(i + 1), TextVariables.XYZ, spot.x() + "," + spot.z(), RATING,
+                        ratingOf(user, spot.score()), "[biome]", spot.biome(), TextVariables.DESCRIPTION,
                         spot.description());
             }
         }

@@ -281,8 +281,11 @@ class WorkshopManagerTest extends CommonTestSetup {
         // Asking again does not make it again
         assertSame(w, manager.getWorld(Environment.NORMAL));
         mockedBukkit.verify(() -> Bukkit.createWorld(any(WorldCreator.class)));
-        // There is no End yet
+        // There is an End only if the game mode has one
+        addon.getSettings().setEndGenerate(false);
         assertNull(manager.getWorld(Environment.THE_END));
+        addon.getSettings().setEndGenerate(true);
+        assertSame(workshopWorld, manager.getWorld(Environment.THE_END));
     }
 
     @Test
