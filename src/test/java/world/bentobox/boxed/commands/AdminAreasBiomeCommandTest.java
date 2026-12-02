@@ -9,6 +9,7 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -111,7 +112,7 @@ class AdminAreasBiomeCommandTest extends CommonTestSetup {
         when(workshopWorld.getEnvironment()).thenReturn(Environment.THE_END);
         assertFalse(cmd.execute(user, "biome", List.of("auto")));
         assertFalse(cmd.execute(user, "biome", List.of()));
-        verify(user, org.mockito.Mockito.times(2)).sendMessage(PREFIX + "end");
+        verify(user, times(2)).sendMessage(PREFIX + "end");
         verify(manager, never()).surveyBiomes(any(), any());
     }
 

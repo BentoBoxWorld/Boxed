@@ -9,6 +9,7 @@ import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -84,7 +85,7 @@ class AdminAreasSpotsCommandTest extends CommonTestSetup {
         when(manager.isWorkshopWorld(end)).thenReturn(true);
         assertFalse(cmd.execute(user, "spots", List.of()));
         assertFalse(cmd.execute(user, "spots", List.of("2")));
-        verify(user, org.mockito.Mockito.times(2)).sendMessage("boxed.commands.boxadmin.areas.spots.end");
+        verify(user, times(2)).sendMessage("boxed.commands.boxadmin.areas.spots.end");
     }
 
     @Test

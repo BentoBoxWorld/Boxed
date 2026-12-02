@@ -63,7 +63,8 @@ public class AdminAreasBlueprintCommand extends CompositeCommand {
             return false;
         }
         if (args.isEmpty()) {
-            return list(user, manager, env);
+            list(user, manager, env);
+            return true;
         }
         String word = args.get(0).toLowerCase(Locale.ENGLISH);
         if (SHOW.equals(word)) {
@@ -92,16 +93,15 @@ public class AdminAreasBlueprintCommand extends CompositeCommand {
         return true;
     }
 
-    private boolean list(User user, WorkshopManager manager, Environment env) {
+    private void list(User user, WorkshopManager manager, Environment env) {
         String current = manager.getBlueprintName(env);
         if (user.isPlayer()) {
             WorkshopDialogs.showBlueprints(getPlugin(), user, names(), current, env,
                     name -> execute(user, getLabel(), List.of(name)));
-            return true;
+            return;
         }
         user.sendMessage(PREFIX + "current", TextVariables.NAME, String.valueOf(current));
         user.sendMessage(PREFIX + "list", TextVariables.DESCRIPTION, String.join(", ", names()));
-        return true;
     }
 
     /**

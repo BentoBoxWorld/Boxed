@@ -59,14 +59,15 @@ public class AdminAreasSpotsCommand extends CompositeCommand {
         }
         // A player in the workshop's Nether works on the Nether, and so does anyone who says so
         boolean named = !args.isEmpty() && NETHER.equalsIgnoreCase(args.get(0));
-        if (!named && user.isPlayer() && manager.isWorkshopWorld(user.getWorld())
-                && user.getWorld().getEnvironment() == Environment.THE_END) {
+        Environment here = user.isPlayer() && manager.isWorkshopWorld(user.getWorld())
+                ? user.getWorld().getEnvironment()
+                : Environment.NORMAL;
+        if (!named && here == Environment.THE_END) {
             // Every End starts on its main island
             user.sendMessage(PREFIX + "end");
             return false;
         }
-        Environment env = named || (user.isPlayer() && manager.isWorkshopWorld(user.getWorld())
-                && user.getWorld().getEnvironment() == Environment.NETHER) ? Environment.NETHER : Environment.NORMAL;
+        Environment env = named ? Environment.NETHER : here;
         List<String> rest = named ? args.subList(1, args.size()) : args;
         if (rest.size() > 1) {
             this.showHelp(this, user);

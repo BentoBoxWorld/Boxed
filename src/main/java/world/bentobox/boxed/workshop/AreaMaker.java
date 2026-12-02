@@ -291,9 +291,9 @@ public class AreaMaker {
             // A blueprint chosen in the workshop comes before both.
             String chosen = manager.get().map(w -> w.getBlueprint(Environment.NORMAL)).orElse(null);
             BoxHeight heights = new BoxHeight(addon);
-            check = new AreaCheck(addon, normal, nether, manager.getStructuresConfig(), chosen != null
-                    ? heights.getBlueprint(chosen)
-                    : heights.getBlueprint(existing == null ? addon.getAreas().getDefaultArea() : existing));
+            Area kept = existing == null ? addon.getAreas().getDefaultArea() : existing;
+            check = new AreaCheck(addon, normal, nether, manager.getStructuresConfig(),
+                    chosen != null ? heights.getBlueprint(chosen) : heights.getBlueprint(kept));
         } catch (IOException e) {
             return CompletableFuture.failedFuture(e);
         }

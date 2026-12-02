@@ -54,6 +54,7 @@ final class WorkshopDialogs {
     private static final int REASONS_SHOWN = 2;
     private static final String NAME = "name";
     private static final String TITLE = "title";
+    private static final String TITLE_NETHER = "title-nether";
     private static final String CANCEL = "cancel";
     private static final String CHECK = "check";
     private static final String BORDER = "border";
@@ -125,7 +126,7 @@ final class WorkshopDialogs {
             body = "body-looking";
         }
         DialogBase base = DialogBase
-                .builder(user.getTranslationAsComponent(SPOTS + (nether ? "title-nether" : TITLE), NO_VARIABLES))
+                .builder(user.getTranslationAsComponent(SPOTS + (nether ? TITLE_NETHER : TITLE), NO_VARIABLES))
                 .canCloseWithEscape(true)
                 .body(List.of(DialogBody.plainMessage(user.getTranslationAsComponent(SPOTS + body,
                         TextVariables.NUMBER, String.valueOf(waiting)))))
@@ -148,7 +149,7 @@ final class WorkshopDialogs {
             Consumer<Map<String, Integer>> go) {
         String title = TITLE;
         if (env == Environment.NETHER) {
-            title = "title-nether";
+            title = TITLE_NETHER;
         } else if (env == Environment.THE_END) {
             title = "title-end";
         }
@@ -238,7 +239,7 @@ final class WorkshopDialogs {
         buttons.add(button(plugin, user.getTranslationAsComponent(BLUEPRINT + "usual", NO_VARIABLES), null,
                 view -> choose.accept("default")));
         DialogBase base = DialogBase
-                .builder(user.getTranslationAsComponent(BLUEPRINT + (env == Environment.NETHER ? "title-nether" : TITLE),
+                .builder(user.getTranslationAsComponent(BLUEPRINT + (env == Environment.NETHER ? TITLE_NETHER : TITLE),
                         NO_VARIABLES))
                 .canCloseWithEscape(true)
                 .body(List.of(DialogBody.plainMessage(user.getTranslationAsComponent(BLUEPRINT + "body",
