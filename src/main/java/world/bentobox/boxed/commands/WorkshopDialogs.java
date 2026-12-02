@@ -124,7 +124,7 @@ final class WorkshopDialogs {
             body = "body-looking";
         }
         DialogBase base = DialogBase
-                .builder(user.getTranslationAsComponent(SPOTS + (nether ? "title-nether" : "title"), NO_VARIABLES))
+                .builder(user.getTranslationAsComponent(SPOTS + (nether ? "title-nether" : TITLE), NO_VARIABLES))
                 .canCloseWithEscape(true)
                 .body(List.of(DialogBody.plainMessage(user.getTranslationAsComponent(SPOTS + body,
                         TextVariables.NUMBER, String.valueOf(waiting)))))
