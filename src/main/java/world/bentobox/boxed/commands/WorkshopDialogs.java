@@ -50,9 +50,11 @@ final class WorkshopDialogs {
     private static final float AUTO_MOST = 10F;
     private static final String BIOMES = "boxed.commands.boxadmin.areas.biome.auto.dialog.";
     private static final String SIZE = "size";
+    private static final String BLUEPRINT = "boxed.commands.boxadmin.areas.blueprint.dialog.";
     private static final int REASONS_SHOWN = 2;
     private static final String NAME = "name";
     private static final String TITLE = "title";
+    private static final String TITLE_NETHER = "title-nether";
     private static final String CANCEL = "cancel";
     private static final String CHECK = "check";
     private static final String BORDER = "border";
@@ -124,7 +126,7 @@ final class WorkshopDialogs {
             body = "body-looking";
         }
         DialogBase base = DialogBase
-                .builder(user.getTranslationAsComponent(SPOTS + (nether ? "title-nether" : TITLE), NO_VARIABLES))
+                .builder(user.getTranslationAsComponent(SPOTS + (nether ? TITLE_NETHER : TITLE), NO_VARIABLES))
                 .canCloseWithEscape(true)
                 .body(List.of(DialogBody.plainMessage(user.getTranslationAsComponent(SPOTS + body,
                         TextVariables.NUMBER, String.valueOf(waiting)))))
@@ -147,7 +149,7 @@ final class WorkshopDialogs {
             Consumer<Map<String, Integer>> go) {
         String title = TITLE;
         if (env == Environment.NETHER) {
-            title = "title-nether";
+            title = TITLE_NETHER;
         } else if (env == Environment.THE_END) {
             title = "title-end";
         }
@@ -212,6 +214,41 @@ final class WorkshopDialogs {
                             .filter(biome -> !Boolean.FALSE.equals(view.getBoolean(key(biome)))).toList(),
                             size == null ? BiomePlan.USUAL : Math.round(size));
                 }), ActionButton.builder(user.getTranslationAsComponent(BIOMES + CANCEL, NO_VARIABLES)).build()))));
+    }
+
+    /**
+     * Shows the blueprints there are as buttons. Clicking one makes it the blueprint new
+     * boxes are given in a dimension.
+     * @param plugin plugin to schedule with
+     * @param user a player
+     * @param names names of the blueprints
+     * @param current the one new boxes are given now, or null
+     * @param env the dimension
+     * @param choose what to do with the name that is clicked, or with "show" or "default"
+     */
+    static void showBlueprints(Plugin plugin, User user, List<String> names, String current, Environment env,
+            Consumer<String> choose) {
+        List<ActionButton> buttons = new ArrayList<>();
+        for (String name : names) {
+            buttons.add(button(plugin, user.getTranslationAsComponent(
+                    BLUEPRINT + (name.equals(current) ? "button-chosen" : "button"), TextVariables.NAME, name), null,
+                    view -> choose.accept(name)));
+        }
+        buttons.add(button(plugin, user.getTranslationAsComponent(BLUEPRINT + "show", NO_VARIABLES), null,
+                view -> choose.accept("show")));
+        buttons.add(button(plugin, user.getTranslationAsComponent(BLUEPRINT + "usual", NO_VARIABLES), null,
+                view -> choose.accept("default")));
+        DialogBase base = DialogBase
+                .builder(user.getTranslationAsComponent(BLUEPRINT + (env == Environment.NETHER ? TITLE_NETHER : TITLE),
+                        NO_VARIABLES))
+                .canCloseWithEscape(true)
+                .body(List.of(DialogBody.plainMessage(user.getTranslationAsComponent(BLUEPRINT + "body",
+                        TextVariables.NAME, String.valueOf(current), TextVariables.LABEL, user.getTranslation(
+                                "boxed.commands.boxadmin.areas.blueprint.label")))))
+                .build();
+        user.getPlayer().showDialog(Dialog.create(b -> b.empty().base(base).type(DialogType.multiAction(buttons)
+                .exitAction(ActionButton.builder(user.getTranslationAsComponent(BLUEPRINT + CANCEL, NO_VARIABLES)).build())
+                .columns(2).build())));
     }
 
     /**
@@ -323,6 +360,9 @@ final class WorkshopDialogs {
             buttons.add(runs(user, "biomes", "biome auto"));
         }
         buttons.add(runs(user, "structures", "structures auto"));
+        if (!end) {
+            buttons.add(runs(user, "blueprint", "blueprint"));
+        }
         buttons.add(runs(user, "save", "make"));
         buttons.add(button(user, "discard", view -> showDiscard(user)));
         int[] centre = workshop.getCentre(Environment.NORMAL);

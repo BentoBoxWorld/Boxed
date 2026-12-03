@@ -9,6 +9,7 @@ import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.eclipse.jdt.annotation.Nullable;
 
+import world.bentobox.bentobox.blueprints.Blueprint;
 import world.bentobox.boxed.Boxed;
 import world.bentobox.boxed.advancements.BuiltInAdvancements;
 import world.bentobox.boxed.areas.Area;
@@ -75,6 +76,19 @@ public class AreaCheck {
      */
     public AreaCheck(Boxed addon, Template normal, @Nullable Template nether, YamlConfiguration structures,
             Area blueprintArea) {
+        this(addon, normal, nether, structures, new BoxHeight(addon).getBlueprint(blueprintArea));
+    }
+
+    /**
+     * Collects what a check needs. Call on the main thread.
+     * @param addon Boxed
+     * @param normal the overworld land
+     * @param nether the Nether land, or null if there is none
+     * @param structures the structures placed in each new box, as a structures file has them
+     * @param blueprint the starter blueprint new boxes will be given, or null if there is none
+     */
+    public AreaCheck(Boxed addon, Template normal, @Nullable Template nether, YamlConfiguration structures,
+            @Nullable Blueprint blueprint) {
         this.normal = normal;
         this.nether = nether;
         File folder = addon.getDataFolder();
@@ -86,7 +100,7 @@ public class AreaCheck {
         this.structures = structures;
         this.scores = getScores(folder, BuiltInAdvancements.list(addon));
         // The whole blueprint is in the box, down to its lowest block
-        this.starter = new BoxHeight(addon).getBounty(blueprintArea, StarterBounty.WHOLE);
+        this.starter = BoxHeight.getBounty(blueprint, StarterBounty.WHOLE);
         this.startSize = Math.max(1, addon.getSettings().getIslandProtectionRange());
     }
 

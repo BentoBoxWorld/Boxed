@@ -81,13 +81,41 @@ public class BoxHeight {
      */
     @Nullable
     public Blueprint getBlueprint(Area area) {
+        String name = getBlueprintName(area, Environment.NORMAL);
+        return name == null ? null : getBlueprint(name);
+    }
+
+    /**
+     * @param name name of a blueprint
+     * @return the blueprint, or null if there is none of that name
+     */
+    @Nullable
+    public Blueprint getBlueprint(String name) {
+        return addon.getPlugin().getBlueprintsManager().getBlueprints(addon).get(name);
+    }
+
+    /**
+     * Gets the name of the blueprint an area gives new boxes in a dimension.
+     * @param area an area
+     * @param env dimension
+     * @return the name in the bundle named after the area, or in the first bundle that has
+     *         one if the area has no bundle of its own. Null if no bundle has one.
+     */
+    @Nullable
+    public String getBlueprintName(Area area, Environment env) {
         Map<String, BlueprintBundle> bundles = addon.getPlugin().getBlueprintsManager().getBlueprintBundles(addon);
-        BlueprintBundle own = bundles.get(area.id());
-        String name = Stream.concat(Stream.ofNullable(own),
+        return Stream.concat(Stream.ofNullable(bundles.get(area.id())),
                 bundles.values().stream().sorted(Comparator.comparingInt(BlueprintBundle::getSlot)))
-                .map(b -> b.getBlueprint(Environment.NORMAL)).filter(n -> n != null && !n.isBlank()).findFirst()
-                .orElse(null);
-        return name == null ? null : addon.getPlugin().getBlueprintsManager().getBlueprints(addon).get(name);
+                .map(b -> b.getBlueprint(env)).filter(n -> n != null && !n.isBlank()).findFirst().orElse(null);
+    }
+
+    /**
+     * @param bp a blueprint, or null
+     * @param reach how far above and below the spawn sign blocks are counted
+     * @return the blocks of the blueprint and the items in its chests
+     */
+    public static StarterBounty getBounty(@Nullable Blueprint bp, int reach) {
+        return StarterBounty.of(bp, bp == null ? null : getSpawnSign(bp), reach);
     }
 
     /**
@@ -98,8 +126,7 @@ public class BoxHeight {
      * @return the blocks of the blueprint and the items in its chests
      */
     public StarterBounty getBounty(Area area, int reach) {
-        Blueprint bp = getBlueprint(area);
-        return StarterBounty.of(bp, bp == null ? null : getSpawnSign(bp), reach);
+        return getBounty(getBlueprint(area), reach);
     }
 
     /**

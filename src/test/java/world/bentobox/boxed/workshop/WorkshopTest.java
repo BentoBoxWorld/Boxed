@@ -196,4 +196,18 @@ class WorkshopTest {
         assertEquals("rings", BiomeStyles.name("biomes/rings.yml"));
         assertEquals("biomes-icelands.yml", BiomeStyles.name("biomes-icelands.yml"));
     }
+
+    @Test
+    void testChosenBlueprintsAreKept(@org.junit.jupiter.api.io.TempDir java.io.File dir) throws java.io.IOException {
+        Workshop w = new Workshop(1L, "biomes.yml", null);
+        org.junit.jupiter.api.Assertions.assertNull(w.getBlueprint(org.bukkit.World.Environment.NORMAL));
+        w.setBlueprint(org.bukkit.World.Environment.NORMAL, "hut");
+        w.setBlueprint(org.bukkit.World.Environment.NETHER, "cave");
+        w.setBlueprint(org.bukkit.World.Environment.NETHER, null);
+        java.io.File file = new java.io.File(dir, "workshop.yml");
+        w.save(file);
+        Workshop loaded = Workshop.load(file);
+        org.junit.jupiter.api.Assertions.assertEquals("hut", loaded.getBlueprint(org.bukkit.World.Environment.NORMAL));
+        org.junit.jupiter.api.Assertions.assertNull(loaded.getBlueprint(org.bukkit.World.Environment.NETHER));
+    }
 }

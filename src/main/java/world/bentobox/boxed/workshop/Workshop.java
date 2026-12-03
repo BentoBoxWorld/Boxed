@@ -44,6 +44,7 @@ public class Workshop {
     private static final String SHOW_KEY = "structures-to-show";
     private static final String WHOLE_KEY = "whole-structures";
     private static final String MADE_KEY = "made";
+    private static final String BLUEPRINTS_KEY = "blueprints";
 
     /**
      * A place that could be the middle of every box.
@@ -75,6 +76,7 @@ public class Workshop {
     private final Set<Environment> toShow = EnumSet.noneOf(Environment.class);
     private final Map<Environment, List<WholeStructure>> wholes = new EnumMap<>(Environment.class);
     private final List<String> made = new ArrayList<>();
+    private final Map<Environment, String> blueprints = new EnumMap<>(Environment.class);
 
     /**
      * @param seed world seed of the land
@@ -302,6 +304,28 @@ public class Workshop {
     }
 
     /**
+     * @param env dimension
+     * @return name of the blueprint chosen for new boxes in that dimension, or null if none
+     *         has been chosen, in which case the area keeps the one it has or gets the usual one
+     */
+    @Nullable
+    public String getBlueprint(Environment env) {
+        return blueprints.get(env);
+    }
+
+    /**
+     * @param env dimension
+     * @param name name of the blueprint new boxes are given in that dimension, or null for the usual one
+     */
+    public void setBlueprint(Environment env, @Nullable String name) {
+        if (name == null || name.isBlank()) {
+            blueprints.remove(env);
+        } else {
+            blueprints.put(env, name);
+        }
+    }
+
+    /**
      * @param file file to save to
      * @throws IOException if the file cannot be written
      */
@@ -321,6 +345,7 @@ public class Workshop {
                 p.stream().map(PlacedStructure::text).toList()));
         config.set(SHOW_KEY, toShow.stream().map(Environment::name).toList());
         config.set(MADE_KEY, made);
+        blueprints.forEach((env, name) -> config.set(BLUEPRINTS_KEY + "." + env.name().toLowerCase(Locale.ENGLISH), name));
         wholes.forEach((env, list) -> config.set(WHOLE_KEY + "." + env.name().toLowerCase(Locale.ENGLISH),
                 list.stream().map(WholeStructure::text).toList()));
         File parent = file.getParentFile();
@@ -357,6 +382,13 @@ public class Workshop {
             }
         }
         workshop.made.addAll(config.getStringList(MADE_KEY));
+        ConfigurationSection chosen = config.getConfigurationSection(BLUEPRINTS_KEY);
+        if (chosen != null) {
+            for (String key : chosen.getKeys(false)) {
+                Enums.getIfPresent(Environment.class, key.toUpperCase(Locale.ENGLISH)).toJavaUtil()
+                        .ifPresent(env -> workshop.setBlueprint(env, chosen.getString(key)));
+            }
+        }
         workshop.loadPatches(config.getConfigurationSection(PATCHES_KEY));
         workshop.loadStructures(config.getConfigurationSection(STRUCTURES_KEY));
         ConfigurationSection whole = config.getConfigurationSection(WHOLE_KEY);

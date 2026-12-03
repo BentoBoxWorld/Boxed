@@ -61,6 +61,10 @@ import org.bukkit.block.Block;
 import world.bentobox.bentobox.api.commands.CompositeCommand;
 import org.eclipse.jdt.annotation.Nullable;
 
+import org.bukkit.block.data.BlockData;
+import org.bukkit.util.Vector;
+import world.bentobox.bentobox.blueprints.Blueprint;
+import world.bentobox.bentobox.blueprints.dataobjects.BlueprintBlock;
 import world.bentobox.boxed.Boxed;
 import world.bentobox.boxed.areas.Area;
 import world.bentobox.boxed.generators.biomes.AbstractSeedBiomeProvider;
@@ -1221,6 +1225,98 @@ public class WorkshopManager {
         save();
         // The console can pick a place but cannot go there
         return player == null ? CompletableFuture.completedFuture(true) : enter(player, env);
+    }
+
+    /**
+     * @param env dimension
+     * @return the name of the blueprint a new box of the area being worked on is given in
+     *         that dimension: the one chosen in the workshop, or else that of the area the
+     *         work started from, or else the usual one. Null if there is none.
+     */
+    @Nullable
+    public String getBlueprintName(Environment env) {
+        if (workshop == null) {
+            return null;
+        }
+        String chosen = workshop.getBlueprint(env);
+        if (chosen != null) {
+            return chosen;
+        }
+        Area area = workshop.getArea() == null ? null : addon.getAreas().getArea(workshop.getArea());
+        return new BoxHeight(addon).getBlueprintName(area == null ? addon.getAreas().getDefaultArea() : area, env);
+    }
+
+    /**
+     * Chooses the blueprint that new boxes of the area being worked on are given.
+     * @param env dimension
+     * @param name name of a blueprint, or null to go back to the usual one
+     */
+    public void setBlueprint(Environment env, @Nullable String name) {
+        if (workshop != null) {
+            workshop.setBlueprint(env, name);
+            save();
+        }
+    }
+
+    /**
+     * Shows a player the blueprint where a new box would get it, with blocks that only they
+     * can see. Nothing in the world changes. The blocks go when the player touches them or
+     * comes back to the land later.
+     * @param player player in a workshop world, in a dimension where a place has been picked
+     * @return how many blocks were shown, or -1 if there is nothing to show
+     */
+    public int showBlueprint(Player player) {
+        World world = player.getWorld();
+        Environment env = world.getEnvironment();
+        World overWorld = worlds.get(Environment.NORMAL);
+        if (workshop == null || !isWorkshopWorld(world) || !workshop.hasCentre(env) || overWorld == null) {
+            return -1;
+        }
+        BoxHeight heights = new BoxHeight(addon);
+        String name = getBlueprintName(env);
+        Blueprint bp = name == null ? null : heights.getBlueprint(name);
+        if (bp == null) {
+            return -1;
+        }
+        int[] centre = workshop.getCentre(env);
+        Vector bedrock = bp.getBedrock() == null ? new Vector(0, 0, 0) : bp.getBedrock();
+        int y = boxHeight(heights, overWorld);
+        Map<io.papermc.paper.math.Position, BlockData> ghost = new HashMap<>();
+        for (Map<Vector, BlueprintBlock> blocks : List.of(nullToEmpty(bp.getBlocks()), nullToEmpty(bp.getAttached()))) {
+            blocks.forEach((at, block) -> {
+                try {
+                    ghost.put(io.papermc.paper.math.Position.block(centre[0] + at.getBlockX() - bedrock.getBlockX(),
+                            y + at.getBlockY() - bedrock.getBlockY(), centre[1] + at.getBlockZ() - bedrock.getBlockZ()),
+                            Bukkit.createBlockData(block.getBlockData()));
+                } catch (IllegalArgumentException _) {
+                    // A block this version of the game does not have
+                }
+            });
+        }
+        player.sendMultiBlockChange(ghost);
+        return ghost.size();
+    }
+
+    private static Map<Vector, BlueprintBlock> nullToEmpty(@Nullable Map<Vector, BlueprintBlock> map) {
+        return map == null ? Map.of() : map;
+    }
+
+    /**
+     * Works out the height a new box would have its middle at, which is where its blueprint
+     * is pasted in every dimension: the overworld blueprint's spawn sign lands on the ground.
+     */
+    private int boxHeight(BoxHeight heights, World overWorld) {
+        String name = getBlueprintName(Environment.NORMAL);
+        Blueprint bp = name == null ? null : heights.getBlueprint(name);
+        Vector sign = bp == null ? null : BoxHeight.getSpawnSign(bp);
+        if (sign == null || !workshop.hasCentre(Environment.NORMAL)) {
+            return addon.getSettings().getIslandHeight();
+        }
+        Vector bedrock = bp.getBedrock() == null ? new Vector(0, 0, 0) : bp.getBedrock();
+        int[] centre = workshop.getCentre(Environment.NORMAL);
+        int ground = groundHeight(overWorld, centre[0] + sign.getBlockX() - bedrock.getBlockX(),
+                centre[1] + sign.getBlockZ() - bedrock.getBlockZ());
+        return Math.max(overWorld.getMinHeight(), ground + 1 - (sign.getBlockY() - bedrock.getBlockY()));
     }
 
     /**

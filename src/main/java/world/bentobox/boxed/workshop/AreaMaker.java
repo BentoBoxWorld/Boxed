@@ -19,6 +19,9 @@ import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.eclipse.jdt.annotation.Nullable;
 
+import world.bentobox.bentobox.managers.BlueprintsManager;
+import world.bentobox.bentobox.blueprints.dataobjects.BlueprintBundle;
+import world.bentobox.boxed.areas.BoxHeight;
 import world.bentobox.boxed.Boxed;
 import world.bentobox.boxed.areas.Area;
 import world.bentobox.boxed.areas.AreaManager;
@@ -247,6 +250,30 @@ public class AreaMaker {
     }
 
     /**
+     * Gives the area's bundle the blueprints that were chosen in the workshop, so that new
+     * boxes get them and the height of a box follows the new spawn sign.
+     */
+    private void useBlueprints(String name, Workshop workshop) {
+        BlueprintsManager blueprints = addon.getPlugin().getBlueprintsManager();
+        BlueprintBundle bundle = blueprints.getBlueprintBundles(addon).get(name);
+        if (bundle == null) {
+            return;
+        }
+        boolean changed = false;
+        for (Environment env : List.of(Environment.NORMAL, Environment.NETHER)) {
+            String chosen = workshop.getBlueprint(env);
+            if (chosen != null && blueprints.getBlueprints(addon).containsKey(chosen)
+                    && !chosen.equals(bundle.getBlueprint(env))) {
+                bundle.setBlueprint(env, blueprints.getBlueprints(addon).get(chosen));
+                changed = true;
+            }
+        }
+        if (changed) {
+            blueprints.saveBlueprintBundle(addon, bundle);
+        }
+    }
+
+    /**
      * Works out how far a box can grow in the copied land. Completes on the main thread,
      * with null if the check failed.
      */
@@ -261,8 +288,12 @@ public class AreaMaker {
             Area existing = addon.getAreas().getArea(name);
             // The structures are the ones placed in the workshop. A new area starts with the
             // default area's blueprint, and one that is being replaced keeps its own.
+            // A blueprint chosen in the workshop comes before both.
+            String chosen = manager.get().map(w -> w.getBlueprint(Environment.NORMAL)).orElse(null);
+            BoxHeight heights = new BoxHeight(addon);
+            Area kept = existing == null ? addon.getAreas().getDefaultArea() : existing;
             check = new AreaCheck(addon, normal, nether, manager.getStructuresConfig(),
-                    existing == null ? addon.getAreas().getDefaultArea() : existing);
+                    chosen != null ? heights.getBlueprint(chosen) : heights.getBlueprint(kept));
         } catch (IOException e) {
             return CompletableFuture.failedFuture(e);
         }
@@ -351,6 +382,7 @@ public class AreaMaker {
         Files.deleteIfExists(new File(folder, AREAS_FOLDER + File.separator + STAGING).toPath());
         addon.registerSeedGenerators(area);
         AdminAreasCommand.createBundle(addon, name);
+        useBlueprints(name, workshop);
         if (old != null) {
             restoreRow(area);
         }

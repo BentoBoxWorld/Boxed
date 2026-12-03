@@ -677,6 +677,7 @@ boxed:
             check: 2. Check this place
             biomes: 3. Biomes
             structures: 3. Structures
+            blueprint: 3. Starter blueprint
             save: 4. Save as an area
             discard: Close the workshop
             save-for-later: Back to work
@@ -753,6 +754,29 @@ boxed:
           removing-all: '&a Taking away [number] patches. The land under each is being made again...'
           no-patch: '&c There is no patch with that number.'
           done: '&a Done: [number] blocks changed. &b /[label] areas biome &a shows what the box has now.'
+        blueprint:
+          description: choose the blueprint new boxes of the area being worked on are given, or show it
+          parameters: '[name | show | default]'
+          label: boxadmin
+          end: '&c Nothing is pasted in the End, so it has no blueprint. Go to the overworld or the Nether.'
+          current: '&a New boxes are given the blueprint &e [name]&a.'
+          list: '&a Blueprints: &e [description]'
+          unknown: '&c There is no blueprint called [name]. Blueprints: &e [description]'
+          chosen: '&a New boxes of this area will be given the blueprint &e [name]&a. Run &b /[label] areas check &a to see what it does for the score. It is written to the area when you save.'
+          chosen-nether: '&a New boxes of this area will be given the blueprint &e [name] &a in the Nether. It is written to the area when you save.'
+          usual: '&a Back to the usual blueprint, &e [name]&a.'
+          no-sign: '&c That blueprint has no sign that says [spawn_here], so a box cannot be set on the ground: it goes at the height in the settings.'
+          shown: '&a The blueprint is shown at the middle of the box, [number] blocks, where a new box would get it. Only you can see it and nothing has changed: the blocks go when you touch them. &b /[label] areas blueprint show &a shows it again.'
+          nothing-to-show: '&c Pick a place first, then the blueprint can be shown there.'
+          dialog:
+            title: Starter blueprint
+            title-nether: Starter blueprint for the Nether
+            body: 'This is what a new box is given to start with: its blocks, its chest and its book. New boxes get [name] now. Click one to use it for this area and see it at the middle of the box, as blocks only you can see. To make your own, build it, then use /boxadmin blueprint pos1, pos2, origin, copy and save <name>, with a sign that says [spawn_here] where the player is to stand. It then appears here.'
+            button: '[name]'
+            button-chosen: '✔ [name]'
+            show: Show it at the middle
+            usual: Use the usual one
+            cancel: Close
         structures:
           description: list the structures placed on the land being worked on, or take one away
           parameters: '[remove <number> | auto [name[:how many] ...]]'
@@ -769,6 +793,7 @@ boxed:
             missed: '&6 Not placed: &e [group] &6 x[number] - [reason]'
             reason:
               no_biome: 'the land has no biome it belongs in'
+              outer_end: 'it belongs on the outer islands of the End, about 1000 blocks out, and a box only has the main island. Reaching an End city from a box is not built yet'
               no_room: 'no room is left where it belongs'
               no_world: 'the workshop does not have that dimension yet'
               refused: 'the game would not build it there'
