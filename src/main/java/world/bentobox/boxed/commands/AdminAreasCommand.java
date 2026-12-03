@@ -68,6 +68,7 @@ public class AdminAreasCommand extends CompositeCommand {
         new AdminAreasBiomeCommand(this);
         new AdminAreasStructuresCommand(this);
         new AdminAreasBlueprintCommand(this);
+        new AdminAreasStartCommand(this);
     }
 
     @Override

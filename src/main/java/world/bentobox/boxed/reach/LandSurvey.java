@@ -54,6 +54,8 @@ public class LandSurvey {
     }
 
     private final int radius;
+    private int startX;
+    private int startZ;
     private final Map<Kind, Map<String, int[]>> counts = new EnumMap<>(Kind.class);
 
     /**
@@ -68,6 +70,27 @@ public class LandSurvey {
      */
     public int getRadius() {
         return radius;
+    }
+
+    /**
+     * Says that boxes start somewhere other than the middle of the land. Sizes are then
+     * measured from there. Call before anything is added, and make the survey with a radius
+     * that is larger by the offset, which is the size at which such a box has all its land.
+     * @param dx blocks east of the middle that a box starts
+     * @param dz blocks south of the middle that a box starts
+     */
+    public void setStart(int dx, int dz) {
+        this.startX = dx;
+        this.startZ = dz;
+    }
+
+    /**
+     * @param x block x relative to the middle of the land
+     * @param z block z relative to the middle of the land
+     * @return the smallest box size that includes the block
+     */
+    private int size(int x, int z) {
+        return sizeFor(x - startX, z - startZ);
     }
 
     /**
@@ -200,7 +223,7 @@ public class LandSurvey {
     private void addBlocks(TemplateChunk chunk, int baseX, int baseZ, boolean nether, Map<BlockData, int[]> counters) {
         Kind kind = nether ? Kind.NETHER_BLOCK : Kind.BLOCK;
         chunk.forEachBlock((x, y, z, data) -> {
-            int size = sizeFor(baseX + x, baseZ + z);
+            int size = size(baseX + x, baseZ + z);
             if (size <= radius) {
                 counters.computeIfAbsent(data, d -> counter(kind, d.getMaterial().getKey().getKey()))[size]++;
             }
@@ -216,7 +239,7 @@ public class LandSurvey {
         for (int cell = 0; cell < 16; cell++) {
             int x = (cell & 3) << 2;
             int z = (cell >> 2) << 2;
-            int size = sizeFor((chunkX << 4) + x, (chunkZ << 4) + z);
+            int size = size((chunkX << 4) + x, (chunkZ << 4) + z);
             for (int y : BIOME_HEIGHTS) {
                 Biome biome = size <= radius ? template.getBiome(chunkX, chunkZ, x, y, z) : null;
                 if (biome != null) {
@@ -229,7 +252,7 @@ public class LandSurvey {
     private void addEntities(TemplateChunk chunk, int baseX, int baseZ, boolean nether) {
         for (EntityData e : chunk.getEntities()) {
             add(nether ? Kind.NETHER_ENTITY : Kind.ENTITY, e.entity().getType().getKey().getKey(),
-                    sizeFor(baseX + e.relativeLoc().getBlockX(), baseZ + e.relativeLoc().getBlockZ()), 1);
+                    size(baseX + e.relativeLoc().getBlockX(), baseZ + e.relativeLoc().getBlockZ()), 1);
         }
     }
 
@@ -241,7 +264,7 @@ public class LandSurvey {
             BlueprintCreatureSpawner spawner = tile.chest().getCreatureSpawner();
             if (spawner != null && spawner.getSpawnedType() != null) {
                 add(nether ? Kind.NETHER_ENTITY : Kind.ENTITY, spawner.getSpawnedType().getKey().getKey(),
-                        sizeFor(baseX + tile.relativeLoc().getBlockX(), baseZ + tile.relativeLoc().getBlockZ()), 1);
+                        size(baseX + tile.relativeLoc().getBlockX(), baseZ + tile.relativeLoc().getBlockZ()), 1);
             }
         }
     }
@@ -273,10 +296,10 @@ public class LandSurvey {
             String[] p = zone.split(",");
             try {
                 // The box reaches the structure when it reaches its nearest edge
-                int x = nearest(Integer.parseInt(p[1].trim()), Integer.parseInt(p[4].trim()));
-                int z = nearest(Integer.parseInt(p[3].trim()), Integer.parseInt(p[6].trim()));
+                int x = nearest(Integer.parseInt(p[1].trim()), Integer.parseInt(p[4].trim()), startX);
+                int z = nearest(Integer.parseInt(p[3].trim()), Integer.parseInt(p[6].trim()), startZ);
                 for (String name : piecesOf(p[0].trim())) {
-                    add(nether ? Kind.NETHER_STRUCTURE : Kind.STRUCTURE, name, sizeFor(x, z), 1);
+                    add(nether ? Kind.NETHER_STRUCTURE : Kind.STRUCTURE, name, size(x, z), 1);
                 }
             } catch (NumberFormatException | ArrayIndexOutOfBoundsException _) {
                 // Not a structure entry
@@ -284,8 +307,11 @@ public class LandSurvey {
         }
     }
 
-    private static int nearest(int min, int max) {
-        return min <= 0 && max >= 0 ? 0 : Math.min(Math.abs(min), Math.abs(max));
+    /**
+     * @return the place between two edges that is nearest to where a box starts
+     */
+    private static int nearest(int min, int max, int start) {
+        return Math.clamp(start, Math.min(min, max), Math.max(min, max));
     }
 
     /**
@@ -338,7 +364,7 @@ public class LandSurvey {
             String[] xyz = key.split(",");
             String value = section.getString(key, "");
             try {
-                int size = sizeFor(Integer.parseInt(xyz[0].trim()), Integer.parseInt(xyz[2].trim()));
+                int size = size(Integer.parseInt(xyz[0].trim()), Integer.parseInt(xyz[2].trim()));
                 add(nether ? Kind.NETHER_STRUCTURE : Kind.STRUCTURE, value.split(",")[0].trim(), size, 1);
             } catch (NumberFormatException | ArrayIndexOutOfBoundsException _) {
                 // Not a structure entry

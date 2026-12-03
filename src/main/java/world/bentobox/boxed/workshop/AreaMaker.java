@@ -22,6 +22,8 @@ import org.eclipse.jdt.annotation.Nullable;
 import world.bentobox.bentobox.managers.BlueprintsManager;
 import world.bentobox.bentobox.blueprints.dataobjects.BlueprintBundle;
 import world.bentobox.boxed.areas.BoxHeight;
+import world.bentobox.bentobox.blueprints.Blueprint;
+import world.bentobox.boxed.areas.BoxStart;
 import world.bentobox.boxed.Boxed;
 import world.bentobox.boxed.areas.Area;
 import world.bentobox.boxed.areas.AreaManager;
@@ -102,6 +104,8 @@ public class AreaMaker {
 
     private static final String STAGING = "workshop-build";
     private static final String CHECKING = "workshop-check";
+    private static final Map<Environment, String> STARTER_NAMES = Map.of(Environment.NORMAL, "_start",
+            Environment.NETHER, "_start_nether", Environment.THE_END, "_start_the_end");
     private static final String AREAS = "areas.";
     private static final String AREAS_FOLDER = "areas";
     /**
@@ -253,16 +257,22 @@ public class AreaMaker {
      * Gives the area's bundle the blueprints that were chosen in the workshop, so that new
      * boxes get them and the height of a box follows the new spawn sign.
      */
-    private void useBlueprints(String name, Workshop workshop) {
+    private void useBlueprints(String name, Workshop workshop, Map<Environment, Blueprint> starters) {
         BlueprintsManager blueprints = addon.getPlugin().getBlueprintsManager();
         BlueprintBundle bundle = blueprints.getBlueprintBundles(addon).get(name);
         if (bundle == null) {
             return;
         }
-        boolean changed = false;
+        boolean changed = !starters.isEmpty();
+        // Starters made on the spot are saved as blueprints of the area's own
+        starters.forEach((env, bp) -> {
+            blueprints.addBlueprint(addon, bp);
+            blueprints.saveBlueprint(addon, bp);
+            bundle.setBlueprint(env, bp);
+        });
         for (Environment env : List.of(Environment.NORMAL, Environment.NETHER)) {
             String chosen = workshop.getBlueprint(env);
-            if (chosen != null && blueprints.getBlueprints(addon).containsKey(chosen)
+            if (!starters.containsKey(env) && chosen != null && blueprints.getBlueprints(addon).containsKey(chosen)
                     && !chosen.equals(bundle.getBlueprint(env))) {
                 bundle.setBlueprint(env, blueprints.getBlueprints(addon).get(chosen));
                 changed = true;
@@ -289,11 +299,17 @@ public class AreaMaker {
             // The structures are the ones placed in the workshop. A new area starts with the
             // default area's blueprint, and one that is being replaced keeps its own.
             // A blueprint chosen in the workshop comes before both.
-            String chosen = manager.get().map(w -> w.getBlueprint(Environment.NORMAL)).orElse(null);
-            BoxHeight heights = new BoxHeight(addon);
+            // So does a starter made on the spot.
+            Workshop w = manager.get().orElse(null);
+            boolean choice = w != null && (w.getBlueprint(Environment.NORMAL) != null
+                    || (w.getStarter(Environment.NORMAL) != null && w.getStarter(Environment.NORMAL).simple()));
             Area kept = existing == null ? addon.getAreas().getDefaultArea() : existing;
             check = new AreaCheck(addon, normal, nether, manager.getStructuresConfig(),
-                    chosen != null ? heights.getBlueprint(chosen) : heights.getBlueprint(kept));
+                    choice ? manager.getBlueprint(Environment.NORMAL, name) : new BoxHeight(addon).getBlueprint(kept));
+            BoxStart start = manager.getBoxStart();
+            if (start != null) {
+                check.setStart(start.dx(), start.dz());
+            }
         } catch (IOException e) {
             return CompletableFuture.failedFuture(e);
         }
@@ -359,6 +375,16 @@ public class AreaMaker {
         config.set(AREAS + name + ".end-centre", endCentre[0] + "," + endCentre[1]);
         config.set(AREAS + name + ".biomes", workshop.getBiomes());
         config.set(AREAS + name + ".structures", structures);
+        // Worked out before anything changes, because it depends on the blueprint the area has now
+        BoxStart start = manager.getBoxStart();
+        Map<Environment, Blueprint> starters = new EnumMap<>(Environment.class);
+        for (Environment env : List.of(Environment.NORMAL, Environment.NETHER, Environment.THE_END)) {
+            Workshop.Starter starter = workshop.getStarter(env);
+            if (starter != null && starter.simple()) {
+                starters.put(env, manager.getBlueprint(env, name + STARTER_NAMES.get(env)));
+            }
+        }
+        config.set(AREAS + name + "." + AreaManager.START, start == null ? null : start.text());
         List<BiomePatch> patches = workshop.getPatches(Environment.NORMAL);
         List<BiomePatch> netherPatches = workshop.getPatches(Environment.NETHER);
         config.set(AREAS + name + "." + AreaManager.PATCHES, texts(patches));
@@ -370,6 +396,7 @@ public class AreaMaker {
         }
         Area area = addon.getAreas().put(name, workshop.getSeed(), workshop.getBiomes(), structures, centre,
                 netherCentre, endCentre);
+        addon.getAreas().setStart(name, start);
         addon.getAreas().setPatches(name, Environment.NORMAL, patches);
         addon.getAreas().setPatches(name, Environment.NETHER, netherPatches);
         Files.createDirectories(addon.getAreaFolder(area).toPath());
@@ -382,7 +409,7 @@ public class AreaMaker {
         Files.deleteIfExists(new File(folder, AREAS_FOLDER + File.separator + STAGING).toPath());
         addon.registerSeedGenerators(area);
         AdminAreasCommand.createBundle(addon, name);
-        useBlueprints(name, workshop);
+        useBlueprints(name, workshop, starters);
         if (old != null) {
             restoreRow(area);
         }

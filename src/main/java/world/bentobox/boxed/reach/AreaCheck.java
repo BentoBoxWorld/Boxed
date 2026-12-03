@@ -14,6 +14,7 @@ import world.bentobox.boxed.Boxed;
 import world.bentobox.boxed.advancements.BuiltInAdvancements;
 import world.bentobox.boxed.areas.Area;
 import world.bentobox.boxed.areas.BoxHeight;
+import world.bentobox.boxed.areas.BoxStart;
 import world.bentobox.boxed.generators.template.Template;
 
 /**
@@ -50,6 +51,8 @@ public class AreaCheck {
     private final Map<String, Integer> scores;
     private final StarterBounty starter;
     private final int startSize;
+    private int startX;
+    private int startZ;
 
     /**
      * Collects what a check needs. Call on the main thread.
@@ -77,6 +80,10 @@ public class AreaCheck {
     public AreaCheck(Boxed addon, Template normal, @Nullable Template nether, YamlConfiguration structures,
             Area blueprintArea) {
         this(addon, normal, nether, structures, new BoxHeight(addon).getBlueprint(blueprintArea));
+        BoxStart start = addon.getAreas().getStart(blueprintArea.id());
+        if (start != null) {
+            setStart(start.dx(), start.dz());
+        }
     }
 
     /**
@@ -105,11 +112,29 @@ public class AreaCheck {
     }
 
     /**
+     * Says that boxes start somewhere other than the middle of the land. A box then takes
+     * in what is near its start first and has all its land only when it is larger by the
+     * offset.
+     * @param dx blocks east of the middle that a box starts
+     * @param dz blocks south of the middle that a box starts
+     */
+    public void setStart(int dx, int dz) {
+        this.startX = dx;
+        this.startZ = dz;
+    }
+
+    private LandSurvey newSurvey() {
+        LandSurvey survey = new LandSurvey(normal.getSize() * 16 + Math.max(Math.abs(startX), Math.abs(startZ)));
+        survey.setStart(startX, startZ);
+        return survey;
+    }
+
+    /**
      * Runs the check. Can be called from any thread.
      * @return what was found
      */
     public Outcome run() {
-        LandSurvey survey = new LandSurvey(normal.getSize() * 16);
+        LandSurvey survey = newSurvey();
         survey.addTemplate(normal, false);
         if (nether != null) {
             survey.addTemplate(nether, true);
@@ -130,7 +155,7 @@ public class AreaCheck {
      * away. The box still grows as it earns, so mobs that need room can turn up.
      */
     private List<String> fromBounty() {
-        LandSurvey only = new LandSurvey(normal.getSize() * 16);
+        LandSurvey only = newSurvey();
         starter.addTo(only);
         requirements.applyTo(only);
         return new GrowthSimulator(only, requirements, scores, startSize).run().earned().stream()

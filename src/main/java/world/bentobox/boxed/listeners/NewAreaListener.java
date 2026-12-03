@@ -59,6 +59,9 @@ import world.bentobox.bentobox.database.Database;
 import world.bentobox.bentobox.database.objects.Island;
 import world.bentobox.bentobox.util.Pair;
 import world.bentobox.bentobox.util.Util;
+import world.bentobox.bentobox.api.events.island.IslandCreateEvent;
+import world.bentobox.bentobox.api.events.island.IslandResetEvent;
+import world.bentobox.boxed.areas.BoxStart;
 import world.bentobox.boxed.Boxed;
 import world.bentobox.boxed.workshop.WorkshopManager;
 import world.bentobox.boxed.workshop.WholeStructure;
@@ -559,6 +562,41 @@ public class NewAreaListener implements Listener {
      * 
      * @param event IslandCreatedEvent
      */
+    /**
+     * A box of an area that starts off to one side of its land has its protected space
+     * centred there. This is done before the blueprint is pasted, because the blueprint
+     * goes where the protected space is centred.
+     * @param event the event fired before a box is made
+     */
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onIslandCreate(IslandCreateEvent event) {
+        setStart(event.getIsland());
+    }
+
+    /**
+     * @param event the event fired before a box is made again
+     */
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onIslandResetStart(IslandResetEvent event) {
+        setStart(event.getIsland());
+    }
+
+    private void setStart(Island island) {
+        if (island == null || island.getWorld() == null || !addon.inWorld(island.getWorld())) {
+            return;
+        }
+        Location centre = island.getCenter();
+        BoxStart start = addon.getAreas().getStart(addon.getAreaAt(centre.getBlockZ() >> 4).id());
+        if (start == null || !start.isOffset()) {
+            return;
+        }
+        try {
+            island.setProtectionCenter(centre.clone().add(start.dx(), 0, start.dz()));
+        } catch (IOException e) {
+            addon.logError("Could not start the box at " + centre + " off its middle: " + e.getMessage());
+        }
+    }
+
     @EventHandler(priority = EventPriority.NORMAL, ignoreCancelled = true)
     public void onIslandCreated(IslandCreatedEvent event) {
         setUpIsland(event.getIsland());

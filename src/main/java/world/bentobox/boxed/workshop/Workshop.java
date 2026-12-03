@@ -45,6 +45,7 @@ public class Workshop {
     private static final String WHOLE_KEY = "whole-structures";
     private static final String MADE_KEY = "made";
     private static final String BLUEPRINTS_KEY = "blueprints";
+    private static final String STARTERS_KEY = "starters";
 
     /**
      * A place that could be the middle of every box.
@@ -63,6 +64,32 @@ public class Workshop {
         }
     }
 
+    /**
+     * Where a new box starts in one dimension, and what it is given there if the starter is
+     * the simple kind that is made on the spot instead of a blueprint someone built.
+     * @param x block x in the workshop world where the player stands
+     * @param y height of the player's feet
+     * @param z block z
+     * @param facing the way the player faces: NORTH, EAST, SOUTH or WEST
+     * @param simple true if the box is given a starter made on the spot, false if it is given
+     *               the blueprint chosen for the area and only starts here
+     * @param chest true if there is a chest in front of the player
+     * @param chestX block x of the chest
+     * @param chestY height of the chest
+     * @param chestZ block z of the chest
+     * @param kit what is in the chest: "book" or an item name and a number, like oak_sapling:2
+     */
+    public record Starter(int x, int y, int z, String facing, boolean simple, boolean chest, int chestX, int chestY,
+            int chestZ, List<String> kit) {
+
+        /**
+         * @return the same start with a blueprint that someone built
+         */
+        public Starter withBlueprint() {
+            return new Starter(x, y, z, facing, false, false, chestX, chestY, chestZ, List.of());
+        }
+    }
+
     private final long seed;
     private final String biomes;
     private final String area;
@@ -77,6 +104,7 @@ public class Workshop {
     private final Map<Environment, List<WholeStructure>> wholes = new EnumMap<>(Environment.class);
     private final List<String> made = new ArrayList<>();
     private final Map<Environment, String> blueprints = new EnumMap<>(Environment.class);
+    private final Map<Environment, Starter> starters = new EnumMap<>(Environment.class);
 
     /**
      * @param seed world seed of the land
@@ -326,6 +354,27 @@ public class Workshop {
     }
 
     /**
+     * @param env dimension
+     * @return where a new box starts in that dimension, or null if it starts in the middle
+     */
+    @Nullable
+    public Starter getStarter(Environment env) {
+        return starters.get(env);
+    }
+
+    /**
+     * @param env dimension
+     * @param starter where a new box starts in that dimension, or null for the middle
+     */
+    public void setStarter(Environment env, @Nullable Starter starter) {
+        if (starter == null) {
+            starters.remove(env);
+        } else {
+            starters.put(env, starter);
+        }
+    }
+
+    /**
      * @param file file to save to
      * @throws IOException if the file cannot be written
      */
@@ -345,6 +394,15 @@ public class Workshop {
                 p.stream().map(PlacedStructure::text).toList()));
         config.set(SHOW_KEY, toShow.stream().map(Environment::name).toList());
         config.set(MADE_KEY, made);
+        starters.forEach((env, s) -> {
+            String path = STARTERS_KEY + "." + env.name().toLowerCase(Locale.ENGLISH) + ".";
+            config.set(path + "at", s.x() + "," + s.y() + "," + s.z());
+            config.set(path + "facing", s.facing());
+            config.set(path + "simple", s.simple());
+            config.set(path + "chest", s.chest());
+            config.set(path + "chest-at", s.chestX() + "," + s.chestY() + "," + s.chestZ());
+            config.set(path + "kit", s.kit());
+        });
         blueprints.forEach((env, name) -> config.set(BLUEPRINTS_KEY + "." + env.name().toLowerCase(Locale.ENGLISH), name));
         wholes.forEach((env, list) -> config.set(WHOLE_KEY + "." + env.name().toLowerCase(Locale.ENGLISH),
                 list.stream().map(WholeStructure::text).toList()));
@@ -353,6 +411,20 @@ public class Workshop {
             parent.mkdirs();
         }
         config.save(file);
+    }
+
+    @Nullable
+    private static int[] xyz(@Nullable String text) {
+        String[] parts = text == null ? new String[0] : text.split(",");
+        if (parts.length != 3) {
+            return null;
+        }
+        try {
+            return new int[] { Integer.parseInt(parts[0].trim()), Integer.parseInt(parts[1].trim()),
+                    Integer.parseInt(parts[2].trim()) };
+        } catch (NumberFormatException _) {
+            return null;
+        }
     }
 
     /**
@@ -382,6 +454,20 @@ public class Workshop {
             }
         }
         workshop.made.addAll(config.getStringList(MADE_KEY));
+        ConfigurationSection started = config.getConfigurationSection(STARTERS_KEY);
+        if (started != null) {
+            for (String key : started.getKeys(false)) {
+                ConfigurationSection s = started.getConfigurationSection(key);
+                int[] at = xyz(s == null ? null : s.getString("at"));
+                int[] chestAt = xyz(s == null ? null : s.getString("chest-at"));
+                Environment env = Enums.getIfPresent(Environment.class, key.toUpperCase(Locale.ENGLISH)).orNull();
+                if (at != null && chestAt != null && env != null) {
+                    workshop.setStarter(env, new Starter(at[0], at[1], at[2], s.getString("facing", "NORTH"),
+                            s.getBoolean("simple"), s.getBoolean("chest"), chestAt[0], chestAt[1], chestAt[2],
+                            List.copyOf(s.getStringList("kit"))));
+                }
+            }
+        }
         ConfigurationSection chosen = config.getConfigurationSection(BLUEPRINTS_KEY);
         if (chosen != null) {
             for (String key : chosen.getKeys(false)) {

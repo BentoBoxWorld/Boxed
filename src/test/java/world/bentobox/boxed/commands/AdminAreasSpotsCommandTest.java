@@ -200,7 +200,28 @@ class AdminAreasSpotsCommandTest extends CommonTestSetup {
         assertTrue(cmd.execute(user, "spots", List.of("NETHER", "2")));
         verify(user).sendMessage(PREFIX + "selected-nether", "[number]", "2", "[xyz]", "1408,-160", "[label]",
                 "boxadmin", "[description]", "fortress at size 10, blaze spawner at size 32");
-        assertFalse(cmd.execute(user, "spots", List.of("nether", "2", "3")));
+        // Two numbers are a place of the admin's own
+        assertTrue(cmd.execute(user, "spots", List.of("nether", "200", "-3")));
+        verify(manager).setCentre(null, Environment.NETHER, 200, -3);
+        verify(user).sendMessage(PREFIX + "moved-nether", "[xyz]", "200,-3", "[label]", "boxadmin");
+        assertFalse(cmd.execute(user, "spots", List.of("nether", "2", "3", "4")));
+    }
+
+    @Test
+    void testTheMiddleCanBeWhereTheAdminStands() {
+        org.bukkit.World workshopWorld = mock(org.bukkit.World.class);
+        when(workshopWorld.getEnvironment()).thenReturn(Environment.NORMAL);
+        when(user.getWorld()).thenReturn(workshopWorld);
+        when(user.getLocation()).thenReturn(new org.bukkit.Location(workshopWorld, 40.5, 70, -12.5));
+        // Not in the workshop
+        assertFalse(cmd.execute(user, "spots", List.of("here")));
+        verify(user).sendMessage(PREFIX + "not-here");
+        when(manager.isWorkshopWorld(workshopWorld)).thenReturn(true);
+        assertTrue(cmd.execute(user, "spots", List.of("HERE")));
+        verify(manager).setCentre(mockPlayer, Environment.NORMAL, 40, -13);
+        verify(user).sendMessage(PREFIX + "moved", "[xyz]", "40,-13", "[label]", "boxadmin");
+        when(manager.isBusy()).thenReturn(true);
+        assertFalse(cmd.execute(user, "spots", List.of("5", "5")));
     }
 
     @Test
