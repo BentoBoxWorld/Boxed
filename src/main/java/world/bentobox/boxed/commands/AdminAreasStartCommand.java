@@ -58,13 +58,7 @@ public class AdminAreasStartCommand extends CompositeCommand {
         boolean inside = user.isPlayer() && manager.isWorkshopWorld(user.getWorld());
         Environment env = inside ? user.getWorld().getEnvironment() : Environment.NORMAL;
         if (args.isEmpty()) {
-            if (inside) {
-                WorkshopDialogs.showStart(getPlugin(), user, describe(user, workshop.get(), env),
-                        (chest, fill) -> make(user, manager, true, chest, fill), () -> make(user, manager, false, false, false),
-                        () -> execute(user, label, List.of(CLEAR)));
-            } else {
-                user.sendMessage(PREFIX + "status", TextVariables.DESCRIPTION, describe(user, workshop.get(), env));
-            }
+            status(user, manager, workshop.get(), env, inside);
             return true;
         }
         List<String> words = args.stream().map(a -> a.toLowerCase(Locale.ENGLISH)).toList();
@@ -78,6 +72,27 @@ public class AdminAreasStartCommand extends CompositeCommand {
             user.sendMessage(PREFIX + "not-here");
             return false;
         }
+        return act(user, manager, words);
+    }
+
+    /**
+     * Shows where boxes start: the dialog for a player in the workshop, a line for anyone else.
+     */
+    private void status(User user, WorkshopManager manager, Workshop workshop, Environment env, boolean inside) {
+        if (inside) {
+            WorkshopDialogs.showStart(getPlugin(), user, describe(user, workshop, env),
+                    (chest, fill) -> make(user, manager, true, chest, fill),
+                    () -> make(user, manager, false, false, false), () -> execute(user, getLabel(), List.of(CLEAR)));
+        } else {
+            user.sendMessage(PREFIX + "status", TextVariables.DESCRIPTION, describe(user, workshop, env));
+        }
+    }
+
+    /**
+     * Does what a player in the workshop asked for.
+     */
+    private boolean act(User user, WorkshopManager manager, List<String> words) {
+        String action = words.get(0);
         if (SHOW.equals(action) && words.size() == 1) {
             return show(user, manager);
         }

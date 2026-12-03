@@ -558,11 +558,6 @@ public class NewAreaListener implements Listener {
     }
 
     /**
-     * Handles island creation event and sets up structures for the new island.
-     * 
-     * @param event IslandCreatedEvent
-     */
-    /**
      * A box of an area that starts off to one side of its land has its protected space
      * centred there. This is done before the blueprint is pasted, because the blueprint
      * goes where the protected space is centred.
@@ -597,6 +592,11 @@ public class NewAreaListener implements Listener {
         }
     }
 
+    /**
+     * Handles island creation event and sets up structures for the new island.
+     * 
+     * @param event IslandCreatedEvent
+     */
     @EventHandler(priority = EventPriority.NORMAL, ignoreCancelled = true)
     public void onIslandCreated(IslandCreatedEvent event) {
         setUpIsland(event.getIsland());

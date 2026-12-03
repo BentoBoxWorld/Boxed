@@ -413,17 +413,39 @@ public class Workshop {
         config.save(file);
     }
 
-    @Nullable
+    /**
+     * @return three whole numbers from text like 1,2,3, or nothing if the text is not that
+     */
     private static int[] xyz(@Nullable String text) {
         String[] parts = text == null ? new String[0] : text.split(",");
         if (parts.length != 3) {
-            return null;
+            return new int[0];
         }
         try {
             return new int[] { Integer.parseInt(parts[0].trim()), Integer.parseInt(parts[1].trim()),
                     Integer.parseInt(parts[2].trim()) };
         } catch (NumberFormatException _) {
-            return null;
+            return new int[0];
+        }
+    }
+
+    private void loadStarters(@Nullable ConfigurationSection started) {
+        if (started == null) {
+            return;
+        }
+        for (String key : started.getKeys(false)) {
+            ConfigurationSection s = started.getConfigurationSection(key);
+            Environment env = Enums.getIfPresent(Environment.class, key.toUpperCase(Locale.ENGLISH)).orNull();
+            if (s == null || env == null) {
+                continue;
+            }
+            int[] at = xyz(s.getString("at"));
+            int[] chestAt = xyz(s.getString("chest-at"));
+            if (at.length == 3 && chestAt.length == 3) {
+                setStarter(env, new Starter(at[0], at[1], at[2], s.getString("facing", "NORTH"), s.getBoolean("simple"),
+                        s.getBoolean("chest"), chestAt[0], chestAt[1], chestAt[2],
+                        List.copyOf(s.getStringList("kit"))));
+            }
         }
     }
 
@@ -454,20 +476,7 @@ public class Workshop {
             }
         }
         workshop.made.addAll(config.getStringList(MADE_KEY));
-        ConfigurationSection started = config.getConfigurationSection(STARTERS_KEY);
-        if (started != null) {
-            for (String key : started.getKeys(false)) {
-                ConfigurationSection s = started.getConfigurationSection(key);
-                int[] at = xyz(s == null ? null : s.getString("at"));
-                int[] chestAt = xyz(s == null ? null : s.getString("chest-at"));
-                Environment env = Enums.getIfPresent(Environment.class, key.toUpperCase(Locale.ENGLISH)).orNull();
-                if (at != null && chestAt != null && env != null) {
-                    workshop.setStarter(env, new Starter(at[0], at[1], at[2], s.getString("facing", "NORTH"),
-                            s.getBoolean("simple"), s.getBoolean("chest"), chestAt[0], chestAt[1], chestAt[2],
-                            List.copyOf(s.getStringList("kit"))));
-                }
-            }
-        }
+        workshop.loadStarters(config.getConfigurationSection(STARTERS_KEY));
         ConfigurationSection chosen = config.getConfigurationSection(BLUEPRINTS_KEY);
         if (chosen != null) {
             for (String key : chosen.getKeys(false)) {

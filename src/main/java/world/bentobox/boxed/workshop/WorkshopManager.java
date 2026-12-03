@@ -1338,6 +1338,9 @@ public class WorkshopManager {
      * @return block x, height and block z
      */
     public int[] origin(Environment env) {
+        if (workshop == null) {
+            return new int[] { 0, addon.getSettings().getIslandHeight(), 0 };
+        }
         BoxStart start = getBoxStart();
         int[] centre = workshop.getCentre(env);
         if (start != null) {
@@ -1368,17 +1371,23 @@ public class WorkshopManager {
             return made && overWorld != null ? new BoxStart(0, boxHeight(new BoxHeight(addon), overWorld), 0) : null;
         }
         int[] centre = workshop.getCentre(Environment.NORMAL);
-        int y = first.y();
-        if (!first.simple()) {
-            // A blueprint someone built is pasted so that its spawn sign is at the player's feet
-            String name = getBlueprintName(Environment.NORMAL);
-            Blueprint bp = name == null ? null : new BoxHeight(addon).getBlueprint(name);
-            Vector sign = bp == null ? null : BoxHeight.getSpawnSign(bp);
-            if (sign != null) {
-                y -= sign.getBlockY() - (bp.getBedrock() == null ? 0 : bp.getBedrock().getBlockY());
-            }
-        }
+        // A blueprint someone built is pasted so that its spawn sign is at the player's feet
+        int y = first.simple() ? first.y() : first.y() - signAboveBedrock();
         return new BoxStart(first.x() - centre[0], y, first.z() - centre[1]);
+    }
+
+    /**
+     * @return how far the spawn sign of the overworld blueprint is above its bedrock, or 0
+     *         if it has no sign
+     */
+    private int signAboveBedrock() {
+        String name = getBlueprintName(Environment.NORMAL);
+        Blueprint bp = name == null ? null : new BoxHeight(addon).getBlueprint(name);
+        Vector sign = bp == null ? null : BoxHeight.getSpawnSign(bp);
+        if (sign == null) {
+            return 0;
+        }
+        return sign.getBlockY() - (bp.getBedrock() == null ? 0 : bp.getBedrock().getBlockY());
     }
 
     /**
