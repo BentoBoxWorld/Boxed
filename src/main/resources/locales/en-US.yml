@@ -631,7 +631,7 @@ boxed:
           fills: '&a The box can grow to fill its land (size [max]).'
           stops: '&c The box stops growing at size [size] of [max]: it runs out of things to earn.'
           lack:
-            biome: '&7 [number] advancements need a biome the land does not have. See &b /[label] areas biome'
+            biome: '&7 [number] advancements need a biome the land does not have. See &b /[label] areas biome auto'
             structure: '&7 [number] advancements need a structure that is not there. See &b /[label] areas structures auto'
             mob: '&7 [number] advancements need a mob that nothing here brings. Biomes and structures bring mobs.'
             block: '&7 [number] advancements need a block the land does not have.'
@@ -647,7 +647,7 @@ boxed:
           unknown-style: '&c There is no biome style with that name. Styles: &e [styles]'
           started: '&a Started work on an area with seed &e [seed] &a and the &e [style] &a biome style.'
           status: '&a The workshop is open. Seed &e [seed]&a, biome style &e [style]&a, started from area &e [area]'
-          steps: '&7 1. &b /[label] areas spots &7 pick a place. 2. &b areas check &7 see what is missing. 3. &b areas biome &7 and &b areas structures auto &7 add it. 4. &b areas make <name> &7 save it as an area. The workshop stays open for another place.'
+          steps: '&7 1. &b /[label] areas spots &7 pick a place. 2. &b areas check &7 see what is missing. 3. &b areas biome auto &7 and &b areas structures auto &7 add it. 4. &b areas make <name> &7 save it as an area. The workshop stays open for another place.'
           ready: '&a The world is ready.'
           welcome: '&a You are in the area workshop, in creative mode. Places to start a box are being looked for. Press &b F &a(swap hands) for the workshop menu at any time.'
           failed: '&c That did not work. See the console for the reason.'
@@ -666,6 +666,9 @@ boxed:
             cancel: Cancel
             status-title: Area workshop
             status-body: 'Seed: [seed]. Place picked: [xyz]. Areas saved from here: [areas]'
+            status-here-normal: 'You are working on the overworld. Places, Biomes and Structures act on the overworld.'
+            status-here-nether: 'You are working on the Nether. Places, Biomes and Structures act on the Nether.'
+            status-here-the_end: 'You are working on the End. It starts on its main island and keeps its own biomes, so only Structures applies here.'
             status-steps: '1. Places: pick where every box starts. 2. Check: see how far a box can grow and what is missing. 3. Biomes and Structures: add what is missing, then check again. 4. Save as an area: give it a name and players can use it. The workshop stays open, so you can pick another place in this seed and save that too.'
             go-overworld: Go to the overworld
             go-nether: Go to the Nether
@@ -683,6 +686,7 @@ boxed:
           description: show the places found for the middle of the box, or pick one
           parameters: '[nether] [number | border]'
           no-nether: '&c The workshop has no Nether.'
+          end: '&c The End has one place to start, its main island, so there is nothing to pick here. Go to the overworld or the Nether to pick a place there.'
           looking-nether: '&a Still looking for fortresses in the Nether. You will be told when the search has finished.'
           nether-finished: '&a The search of the Nether has finished: [number] places. Click here to see them, or press &b F &a(swap hands) for the workshop menu.[run_command: /[label] areas spots nether][hover: Show the places found in the Nether]'
           selected-nether: '&a Place [number] at &e [xyz] &a is now the middle of the box in the Nether. &7 [description]'
@@ -716,7 +720,21 @@ boxed:
             close: Close
         biome:
           description: show the biomes of the box being worked on, or put a patch of biome on the land
-          parameters: '[add <biome> [radius] [x z] | remove <number>]'
+          parameters: '[auto [radius] [all | biome ...] | add <biome> [radius] [x z] | remove <number | all>]'
+          auto:
+            nothing: '&c No biomes were chosen.'
+            started: '&a Finding room for [number] biomes and making the land under each again. This takes a minute or so, and anything built there will go...'
+            progress: '&a Making the land again: [number] of [total] patches'
+            done: '&a Added [number] patches of biome, each [radius] blocks from its middle to its edge: &e [description]'
+            left: '&c There was no room for [number]: &e [description]&c. Ask for smaller patches, or take structures away first.'
+            next: '&a See what a box can do now with &b /[label] areas check&a. To take every patch away again, type &b /[label] areas biome remove all'
+            dialog:
+              title: Add biomes
+              body: 'The box lacks [number] biomes that mobs or advancements need. Untick any you do not want. Each one becomes a round patch of land, as near the middle as there is room, and the land under it is made again: water biomes go on water and mountain biomes on high ground where they can. The start of the box and any structures are left alone. If they do not all fit, the patches are made smaller, and the ones at the end of this list are left out first.'
+              size: Patch size (middle to edge)
+              label: '[biome] &7 [description]'
+              add: Add them
+              cancel: Cancel
           busy: '&c The land is being worked on. Wait for it to finish.'
           looking: '&a Looking at the biomes of the box. This takes a minute the first time, while the land is made...'
           progress: '&a Looking at the biomes: [number]%'
@@ -725,12 +743,14 @@ boxed:
           missing: '&a Not in the box, and what each is wanted for:'
           missing-entry: '&e [biome] &7 - [description]'
           nothing-missing: '&a The box has every biome the advancements want.'
-          how: '&a To add one, stand where it should go and type &b /[label] areas biome add <biome> [radius]'
+          how: '&a To add them all, type &b /[label] areas biome auto&a. To add one, stand where it should go and type &b /[label] areas biome add <biome> [radius]'
           patch: '&a Patch [number]: &e [biome]&a, [radius] blocks around [xyz]'
           unknown-biome: '&c There is no biome with that name in this dimension.'
           where: '&c Stand in the workshop where the patch should go, or give x and z.'
           adding: '&a Putting &e [biome] &a within [radius] blocks of [xyz]. The land there is being made again, so anything built on it will go...'
           removing: '&a Taking away patch [number]. The land there is being made again...'
+          end: '&c The biomes of the End cannot be changed. Go to the overworld or the Nether to add biomes there.'
+          removing-all: '&a Taking away [number] patches. The land under each is being made again...'
           no-patch: '&c There is no patch with that number.'
           done: '&a Done: [number] blocks changed. &b /[label] areas biome &a shows what the box has now.'
         structures:
@@ -754,7 +774,9 @@ boxed:
               refused: 'the game would not build it there'
             dialog:
               title: 'Place structures automatically'
-              body: 'Slide to choose how many of each to add. <red>Red</red>: an advancement needs it. <green>Green</green>: it helps. <gray>Grey</gray>: no effect on score. A number in brackets is how many are there already.'
+              title-nether: 'Place Nether structures automatically'
+              title-end: 'Place End structures automatically'
+              body: 'Slide to choose how many of each to add. <red>Red</red>: an advancement needs it. <green>Green</green>: it helps. <gray>Grey</gray>: no effect on score. A number in brackets is how many are there already. Only structures of the dimension you are standing in are listed: go to the Nether or the End for theirs.'
               label-essential: '<red>[group]'
               label-optional: '<green>[group]'
               label-none: '<gray>[group]'

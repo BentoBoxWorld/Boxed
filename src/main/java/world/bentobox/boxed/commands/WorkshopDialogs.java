@@ -8,6 +8,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.function.Consumer;
 import java.util.function.IntConsumer;
+import java.util.function.ObjIntConsumer;
 
 import org.bukkit.Bukkit;
 import org.bukkit.World.Environment;
@@ -30,6 +31,7 @@ import world.bentobox.bentobox.util.Util;
 import world.bentobox.boxed.Boxed;
 import world.bentobox.boxed.areas.Area;
 import world.bentobox.boxed.workshop.AreaMaker;
+import world.bentobox.boxed.workshop.BiomePlan;
 import world.bentobox.boxed.workshop.BiomeStyles;
 import world.bentobox.boxed.workshop.Workshop;
 
@@ -46,7 +48,11 @@ final class WorkshopDialogs {
     private static final String MAKE = "boxed.commands.boxadmin.areas.make.dialog.";
     private static final String AUTO = "boxed.commands.boxadmin.areas.structures.auto.dialog.";
     private static final float AUTO_MOST = 10F;
+    private static final String BIOMES = "boxed.commands.boxadmin.areas.biome.auto.dialog.";
+    private static final String SIZE = "size";
+    private static final int REASONS_SHOWN = 2;
     private static final String NAME = "name";
+    private static final String TITLE = "title";
     private static final String CANCEL = "cancel";
     private static final String CHECK = "check";
     private static final String BORDER = "border";
@@ -118,7 +124,7 @@ final class WorkshopDialogs {
             body = "body-looking";
         }
         DialogBase base = DialogBase
-                .builder(user.getTranslationAsComponent(SPOTS + (nether ? "title-nether" : "title"), NO_VARIABLES))
+                .builder(user.getTranslationAsComponent(SPOTS + (nether ? "title-nether" : TITLE), NO_VARIABLES))
                 .canCloseWithEscape(true)
                 .body(List.of(DialogBody.plainMessage(user.getTranslationAsComponent(SPOTS + body,
                         TextVariables.NUMBER, String.valueOf(waiting)))))
@@ -134,10 +140,17 @@ final class WorkshopDialogs {
      * @param plugin plugin to schedule with
      * @param user a player
      * @param offers what can be placed
+     * @param env the dimension they belong in, or null if they are of every dimension
      * @param go what to do with how many of each were asked for
      */
-    static void showAuto(Plugin plugin, User user, List<AdminAreasStructuresCommand.Offer> offers,
+    static void showAuto(Plugin plugin, User user, List<AdminAreasStructuresCommand.Offer> offers, Environment env,
             Consumer<Map<String, Integer>> go) {
+        String title = TITLE;
+        if (env == Environment.NETHER) {
+            title = "title-nether";
+        } else if (env == Environment.THE_END) {
+            title = "title-end";
+        }
         List<DialogInput> inputs = new ArrayList<>();
         for (AdminAreasStructuresCommand.Offer offer : offers) {
             String importance = offer.rating().importance().name().toLowerCase(Locale.ENGLISH);
@@ -150,7 +163,7 @@ final class WorkshopDialogs {
             inputs.add(DialogInput.numberRange(key(offer.group()), label, 0F, AUTO_MOST).step(1F).initial(0F)
                     .width(220).build());
         }
-        DialogBase base = DialogBase.builder(user.getTranslationAsComponent(AUTO + "title", NO_VARIABLES))
+        DialogBase base = DialogBase.builder(user.getTranslationAsComponent(AUTO + title, NO_VARIABLES))
                 .canCloseWithEscape(true)
                 .body(List.of(DialogBody.plainMessage(user.getTranslationAsComponent(AUTO + "body", NO_VARIABLES))))
                 .inputs(inputs).build();
@@ -165,6 +178,40 @@ final class WorkshopDialogs {
                     }
                     go.accept(wanted);
                 }), ActionButton.builder(user.getTranslationAsComponent(AUTO + CANCEL, NO_VARIABLES)).build()))));
+    }
+
+    /**
+     * Offers the biomes the box lacks, each with a tick box, and a slider for how big the
+     * patches are to be.
+     * @param plugin plugin to schedule with
+     * @param user a player
+     * @param picks the biomes, the ones that matter most first
+     * @param go what to do with the biomes that stay ticked and the size
+     */
+    static void showBiomes(Plugin plugin, User user, List<BiomePlan.Pick> picks, ObjIntConsumer<List<String>> go) {
+        List<DialogInput> inputs = new ArrayList<>();
+        inputs.add(DialogInput.numberRange(SIZE, user.getTranslationAsComponent(BIOMES + SIZE, NO_VARIABLES),
+                BiomePlan.SMALLEST, 96F).step(8F).initial((float) BiomePlan.USUAL).width(220).build());
+        for (BiomePlan.Pick pick : picks) {
+            // What it is wanted for, without the tab an advancement is on, and not all of a long list
+            List<String> reasons = pick.reasons().stream().map(r -> r.substring(r.lastIndexOf('/') + 1)).toList();
+            String why = String.join(", ", reasons.subList(0, Math.min(REASONS_SHOWN, reasons.size())))
+                    + (reasons.size() > REASONS_SHOWN ? " +" + (reasons.size() - REASONS_SHOWN) : "");
+            inputs.add(DialogInput.bool(key(pick.biome()), user.getTranslationAsComponent(BIOMES + "label", "[biome]",
+                    Util.prettifyText(pick.biome()), TextVariables.DESCRIPTION, why)).initial(true).build());
+        }
+        DialogBase base = DialogBase.builder(user.getTranslationAsComponent(BIOMES + TITLE, NO_VARIABLES))
+                .canCloseWithEscape(true)
+                .body(List.of(DialogBody.plainMessage(user.getTranslationAsComponent(BIOMES + "body",
+                        TextVariables.NUMBER, String.valueOf(picks.size())))))
+                .inputs(inputs).build();
+        user.getPlayer().showDialog(Dialog.create(b -> b.empty().base(base).type(DialogType.confirmation(
+                button(plugin, user.getTranslationAsComponent(BIOMES + "add", NO_VARIABLES), null, view -> {
+                    Float size = view.getFloat(SIZE);
+                    go.accept(picks.stream().map(BiomePlan.Pick::biome)
+                            .filter(biome -> !Boolean.FALSE.equals(view.getBoolean(key(biome)))).toList(),
+                            size == null ? BiomePlan.USUAL : Math.round(size));
+                }), ActionButton.builder(user.getTranslationAsComponent(BIOMES + CANCEL, NO_VARIABLES)).build()))));
     }
 
     /**
@@ -263,9 +310,18 @@ final class WorkshopDialogs {
         if (addon.getWorkshop().hasDimension(Environment.THE_END)) {
             buttons.add(button(user, "go-end", view -> command.go(user, Environment.THE_END)));
         }
-        buttons.add(runs(user, "places", "spots"));
+        // The buttons work on the dimension the player is in. The End has one place to
+        // start and its biomes are its own, so it has neither of those buttons.
+        Environment here = addon.getWorkshop().isWorkshopWorld(user.getWorld()) ? user.getWorld().getEnvironment()
+                : Environment.NORMAL;
+        boolean end = here == Environment.THE_END;
+        if (!end) {
+            buttons.add(runs(user, "places", "spots"));
+        }
         buttons.add(runs(user, CHECK, CHECK));
-        buttons.add(runs(user, "biomes", "biome"));
+        if (!end) {
+            buttons.add(runs(user, "biomes", "biome auto"));
+        }
         buttons.add(runs(user, "structures", "structures auto"));
         buttons.add(runs(user, "save", "make"));
         buttons.add(button(user, "discard", view -> showDiscard(user)));
@@ -274,6 +330,7 @@ final class WorkshopDialogs {
         body.add(DialogBody.plainMessage(text(user, "status-body", "[seed]", String.valueOf(workshop.getSeed()),
                 TextVariables.XYZ, workshop.hasCentre(Environment.NORMAL) ? centre[0] + "," + centre[1] : "-",
                 "[areas]", workshop.getMade().isEmpty() ? "-" : String.join(", ", workshop.getMade()))));
+        body.add(DialogBody.plainMessage(text(user, "status-here-" + here.name().toLowerCase(Locale.ENGLISH))));
         body.add(DialogBody.plainMessage(text(user, "status-steps")));
         DialogBase base = DialogBase.builder(text(user, "status-title")).canCloseWithEscape(true).body(body).build();
         user.getPlayer().showDialog(Dialog.create(b -> b.empty().base(base)

@@ -43,7 +43,42 @@ public record BiomeReport(Map<String, Integer> present, List<Missing> missing) {
                 .sorted(Map.Entry.<String, Integer>comparingByValue().thenComparing(Map.Entry.comparingByKey()))
                 .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue, (a, b) -> a, LinkedHashMap::new));
 
-        // What is wanted and not there, and the reasons it is wanted
+        Map<String, List<String>> wanted = wanted(survey, requirements, kind);
+        // Biomes wanted for exactly the same reasons are listed together
+        Map<List<String>, List<String>> byReason = new LinkedHashMap<>();
+        wanted.forEach((names, reasons) -> byReason.computeIfAbsent(reasons, k -> new ArrayList<>())
+                .add(names.replace("|", " or ")));
+        List<Missing> missing = new ArrayList<>();
+        byReason.forEach((reasons, names) -> missing.add(new Missing(names, reasons)));
+        missing.sort(Comparator.comparingInt(m -> m.biomes().size()));
+        return new BiomeReport(present, missing);
+    }
+
+    /**
+     * Biomes that are wanted and not in the box.
+     * @param names the biomes, separated by |. Any one of them will do, and a name can have * in it.
+     * @param reasons the mobs they bring or the advancements that ask for them
+     */
+    public record Want(String names, List<String> reasons) {
+    }
+
+    /**
+     * @param survey a survey that has the biomes of the land
+     * @param requirements what the advancements need
+     * @param nether true for the Nether, false for the overworld
+     * @return what is wanted and not there, in the order the requirements have it
+     */
+    public static List<Want> wants(LandSurvey survey, Requirements requirements, boolean nether) {
+        List<Want> list = new ArrayList<>();
+        wanted(survey, requirements, nether ? Kind.NETHER_BIOME : Kind.BIOME)
+                .forEach((names, reasons) -> list.add(new Want(names, List.copyOf(reasons))));
+        return list;
+    }
+
+    /**
+     * @return what is wanted and not there, and the reasons it is wanted
+     */
+    private static Map<String, List<String>> wanted(LandSurvey survey, Requirements requirements, Kind kind) {
         Map<String, List<String>> wanted = new LinkedHashMap<>();
         for (Provides rule : requirements.getProvides()) {
             if (rule.fromKind() == kind && survey.sizeNeeded(kind, rule.fromNames(), 1) < 0) {
@@ -58,14 +93,7 @@ public record BiomeReport(Map<String, Integer> present, List<Missing> missing) {
                 }
             }
         }
-        // Biomes wanted for exactly the same reasons are listed together
-        Map<List<String>, List<String>> byReason = new LinkedHashMap<>();
-        wanted.forEach((names, reasons) -> byReason.computeIfAbsent(reasons, k -> new ArrayList<>())
-                .add(names.replace("|", " or ")));
-        List<Missing> missing = new ArrayList<>();
-        byReason.forEach((reasons, names) -> missing.add(new Missing(names, reasons)));
-        missing.sort(Comparator.comparingInt(m -> m.biomes().size()));
-        return new BiomeReport(present, missing);
+        return wanted;
     }
 
     private static void add(Map<String, List<String>> wanted, String names, String reason) {
