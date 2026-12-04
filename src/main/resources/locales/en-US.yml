@@ -677,6 +677,7 @@ boxed:
             check: 2. Check this place
             biomes: 3. Biomes
             structures: 3. Structures
+            start: 3. Start here
             blueprint: 3. Starter blueprint
             save: 4. Save as an area
             discard: Close the workshop
@@ -685,7 +686,10 @@ boxed:
             discard-body: 'The temporary worlds are removed, with anything in them that was not saved as an area. Areas saved from here are kept: [areas]'
         spots:
           description: show the places found for the middle of the box, or pick one
-          parameters: '[nether] [number | border]'
+          parameters: '[nether] [number | here | <x> <z> | border]'
+          not-here: '&c Stand in the workshop where the middle of the box should be, or give x and z.'
+          moved: '&a The middle of the box is now &e [xyz]&a. Run &b /[label] areas check &a to see what a box can do here.'
+          moved-nether: '&a The middle of the box in the Nether is now &e [xyz]&a. Run &b /[label] areas check &a to see what a box can do here.'
           no-nether: '&c The workshop has no Nether.'
           end: '&c The End has one place to start, its main island, so there is nothing to pick here. Go to the overworld or the Nether to pick a place there.'
           looking-nether: '&a Still looking for fortresses in the Nether. You will be told when the search has finished.'
@@ -718,6 +722,8 @@ boxed:
             button-picked: '> [number]: [rating] ([xyz]) <'
             tooltip: '[biome]. [description]'
             border: Show or hide the border
+            here: Use where I stand
+            here-tooltip: Makes the place you are standing the middle of the box, whatever the search found
             close: Close
         biome:
           description: show the biomes of the box being worked on, or put a patch of biome on the land
@@ -754,6 +760,31 @@ boxed:
           removing-all: '&a Taking away [number] patches. The land under each is being made again...'
           no-patch: '&c There is no patch with that number.'
           done: '&a Done: [number] blocks changed. &b /[label] areas biome &a shows what the box has now.'
+        start:
+          description: make the place you stand the place new boxes start, with a simple starter
+          parameters: '[here [nochest] [nofill] | only | show | clear]'
+          status: '&a New boxes start [description].'
+          in-the-middle: in the middle of the box, with the blueprint of the area
+          at-simple: 'at [xyz], with a starter made on the spot'
+          at-blueprint: 'at [xyz], with the blueprint of the area'
+          not-here: '&c Stand in the workshop where new boxes should start.'
+          outside: '&c That is outside the land of the box. Pick a place for the middle first, and stand inside the border.'
+          made: '&a New boxes start at &e [xyz]&a, facing the way you face, with nothing else. It is written to the area when you save.'
+          made-chest: '&a New boxes start at &e [xyz]&a, facing the way you face, with a chest in front that holds: &e [description]&a. It is written to the area when you save.'
+          made-only: '&a New boxes start at &e [xyz] &a with the blueprint of the area. Its bedrock goes here, and the height is set so that its spawn sign is level with your feet.'
+          empty: nothing
+          shown: '&a The starter is shown as blocks only you can see. Nothing has changed in the land. &7 The sign marks where the player stands and is not there in a box.'
+          cleared: '&a New boxes start in the middle again, with the blueprint of the area.'
+          dialog:
+            title: Start here
+            body: 'New boxes start [description]. Stand where a player should first appear and face the way they should look, then click Start here. A box grows from this place, and it does not have to be the middle of the land: move off a little for a better view, or start in a corner. The player gets nothing but the land, unless you tick the chest. In the Nether and the End this sets where a player arrives.'
+            chest: A welcome chest in front of the player
+            fill: 'Fill it (the welcome book, and a sapling if no tree is near)'
+            go: Start here
+            only: Start here with the blueprint of the area
+            only-tooltip: Keeps the blueprint someone built and only moves where it goes
+            clear: Start in the middle again
+            cancel: Close
         blueprint:
           description: choose the blueprint new boxes of the area being worked on are given, or show it
           parameters: '[name | show | default]'

@@ -45,6 +45,10 @@ public class AreaManager {
      * Where an area's Nether patches of biome are kept in areas.yml
      */
     public static final String NETHER_PATCHES = "nether-patches";
+    /**
+     * Where an area's starting place is kept in areas.yml
+     */
+    public static final String START = "start";
 
     private final File gridFile;
     private final YamlConfiguration grid;
@@ -53,6 +57,7 @@ public class AreaManager {
     private final Map<Integer, Map<Environment, Template>> templates = new ConcurrentHashMap<>();
     private final Set<String> pending = ConcurrentHashMap.newKeySet();
     private final Map<String, Map<Environment, List<BiomePatch>>> patchesByArea = new ConcurrentHashMap<>();
+    private final Map<String, BoxStart> starts = new ConcurrentHashMap<>();
     private final java.util.function.Consumer<String> errorLog;
     private Area defaultArea;
 
@@ -92,6 +97,7 @@ public class AreaManager {
                     netherCentre[1], endCentre[0], endCentre[1]);
             areas.put(id, area);
             areaByRow.put(area.row(), area);
+            setStart(id, BoxStart.parse(s.getString(START)));
             setPatches(id, Environment.NORMAL, readPatches(s, PATCHES));
             setPatches(id, Environment.NETHER, readPatches(s, NETHER_PATCHES));
         }
@@ -253,6 +259,28 @@ public class AreaManager {
 
     private static List<BiomePatch> readPatches(ConfigurationSection s, String key) {
         return s.getStringList(key).stream().map(BiomePatch::parse).filter(Objects::nonNull).toList();
+    }
+
+    /**
+     * @param id name of an area
+     * @return where a new box of the area starts, or null if it starts in the middle at the
+     *         height its blueprint and its land give
+     */
+    @Nullable
+    public BoxStart getStart(String id) {
+        return starts.get(id);
+    }
+
+    /**
+     * @param id name of an area
+     * @param start where a new box of the area starts, or null for the middle
+     */
+    public void setStart(String id, @Nullable BoxStart start) {
+        if (start == null) {
+            starts.remove(id);
+        } else {
+            starts.put(id, start);
+        }
     }
 
     /**

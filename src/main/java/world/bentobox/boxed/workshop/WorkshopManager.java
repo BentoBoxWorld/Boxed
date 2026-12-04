@@ -51,6 +51,7 @@ import world.bentobox.boxed.reach.FortressFinder;
 import world.bentobox.boxed.reach.FortressSpot;
 import world.bentobox.boxed.reach.LandSurvey;
 import world.bentobox.boxed.areas.BoxHeight;
+import world.bentobox.boxed.areas.BoxStart;
 import world.bentobox.boxed.reach.StarterBounty;
 import world.bentobox.boxed.reach.SpotFinder;
 import world.bentobox.boxed.reach.SpotFinder.Candidate;
@@ -116,6 +117,8 @@ public class WorkshopManager {
      * Start of the name of a world that land is generated in to be copied, and then thrown away
      */
     private static final String SCRATCH = "_tmp_";
+    private static final int WOOD_REACH = 6;
+    private static final int WOOD_HEIGHT = 24;
     private static final String CANNOT_CHANGE = "The workshop cannot be changed now";
     /**
      * Section of a structures file that lists whole structures, and the one for their monsters
@@ -1254,6 +1257,11 @@ public class WorkshopManager {
     public void setBlueprint(Environment env, @Nullable String name) {
         if (workshop != null) {
             workshop.setBlueprint(env, name);
+            Workshop.Starter starter = workshop.getStarter(env);
+            if (name != null && starter != null && starter.simple()) {
+                // The box still starts there, with the blueprint instead of the simple starter
+                workshop.setStarter(env, starter.withBlueprint());
+            }
             save();
         }
     }
@@ -1268,25 +1276,22 @@ public class WorkshopManager {
     public int showBlueprint(Player player) {
         World world = player.getWorld();
         Environment env = world.getEnvironment();
-        World overWorld = worlds.get(Environment.NORMAL);
-        if (workshop == null || !isWorkshopWorld(world) || !workshop.hasCentre(env) || overWorld == null) {
+        if (workshop == null || !isWorkshopWorld(world) || !hasMiddle(env) || getWorld(Environment.NORMAL) == null) {
             return -1;
         }
-        BoxHeight heights = new BoxHeight(addon);
-        String name = getBlueprintName(env);
-        Blueprint bp = name == null ? null : heights.getBlueprint(name);
+        Blueprint bp = getBlueprint(env, "preview");
         if (bp == null) {
             return -1;
         }
-        int[] centre = workshop.getCentre(env);
+        int[] origin = origin(env);
         Vector bedrock = bp.getBedrock() == null ? new Vector(0, 0, 0) : bp.getBedrock();
-        int y = boxHeight(heights, overWorld);
         Map<io.papermc.paper.math.Position, BlockData> ghost = new HashMap<>();
         for (Map<Vector, BlueprintBlock> blocks : List.of(nullToEmpty(bp.getBlocks()), nullToEmpty(bp.getAttached()))) {
             blocks.forEach((at, block) -> {
                 try {
-                    ghost.put(io.papermc.paper.math.Position.block(centre[0] + at.getBlockX() - bedrock.getBlockX(),
-                            y + at.getBlockY() - bedrock.getBlockY(), centre[1] + at.getBlockZ() - bedrock.getBlockZ()),
+                    ghost.put(io.papermc.paper.math.Position.block(origin[0] + at.getBlockX() - bedrock.getBlockX(),
+                            origin[1] + at.getBlockY() - bedrock.getBlockY(),
+                            origin[2] + at.getBlockZ() - bedrock.getBlockZ()),
                             Bukkit.createBlockData(block.getBlockData()));
                 } catch (IllegalArgumentException _) {
                     // A block this version of the game does not have
@@ -1295,6 +1300,206 @@ public class WorkshopManager {
         }
         player.sendMultiBlockChange(ghost);
         return ghost.size();
+    }
+
+    /**
+     * The End always has a middle: its main island.
+     */
+    private boolean hasMiddle(Environment env) {
+        return env == Environment.THE_END || workshop.hasCentre(env);
+    }
+
+    /**
+     * Gets the blueprint a new box of the area being worked on is given in a dimension.
+     * @param env dimension
+     * @param name the name to give a starter that is made on the spot
+     * @return the simple starter if one was made there, or else the blueprint chosen for the
+     *         area. Null if there is none.
+     */
+    @Nullable
+    public Blueprint getBlueprint(Environment env, String name) {
+        if (workshop == null) {
+            return null;
+        }
+        Workshop.Starter starter = workshop.getStarter(env);
+        if (starter != null && starter.simple()) {
+            int[] origin = origin(env);
+            return StarterMaker.build(name, starter, origin[0], origin[1], origin[2]);
+        }
+        String chosen = getBlueprintName(env);
+        return chosen == null ? null : new BoxHeight(addon).getBlueprint(chosen);
+    }
+
+    /**
+     * Works out where a new box's blueprint is pasted, in the blocks of a workshop world.
+     * A box has one such place: the same x and z from the middle and the same height in
+     * every dimension, set by where the box starts in the overworld.
+     * @param env dimension
+     * @return block x, height and block z
+     */
+    public int[] origin(Environment env) {
+        if (workshop == null) {
+            return new int[] { 0, addon.getSettings().getIslandHeight(), 0 };
+        }
+        BoxStart start = getBoxStart();
+        int[] centre = workshop.getCentre(env);
+        if (start != null) {
+            return new int[] { centre[0] + start.dx(), start.y(), centre[1] + start.dz() };
+        }
+        World overWorld = getWorld(Environment.NORMAL);
+        return new int[] { centre[0], overWorld == null ? addon.getSettings().getIslandHeight()
+                : boxHeight(new BoxHeight(addon), overWorld), centre[1] };
+    }
+
+    /**
+     * @return where a new box of the area being worked on starts, measured from the middle
+     *         of its land, or null if nothing has been said about it, in which case it starts
+     *         in the middle at the height its blueprint and its land give
+     */
+    @Nullable
+    public BoxStart getBoxStart() {
+        if (workshop == null) {
+            return null;
+        }
+        Workshop.Starter first = workshop.getStarter(Environment.NORMAL);
+        boolean made = List.of(Environment.NETHER, Environment.THE_END).stream().map(workshop::getStarter)
+                .anyMatch(s -> s != null && s.simple());
+        World overWorld = getWorld(Environment.NORMAL);
+        if (first == null) {
+            // A starter made in another dimension is measured from the box's height, so the
+            // height has to be fixed
+            return made && overWorld != null ? new BoxStart(0, boxHeight(new BoxHeight(addon), overWorld), 0) : null;
+        }
+        int[] centre = workshop.getCentre(Environment.NORMAL);
+        // A blueprint someone built is pasted so that its spawn sign is at the player's feet
+        int y = first.simple() ? first.y() : first.y() - signAboveBedrock();
+        return new BoxStart(first.x() - centre[0], y, first.z() - centre[1]);
+    }
+
+    /**
+     * @return how far the spawn sign of the overworld blueprint is above its bedrock, or 0
+     *         if it has no sign
+     */
+    private int signAboveBedrock() {
+        String name = getBlueprintName(Environment.NORMAL);
+        Blueprint bp = name == null ? null : new BoxHeight(addon).getBlueprint(name);
+        Vector sign = bp == null ? null : BoxHeight.getSpawnSign(bp);
+        if (sign == null) {
+            return 0;
+        }
+        return sign.getBlockY() - (bp.getBedrock() == null ? 0 : bp.getBedrock().getBlockY());
+    }
+
+    /**
+     * Makes the place a player stands the middle of every box in the dimension they are in.
+     * @param player a player in a workshop world
+     * @param env dimension
+     * @param x block x
+     * @param z block z
+     */
+    public void setCentre(@Nullable Player player, Environment env, int x, int z) {
+        if (workshop == null || closing) {
+            return;
+        }
+        workshop.setCentre(env, x, z);
+        // A start that is no longer in the box cannot be kept
+        Workshop.Starter starter = workshop.getStarter(env);
+        if (starter != null && !isInBox(env, starter.x(), starter.z())) {
+            workshop.setStarter(env, null);
+        }
+        save();
+        if (player != null && player.getWorld().equals(worlds.get(env))) {
+            showCentre(player, true);
+        }
+    }
+
+    /**
+     * @param env dimension
+     * @param x block x in the workshop world
+     * @param z block z
+     * @return true if the block is in the land of the box
+     */
+    public boolean isInBox(Environment env, int x, int z) {
+        if (workshop == null || !hasMiddle(env)) {
+            return false;
+        }
+        int[] centre = workshop.getCentre(env);
+        int distance = addon.getSettings().getIslandDistance();
+        return Math.abs(x - centre[0]) < distance && Math.abs(z - centre[1]) < distance;
+    }
+
+    /**
+     * Makes the place a player stands the place a new box starts, in the dimension they are in.
+     * @param player a player in a workshop world, standing in the land of the box
+     * @param simple true to give new boxes a starter made on the spot, false to keep the
+     *               blueprint chosen for the area and only start here
+     * @param chest true to put a chest in front of the player. Only for a simple starter.
+     * @param fill true to put the welcome book in the chest, and the means to grow a tree if
+     *             the land has none nearby
+     * @return the start, or null if the player is not in the land of the box
+     */
+    public Workshop.@Nullable Starter makeStart(Player player, boolean simple, boolean chest, boolean fill) {
+        World world = player.getWorld();
+        Environment env = world.getEnvironment();
+        Location at = player.getLocation();
+        int x = at.getBlockX();
+        int y = at.getBlockY();
+        int z = at.getBlockZ();
+        if (workshop == null || closing || !isWorkshopWorld(world) || !isInBox(env, x, z)) {
+            return null;
+        }
+        String facing = StarterMaker.facing(at.getYaw());
+        org.bukkit.block.BlockFace face = StarterMaker.face(facing);
+        int chestX = x + face.getModX();
+        int chestZ = z + face.getModZ();
+        // The chest stands on the ground in front of the player: a step up or down if need be
+        int chestY = y;
+        if (!world.getBlockAt(chestX, chestY, chestZ).isPassable() && world.getBlockAt(chestX, y + 1, chestZ).isPassable()) {
+            chestY = y + 1;
+        }
+        while (chestY > y - 2 && world.getBlockAt(chestX, chestY - 1, chestZ).isPassable()) {
+            chestY--;
+        }
+        // Only the overworld's chest has anything that is needed: that is where a box begins
+        List<String> kit = simple && chest && fill && env == Environment.NORMAL
+                ? StarterMaker.kit(hasWood(world, x, y, z))
+                : List.of();
+        Workshop.Starter starter = new Workshop.Starter(x, y, z, facing, simple, simple && chest, chestX, chestY, chestZ,
+                kit);
+        workshop.setStarter(env, starter);
+        if (simple) {
+            workshop.setBlueprint(env, null);
+        }
+        save();
+        return starter;
+    }
+
+    /**
+     * @return true if there is a log within the space a new box has
+     */
+    private boolean hasWood(World world, int x, int y, int z) {
+        int reach = Math.max(WOOD_REACH, addon.getSettings().getIslandProtectionRange());
+        for (int dx = -reach; dx <= reach; dx++) {
+            for (int dz = -reach; dz <= reach; dz++) {
+                for (int dy = -WOOD_REACH; dy <= WOOD_HEIGHT; dy++) {
+                    if (Tag.LOGS.isTagged(world.getBlockAt(x + dx, y + dy, z + dz).getType())) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Puts the start of new boxes back in the middle, in one dimension.
+     * @param env dimension
+     */
+    public void clearStart(Environment env) {
+        if (workshop != null) {
+            workshop.setStarter(env, null);
+            save();
+        }
     }
 
     private static Map<Vector, BlueprintBlock> nullToEmpty(@Nullable Map<Vector, BlueprintBlock> map) {

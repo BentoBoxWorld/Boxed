@@ -252,4 +252,17 @@ class GrowthSimulatorTest {
                 java.util.Map.of("minecraft:adventure/kill_a_mob", 5), 16).run();
         assertEquals(1, roomy.earned().size());
     }
+
+    @org.junit.jupiter.api.Test
+    void testSizesAreMeasuredFromWhereABoxStarts() {
+        LandSurvey offCentre = new LandSurvey(320 + 100);
+        offCentre.setStart(100, -20);
+        // A village that reaches from 90 to 150 east of the middle has the start inside it
+        offCentre.addWholeStructures(java.util.List.of("village_plains,90,60,-40,150,80,10"), false);
+        // One on the far side is further off than it is from the middle
+        offCentre.addWholeStructures(java.util.List.of("igloo,-200,60,-25,-190,70,-15"), false);
+        org.junit.jupiter.api.Assertions.assertEquals(1, offCentre.sizeNeeded(LandSurvey.Kind.STRUCTURE, "village*", 1));
+        org.junit.jupiter.api.Assertions.assertEquals(290, offCentre.sizeNeeded(LandSurvey.Kind.STRUCTURE, "igloo*", 1));
+        org.junit.jupiter.api.Assertions.assertEquals(420, offCentre.getRadius());
+    }
 }

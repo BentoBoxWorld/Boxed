@@ -6,6 +6,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.IntConsumer;
 import java.util.function.ObjIntConsumer;
@@ -50,6 +51,9 @@ final class WorkshopDialogs {
     private static final float AUTO_MOST = 10F;
     private static final String BIOMES = "boxed.commands.boxadmin.areas.biome.auto.dialog.";
     private static final String SIZE = "size";
+    private static final String START = "boxed.commands.boxadmin.areas.start.dialog.";
+    private static final String CHEST = "chest";
+    private static final String FILL = "fill";
     private static final String BLUEPRINT = "boxed.commands.boxadmin.areas.blueprint.dialog.";
     private static final int REASONS_SHOWN = 2;
     private static final String NAME = "name";
@@ -95,10 +99,11 @@ final class WorkshopDialogs {
      * @param workshop the area being worked on
      * @param env dimension whose places are shown
      * @param select what to do with the number of the place that is clicked, counting from 1
+     * @param here what to do when the button for the place the player stands is clicked
      * @param border what to do when the border button is clicked
      */
     static void showSpots(Plugin plugin, User user, Workshop workshop, Environment env, IntConsumer select,
-            Runnable border) {
+            Runnable here, Runnable border) {
         boolean nether = env == Environment.NETHER;
         List<Workshop.Spot> spots = workshop.getSpots(env);
         int[] centre = workshop.getCentre(env);
@@ -117,6 +122,8 @@ final class WorkshopDialogs {
             buttons.add(button(plugin, user.getTranslationAsComponent(SPOTS + (picked ? "button-picked" : "button"), variables),
                     user.getTranslationAsComponent(SPOTS + "tooltip", variables), view -> select.accept(number)));
         }
+        buttons.add(button(plugin, user.getTranslationAsComponent(SPOTS + "here", NO_VARIABLES),
+                user.getTranslationAsComponent(SPOTS + "here-tooltip", NO_VARIABLES), view -> here.run()));
         buttons.add(button(plugin, user.getTranslationAsComponent(SPOTS + BORDER, NO_VARIABLES), null, view -> border.run()));
         long waiting = spots.stream().filter(s -> !s.scored()).count();
         String body = "body";
@@ -252,6 +259,37 @@ final class WorkshopDialogs {
     }
 
     /**
+     * Asks whether new boxes are to start where the player stands, and with what.
+     * @param plugin plugin to schedule with
+     * @param user a player
+     * @param current where boxes start now, in words
+     * @param go what to do with the answers: chest or not, filled or not
+     * @param only what to do if the box is only to start here, with the area's blueprint
+     * @param clear what to do if boxes are to start in the middle again
+     */
+    static void showStart(Plugin plugin, User user, String current, BiConsumer<Boolean, Boolean> go, Runnable only,
+            Runnable clear) {
+        List<DialogInput> inputs = List.of(
+                DialogInput.bool(CHEST, user.getTranslationAsComponent(START + CHEST, NO_VARIABLES)).initial(true).build(),
+                DialogInput.bool(FILL, user.getTranslationAsComponent(START + FILL, NO_VARIABLES)).initial(true).build());
+        List<ActionButton> buttons = List.of(
+                button(plugin, user.getTranslationAsComponent(START + "go", NO_VARIABLES), null,
+                        view -> go.accept(!Boolean.FALSE.equals(view.getBoolean(CHEST)),
+                                !Boolean.FALSE.equals(view.getBoolean(FILL)))),
+                button(plugin, user.getTranslationAsComponent(START + "only", NO_VARIABLES),
+                        user.getTranslationAsComponent(START + "only-tooltip", NO_VARIABLES), view -> only.run()),
+                button(plugin, user.getTranslationAsComponent(START + "clear", NO_VARIABLES), null, view -> clear.run()));
+        DialogBase base = DialogBase.builder(user.getTranslationAsComponent(START + TITLE, NO_VARIABLES))
+                .canCloseWithEscape(true)
+                .body(List.of(DialogBody.plainMessage(user.getTranslationAsComponent(START + "body",
+                        TextVariables.DESCRIPTION, current))))
+                .inputs(inputs).build();
+        user.getPlayer().showDialog(Dialog.create(b -> b.empty().base(base).type(DialogType.multiAction(buttons)
+                .exitAction(ActionButton.builder(user.getTranslationAsComponent(START + CANCEL, NO_VARIABLES)).build())
+                .columns(1).build())));
+    }
+
+    /**
      * @return a name the game accepts for an input
      */
     private static String key(String group) {
@@ -360,6 +398,7 @@ final class WorkshopDialogs {
             buttons.add(runs(user, "biomes", "biome auto"));
         }
         buttons.add(runs(user, "structures", "structures auto"));
+        buttons.add(runs(user, "start", "start"));
         if (!end) {
             buttons.add(runs(user, "blueprint", "blueprint"));
         }

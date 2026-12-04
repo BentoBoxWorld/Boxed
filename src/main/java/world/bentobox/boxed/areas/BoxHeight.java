@@ -45,6 +45,11 @@ public class BoxHeight {
      *         the blueprint has no spawn sign or the area's land cannot be read.
      */
     public int get(Area area) {
+        BoxStart start = addon.getAreas().getStart(area.id());
+        if (start != null) {
+            // The height was fixed when the area was made
+            return start.y();
+        }
         int fallback = addon.getSettings().getIslandHeight();
         Blueprint bp = getBlueprint(area);
         Vector sign = bp == null ? null : getSpawnSign(bp);

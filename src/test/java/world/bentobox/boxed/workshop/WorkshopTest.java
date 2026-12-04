@@ -210,4 +210,19 @@ class WorkshopTest {
         org.junit.jupiter.api.Assertions.assertEquals("hut", loaded.getBlueprint(org.bukkit.World.Environment.NORMAL));
         org.junit.jupiter.api.Assertions.assertNull(loaded.getBlueprint(org.bukkit.World.Environment.NETHER));
     }
+
+    @Test
+    void testStartersAreKept(@org.junit.jupiter.api.io.TempDir java.io.File dir) throws java.io.IOException {
+        Workshop w = new Workshop(1L, "biomes.yml", null);
+        Workshop.Starter starter = new Workshop.Starter(10, 70, -4, "WEST", true, true, 9, 70, -4,
+                List.of("book", "oak_sapling:2"));
+        w.setStarter(org.bukkit.World.Environment.NORMAL, starter);
+        w.setStarter(org.bukkit.World.Environment.THE_END, starter.withBlueprint());
+        java.io.File file = new java.io.File(dir, "workshop.yml");
+        w.save(file);
+        Workshop loaded = Workshop.load(file);
+        org.junit.jupiter.api.Assertions.assertEquals(starter, loaded.getStarter(org.bukkit.World.Environment.NORMAL));
+        org.junit.jupiter.api.Assertions.assertFalse(loaded.getStarter(org.bukkit.World.Environment.THE_END).simple());
+        org.junit.jupiter.api.Assertions.assertNull(loaded.getStarter(org.bukkit.World.Environment.NETHER));
+    }
 }

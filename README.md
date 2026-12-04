@@ -283,12 +283,16 @@ Clicking a button:
 
 Only you see the diamond block and the border, and neither changes the world. The border also stops you flying out, so hide it with the button in the dialog or `/boxadmin areas spots border` when you want to look further afield. You can pick another place at any time.
 
-The biome style is laid out around every place that was found, so each one looks exactly as a box there will look. This is why you pick from the places found and cannot use just anywhere: biomes are fixed when land is generated.
+The middle does not have to be one of the places found. Stand where you want it and click **Use where I stand** in the dialog, or run `/boxadmin areas spots here`, or give coordinates with `/boxadmin areas spots <x> <z>`. The border moves with it. Run `/boxadmin areas check` afterwards, because a box in a different place has different land.
+
+A biome style other than `none` is laid out around the places that were found, because biomes are fixed when land is generated. A middle of your own keeps whatever biomes the land there already has.
 
 | Command | Description |
 |---------|-------------|
 | `/boxadmin areas spots` | Shows the places found so far. |
 | `/boxadmin areas spots <number>` | Picks a place and takes you there. |
+| `/boxadmin areas spots here` | Makes the place you stand the middle of the box. |
+| `/boxadmin areas spots <x> <z>` | Makes those coordinates the middle of the box. |
 | `/boxadmin areas spots border` | Shows or hides the border. |
 | `/boxadmin areas spots nether [number]` | The same for the Nether, from anywhere. |
 
@@ -397,6 +401,35 @@ Taking a structure away makes the land it stood on again, which takes a few seco
 From the console, structures go in the workshop's overworld and x, y and z must be given.
 
 The permission for the list is `boxed.admin.areas.structures`.
+
+#### Where a box starts
+
+There are two places that matter, and they need not be the same:
+
+* **The middle of the box** is the middle of the land a box can ever have. It is what you pick under [Picking the middle of the box](#picking-the-middle-of-the-box).
+* **The start** is where a new player appears and where the box grows from. Unless you say otherwise it is the middle.
+
+To set the start, stand where a player should first appear, face the way they should look, and run `/boxadmin areas start` or click **Start here** in the workshop menu. The dialog asks whether to give them a welcome chest and whether to fill it. That is all there is to it: nothing has to be built, copied or saved.
+
+* The player appears exactly where you stood, facing the way you faced.
+* With the chest ticked, a chest stands in front of them. Filled, it holds the welcome book, and two saplings and some bone meal if there is no tree within a few blocks, because nothing can be done without wood. Unticked, the player gets the land and nothing else.
+* What you chose is shown as blocks only you can see. The sign marks where the player stands; it is not there in a box.
+* A box grows from the start. Move a few blocks for a better view or to get out from under a tree, or start in a corner of the land and grow out of it: the box stops at the edge of its land on that side and goes on growing on the others. `/boxadmin areas check` measures from the start, so it tells you what such a box reaches and when.
+* It works in each dimension. In the workshop's Nether or End, it sets where a player arrives there, with a chest if you want one.
+* **Start here with the blueprint of the area** keeps a blueprint someone built and only moves where it goes: its bedrock is put where you stand, at a height that sets its spawn sign level with your feet.
+* **Start in the middle again** undoes it.
+
+When the area is saved, the start is written to `areas.yml` as `start: <east>,<height>,<south>` (blocks from the middle, and the height), the starters are saved as blueprints called `<area>_start`, `<area>_start_nether` and `<area>_start_the_end`, and the area's bundle is set to use them.
+
+| Command | Description |
+|---------|-------------|
+| `/boxadmin areas start` | Shows the dialog, or where boxes start if typed in the console. |
+| `/boxadmin areas start here [nochest] [nofill]` | New boxes start where you stand, with a simple starter. |
+| `/boxadmin areas start only` | New boxes start where you stand, with the blueprint of the area. |
+| `/boxadmin areas start show` | Shows the starter again. |
+| `/boxadmin areas start clear` | New boxes start in the middle again. |
+
+The permission is `boxed.admin.areas.start`.
 
 #### Choosing the starter blueprint
 

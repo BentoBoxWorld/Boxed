@@ -26,6 +26,7 @@ public class AdminAreasSpotsCommand extends CompositeCommand {
     private static final String PREFIX = "boxed.commands.boxadmin.areas.spots.";
     private static final String BORDER = "border";
     private static final String NETHER = "nether";
+    private static final String HERE = "here";
     /**
      * Stands for how promising a place is, in words
      */
@@ -69,6 +70,9 @@ public class AdminAreasSpotsCommand extends CompositeCommand {
         }
         Environment env = named ? Environment.NETHER : here;
         List<String> rest = named ? args.subList(1, args.size()) : args;
+        if (rest.size() == 2 && Util.isInteger(rest.get(0), true) && Util.isInteger(rest.get(1), true)) {
+            return move(user, env, Integer.parseInt(rest.get(0)), Integer.parseInt(rest.get(1)));
+        }
         if (rest.size() > 1) {
             this.showHelp(this, user);
             return false;
@@ -82,6 +86,13 @@ public class AdminAreasSpotsCommand extends CompositeCommand {
             show(user, workshop.get(), env);
             return true;
         }
+        if (HERE.equalsIgnoreCase(rest.get(0))) {
+            if (!user.isPlayer() || !manager.isWorkshopWorld(user.getWorld())) {
+                user.sendMessage(PREFIX + "not-here");
+                return false;
+            }
+            return move(user, env, user.getLocation().getBlockX(), user.getLocation().getBlockZ());
+        }
         if (BORDER.equalsIgnoreCase(rest.get(0))) {
             if (!user.isPlayer()) {
                 user.sendMessage("general.errors.use-in-game");
@@ -94,6 +105,21 @@ public class AdminAreasSpotsCommand extends CompositeCommand {
             return false;
         }
         return select(user, env, Integer.parseInt(rest.get(0)));
+    }
+
+    /**
+     * Makes a place that was not found by the search the middle of every box.
+     */
+    private boolean move(User user, Environment env, int x, int z) {
+        WorkshopManager manager = this.<Boxed>getAddon().getWorkshop();
+        if (manager.isBusy()) {
+            user.sendMessage("boxed.commands.boxadmin.areas.biome.busy");
+            return false;
+        }
+        manager.setCentre(user.isPlayer() ? user.getPlayer() : null, env, x, z);
+        user.sendMessage(PREFIX + (env == Environment.NETHER ? "moved-nether" : "moved"), TextVariables.XYZ, x + "," + z,
+                TextVariables.LABEL, getTopLabel());
+        return true;
     }
 
     /**
@@ -127,6 +153,7 @@ public class AdminAreasSpotsCommand extends CompositeCommand {
         }
         if (user.isPlayer()) {
             WorkshopDialogs.showSpots(getPlugin(), user, workshop, env, number -> select(user, env, number),
+                    () -> execute(user, getLabel(), List.of(HERE)),
                     () -> border(user));
             return;
         }
