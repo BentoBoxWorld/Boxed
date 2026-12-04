@@ -126,6 +126,23 @@ removed:
   - 'bentobox:village/kill_pillager'
   - 'bentobox:village/trade_world_height'
   - 'minecraft:story/vbtain_armor'
+  # Walking into a biome. A box that starts in one would grow the moment it began, and
+  # where it does not, growing far enough to reach the biome is reward enough. Finding
+  # every biome, and every ocean, still counts.
+  - 'bentobox:caving/deep_dark'
+  - 'bentobox:caving/lush_cave'
+  - 'bentobox:exploration/badlands'
+  - 'bentobox:exploration/dark_forest_find'
+  - 'bentobox:exploration/desert'
+  - 'bentobox:exploration/jungle_in'
+  - 'bentobox:exploration/mountain'
+  - 'bentobox:exploration/mushroom_fields_in'
+  - 'bentobox:exploration/snow_biome'
+  - 'bentobox:exploration/swamp_find'
+  - 'bentobox:exploration/taiga'
+  - 'minecraft:nether/basalt_delta'
+  - 'minecraft:nether/crimson_forest'
+  - 'minecraft:nether/soul_sand_valley'
 # How much each advancement grows the box. An advancement that is not listed is worth
 # unknown-advancement-increase. The name is the advancement's id without its namespace.
 # 1 is for anything with no special need. 2 is for one hard thing: a structure, villagers,

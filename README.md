@@ -677,11 +677,12 @@ Each one grows the box by `settings.unknown-advancement-increase` in `advancemen
 
 ### Removing some
 
-The jar holds more advancements than Boxed uses: 415 in all. The `removed` list in `advancements.yml` names the ones that are left out, and it starts with 113 on it:
+The jar holds more advancements than Boxed uses: 415 in all. The `removed` list in `advancements.yml` names the ones that are left out, and it starts with 127 on it:
 
 * **The forestry tab.** Almost all of it could be earned with the tree a new box starts with.
 * **Things that only have to be made**, such as a torch, a chest or a piston. A box is a column of land from the sky to bedrock, so even a tiny one has wood, stone and ore, and these could all be earned before the box had grown at all.
 * **Copies of the game's own advancements.** These were earned twice for the same thing.
+* **Walking into a biome**, such as a desert, a taiga or a crimson forest. A box that starts in one would grow the moment it began. Finding every biome and every ocean still count, and so does everything that has to be done in a biome.
 
 An advancement on the list is not given to the server, so it cannot be earned and does not show. Anything that followed on from it follows on from the one before instead. To bring one back, take its line off the list. To remove another, add its whole id, for example `bentobox:ocean/riptide`. The first advancement of a tab can only be removed along with everything else in the tab, which removes the tab.
 
