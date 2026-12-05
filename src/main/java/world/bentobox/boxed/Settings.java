@@ -147,7 +147,7 @@ public class Settings implements WorldSettings {
     @ConfigComment("The number of concurrent areas a player can have")
     @ConfigComment("A value of 0 will use the BentoBox config.yml default")
     @ConfigEntry(path = "world.concurrent-area")
-    private int concurrentIslands = 0;
+    private int concurrentIslands = 3;
 
     @ConfigComment("Disallow team members from having their own area.")
     @ConfigEntry(path = "world.disallow-team-member-areas")
@@ -172,6 +172,13 @@ public class Settings implements WorldSettings {
     @ConfigComment("portal will return them back to their areas.")
     @ConfigEntry(path = "world.nether.generate")
     private boolean netherGenerate = true;
+
+    @ConfigComment("Spawn fortress mobs in the Nether. The Nether of a box is copied block by block, so the")
+    @ConfigComment("game does not know where its fortress is and would never spawn wither skeletons there.")
+    @ConfigComment("With this on, some of the mobs that spawn on nether bricks become wither skeletons,")
+    @ConfigComment("blazes and skeletons, as often as they would in a real fortress.")
+    @ConfigEntry(path = "world.nether.fortress-mobs", since = "3.5.0")
+    private boolean netherFortressMobs = true;
 
     @ConfigComment("This option indicates if nether portals should be linked via dimensions.")
     @ConfigComment("Option will simulate vanilla portal mechanics that links portals together")
@@ -641,6 +648,20 @@ public class Settings implements WorldSettings {
     }
 
     /**
+     * @return true if fortress mobs are spawned on nether bricks in the Nether
+     */
+    public boolean isNetherFortressMobs() {
+        return netherFortressMobs;
+    }
+
+    /**
+     * @param netherFortressMobs true to spawn fortress mobs on nether bricks in the Nether
+     */
+    public void setNetherFortressMobs(boolean netherFortressMobs) {
+        this.netherFortressMobs = netherFortressMobs;
+    }
+
+    /**
      * @return the netherIslands
      */
     @Override
@@ -669,7 +690,8 @@ public class Settings implements WorldSettings {
      */
     @Override
     public boolean isEndIslands() {
-        return false;
+        // Every box has its own End, made from the area's End land
+        return isEndGenerate();
     }
 
     /**

@@ -1,5 +1,7 @@
 package world.bentobox.boxed.listeners;
 
+import world.bentobox.bentobox.managers.RanksManager;
+import world.bentobox.bentobox.api.events.island.IslandEnterEvent;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -81,6 +83,8 @@ class AdvancementListenerTest extends CommonTestSetup {
     @BeforeEach
     public void setUp() {
         super.setUp();
+        // Advancements are not on the server unless a test puts one there
+        mockedBukkit.when(() -> Bukkit.getAdvancement(any(NamespacedKey.class))).thenReturn(null);
 
         // Local User mock (parent only cached mockPlayer, not our local player mock)
         mockedUser = Mockito.mockStatic(User.class, Mockito.CALLS_REAL_METHODS);
@@ -133,6 +137,7 @@ class AdvancementListenerTest extends CommonTestSetup {
         when(island.getMemberSet()).thenReturn(com.google.common.collect.ImmutableSet.of(playerUuid));
         when(advManager.getScore(anyString())).thenReturn(9);
         when(advManager.addAdvancement(any(Player.class), any(Advancement.class))).thenReturn(9);
+        when(advManager.getBox(any())).thenReturn(island);
 
         listener = new AdvancementListener(addon);
     }
@@ -263,7 +268,7 @@ class AdvancementListenerTest extends CommonTestSetup {
 
     @Test
     void testSyncAdvancementsNoIsland() {
-        when(im.getIsland(world, user)).thenReturn(null);
+        when(advManager.getBox(any())).thenReturn(null);
         listener.syncAdvancements(user);
         verify(user, never()).sendMessage(anyString(), any());
     }
@@ -286,6 +291,36 @@ class AdvancementListenerTest extends CommonTestSetup {
         when(advManager.getIsland(island)).thenReturn(islandAdvancements);
         listener.syncAdvancements(user);
         verify(user).sendMessage(eq("boxed.size-decreased"), anyString(), eq("2"));
+    }
+
+    // ---------- moving between boxes ----------
+
+    private IslandEnterEvent enterEvent() {
+        IslandEnterEvent e = mock(IslandEnterEvent.class);
+        when(e.getIsland()).thenReturn(island);
+        when(e.getPlayerUUID()).thenReturn(playerUuid);
+        when(island.getWorld()).thenReturn(world);
+        when(island.getRank(playerUuid)).thenReturn(RanksManager.OWNER_RANK);
+        return e;
+    }
+
+    @Test
+    void testAdvancementsHandedBackWhileEnteringABoxAreNotCounted() {
+        listener.onEnterBox(enterEvent());
+        // Another addon gives the player this box's advancements back
+        listener.onAdvancement(advancementDoneEvent());
+        verify(advManager, never()).addAdvancement(any(Player.class), any(Advancement.class));
+    }
+
+    @Test
+    void testVisitorEnteringABoxIsNotAffected() {
+        IslandEnterEvent e = enterEvent();
+        when(island.getRank(playerUuid)).thenReturn(RanksManager.VISITOR_RANK);
+        listener.onEnterBox(e);
+        verify(sch, never()).runTask(eq(plugin), any(Runnable.class));
+        // Advancements still count as normal
+        listener.onAdvancement(advancementDoneEvent());
+        verify(advManager).addAdvancement(player, advancement);
     }
 
     // ---------- onPlayerJoin / onPlayerEnterWorld ----------
@@ -388,5 +423,25 @@ class AdvancementListenerTest extends CommonTestSetup {
         when(progress.isDone()).thenReturn(true);
         AdvancementListener.giveAdv(player, advancement);
         verify(progress, never()).awardCriteria(anyString());
+    }
+
+    @Test
+    void testTheAdvancementsOwnTitleIsRead() {
+        NamespacedKey key = NamespacedKey.fromString("bentobox:caving/in_gravel");
+        // Not on the server
+        assertEquals("", AdvancementListener.title(key));
+        // An advancement of Boxed's has its title written out
+        Advancement built = mock(Advancement.class);
+        io.papermc.paper.advancement.AdvancementDisplay display = mock(io.papermc.paper.advancement.AdvancementDisplay.class);
+        when(display.title()).thenReturn(net.kyori.adventure.text.Component.text(" Gravel Graveyard "));
+        when(built.getDisplay()).thenReturn(display);
+        mockedBukkit.when(() -> Bukkit.getAdvancement(key)).thenReturn(built);
+        assertEquals("Gravel Graveyard", AdvancementListener.title(key));
+        // One of the game's own has a title that only the player's game can translate
+        when(display.title()).thenReturn(net.kyori.adventure.text.Component.translatable("advancements.story.mine_stone.title"));
+        assertEquals("", AdvancementListener.title(key));
+        // Some have nothing to show
+        when(built.getDisplay()).thenReturn(null);
+        assertEquals("", AdvancementListener.title(key));
     }
 }

@@ -3,23 +3,21 @@ package world.bentobox.boxed.generators.biomes;
 import java.io.File;
 import java.util.Collections;
 import java.util.EnumMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Map.Entry;
 import java.util.Optional;
-import java.util.SortedMap;
-import java.util.TreeMap;
+import java.util.Set;
+import java.util.concurrent.atomic.AtomicReference;
 
 import org.bukkit.NamespacedKey;
 import org.bukkit.World.Environment;
 import org.bukkit.block.Biome;
-import org.bukkit.block.BlockFace;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.generator.BiomeParameterPoint;
 import org.bukkit.generator.BiomeProvider;
 import org.bukkit.generator.WorldInfo;
-import org.bukkit.util.Vector;
 import org.eclipse.jdt.annotation.NonNull;
 
 import io.papermc.paper.registry.RegistryAccess;
@@ -34,10 +32,11 @@ import world.bentobox.boxed.Boxed;
  */
 public abstract class AbstractSeedBiomeProvider extends BiomeProvider {
 
+    private static final String DEFAULT_BIOMES = "biomes.yml";
     /**
-     * Config marker for "no custom biome here, use the vanilla one"
+     * Below this depth the caves keep the biomes the seed gives them
      */
-    private static final String CUSTOM_BIOME = "CUSTOM";
+    private static final double CAVE_DEPTH = 0.2;
 
     private static final Map<Environment, String> ENV_MAP;
 
@@ -295,44 +294,94 @@ public abstract class AbstractSeedBiomeProvider extends BiomeProvider {
     }
 
     private final Boxed addon;
+    private final Environment env;
     protected final int dist;
-    private final int spawnX;
-    private final int spawnZ;
-    protected final Map<BlockFace, SortedMap<Double, Biome>> quadrants;
+    /**
+     * Block x and z of the spots that the custom biomes are laid out around. A seed world has
+     * one. The spot finder tries out several in one world.
+     */
+    private final AtomicReference<int[][]> centres = new AtomicReference<>();
+    private final BiomeLayout layout;
+    private final AtomicReference<BiomePatches> patches = new AtomicReference<>(BiomePatches.NONE);
 
     protected AbstractSeedBiomeProvider(Boxed boxed, Environment env) {
-        this.addon = boxed;
-        // These fields are used to determine the biomes around the spawn point
-        this.dist = addon.getSettings().getIslandDistance();
-        if (env.equals(Environment.NORMAL)) {
-            spawnX = addon.getSettings().getSeedX();
-            spawnZ = addon.getSettings().getSeedZ();
-        } else {
-            spawnX = addon.getSettings().getNetherSeedX();
-            spawnZ = addon.getSettings().getNetherSeedZ();
-        }
-        // Load the config
-        File biomeFile = new File(addon.getDataFolder(), "biomes.yml");
-        // Check if it exists and if not, save it from the jar
-        if (!biomeFile.exists()) {
-            addon.saveResource("biomes.yml", true);
-        }
-        YamlConfiguration config = YamlConfiguration.loadConfiguration(biomeFile);
-        SortedMap<Double, Biome> northEast = loadQuad(config, ENV_MAP.get(env) + ".north-east");
-        SortedMap<Double, Biome> southEast = loadQuad(config, ENV_MAP.get(env) + ".south-east");
-        SortedMap<Double, Biome> northWest = loadQuad(config, ENV_MAP.get(env) + ".north-west");
-        SortedMap<Double, Biome> southWest = loadQuad(config, ENV_MAP.get(env) + ".south-west");
-
-        quadrants = new EnumMap<>(BlockFace.class);
-        quadrants.put(BlockFace.NORTH_EAST, northEast);
-        quadrants.put(BlockFace.NORTH_WEST, northWest);
-        quadrants.put(BlockFace.SOUTH_EAST, southEast);
-        quadrants.put(BlockFace.SOUTH_WEST, southWest);
+        this(boxed, env, DEFAULT_BIOMES);
     }
 
-    private Biome getQuadrantBiome(BlockFace dir, double d) {
-        Entry<Double, Biome> en = ((TreeMap<Double, Biome>) quadrants.get(dir)).ceilingEntry(d);
-        return en == null ? null : en.getValue();
+    /**
+     * @param boxed addon
+     * @param env environment
+     * @param biomesFile name of the file in the addon folder that defines the biomes
+     */
+    protected AbstractSeedBiomeProvider(Boxed boxed, Environment env, String biomesFile) {
+        this(boxed, env, biomesFile, 0, 0);
+    }
+
+    /**
+     * @param boxed addon
+     * @param env environment
+     * @param biomesFile name of the file in the addon folder that defines the biomes
+     * @param centreX block x of the spot the biomes are laid out around
+     * @param centreZ block z of the spot the biomes are laid out around
+     */
+    protected AbstractSeedBiomeProvider(Boxed boxed, Environment env, String biomesFile, int centreX, int centreZ) {
+        this.addon = boxed;
+        this.env = env;
+        this.dist = addon.getSettings().getIslandDistance();
+        this.centres.set(new int[][] { { centreX, centreZ } });
+        // Load the config
+        File biomeFile = new File(addon.getDataFolder(), biomesFile);
+        // The default file is saved from the jar. Other areas' files are made by the admin.
+        if (!biomeFile.exists()) {
+            if (DEFAULT_BIOMES.equals(biomesFile)) {
+                addon.saveResource(DEFAULT_BIOMES, true);
+            } else {
+                addon.logError(biomesFile + " does not exist, so vanilla biomes will be used for that area.");
+            }
+        }
+        YamlConfiguration config = YamlConfiguration.loadConfiguration(biomeFile);
+        layout = new BiomeLayout(config.getConfigurationSection(ENV_MAP.get(env)), config.getDouble("blend", 0), dist,
+                this::parseBiome, addon::logError);
+    }
+
+    /**
+     * Lays the custom biomes out around several spots instead of one. The spots should be
+     * far enough apart that their biomes do not overlap.
+     * @param spots block x and z of each spot. There must be at least one.
+     */
+    public void setCentres(List<int[]> spots) {
+        if (spots.isEmpty()) {
+            throw new IllegalArgumentException("There must be at least one spot");
+        }
+        this.centres.set(spots.stream().map(int[]::clone).toArray(int[][]::new));
+    }
+
+    /**
+     * Sets the patches of biome that go on top of everything else. Land that has already
+     * been generated does not change.
+     * @param list the patches, oldest first
+     */
+    public void setPatches(List<BiomePatch> list) {
+        this.patches.set(list.isEmpty() ? BiomePatches.NONE : new BiomePatches(list, this::parseBiome));
+    }
+
+    /**
+     * @return the spot nearest to a block
+     */
+    private int[] nearestCentre(int x, int z) {
+        int[][] all = centres.get();
+        int[] nearest = all[0];
+        long best = Long.MAX_VALUE;
+        for (int[] c : all) {
+            long dx = (long) x - c[0];
+            long dz = (long) z - c[1];
+            long d = dx * dx + dz * dz;
+            if (d < best) {
+                best = d;
+                nearest = c;
+            }
+        }
+        return nearest;
     }
 
     @Override
@@ -858,33 +907,23 @@ public abstract class AbstractSeedBiomeProvider extends BiomeProvider {
          *
          */
 
-        Vector s = new Vector(x, 0, z);
-        Vector l = new Vector(spawnX, 0, spawnZ);
-        double dis = l.distance(s);
-        if (dis > dist * 2) {
-            // Only customize biomes around the spawn location
-            return getVanillaBiome(worldInfo, x, y, z, biomeParameterPoint, null);
+        BiomePatches patched = patches.get();
+        if (!patched.isEmpty()) {
+            // The Nether has no cave biomes, so a patch there goes all the way down
+            Biome patch = patched.get(x, z, env == Environment.NORMAL && biomeParameterPoint.getDepth() > CAVE_DEPTH);
+            if (patch != null) {
+                return patch;
+            }
         }
-        // Provide custom biomes
-        Biome result;
-        double d = dis / dist; // Normalize
-        Vector direction = s.subtract(l);
-        if (direction.getBlockX() <= 0 && direction.getBlockZ() <= 0) {
-            result = getQuadrantBiome(BlockFace.NORTH_WEST, d);
-        } else if (direction.getBlockX() > 0 && direction.getBlockZ() <= 0) {
-            result = getQuadrantBiome(BlockFace.NORTH_EAST, d);
-        } else if (direction.getBlockX() <= 0 && direction.getBlockZ() > 0) {
-            result = getQuadrantBiome(BlockFace.SOUTH_WEST, d);
-        } else {
-            result = getQuadrantBiome(BlockFace.SOUTH_EAST, d);
-        }
-
+        int[] centre = nearestCentre(x, z);
+        Biome result = layout.get(x - centre[0], z - centre[1]);
         if (result == null) {
-            result = getVanillaBiome(worldInfo, x, y, z, biomeParameterPoint, null);
+            // Only some of the land around the middle has chosen biomes
+            return getVanillaBiome(worldInfo, x, y, z, biomeParameterPoint, null);
         }
 
         // Caves
-        if (biomeParameterPoint.getDepth() > 0.2) {
+        if (biomeParameterPoint.getDepth() > CAVE_DEPTH) {
             result = getVanillaBiome(worldInfo, x, y, z, biomeParameterPoint, null);
         }
 
@@ -892,50 +931,29 @@ public abstract class AbstractSeedBiomeProvider extends BiomeProvider {
 
     }
 
+    /**
+     * Lists the biomes this provider can return. For the Nether this must only be the biomes
+     * that can really occur. The server uses this list to decide which structures to look for,
+     * and if it thinks strongholds are possible in the Nether it searches the whole area for
+     * their biomes before generating any chunk, which takes minutes and never finds any.
+     */
     @Override
     public List<Biome> getBiomes(WorldInfo worldInfo) {
-        // Return all of them for now!
-        return RegistryAccess.registryAccess().getRegistry(RegistryKey.BIOME).stream().toList();
-    }
-
-    /**
-     * Loads the custom biomes from the config file
-     * @param config - Yaml configuration object
-     * @param sector - the direction section to load
-     * @return sorted map of the biomes and their probabilities as keys
-     */
-    private SortedMap<Double, Biome> loadQuad(YamlConfiguration config, String sector) {
-        SortedMap<Double, Biome> result = new TreeMap<>();
-        if (!config.contains(sector)) {
-            return result;
+        if (env != Environment.NETHER) {
+            return RegistryAccess.registryAccess().getRegistry(RegistryKey.BIOME).stream().toList();
         }
-        for (String ring : config.getStringList(sector)) {
-            String[] split = ring.split(":");
-            if (split.length != 2) {
-                addon.logError(ring + " must be in the format ratio:biome where ratio is a double.");
-                continue;
-            }
-            try {
-                double d = Double.parseDouble(split[0]);
-                // A biome of null means that no alternative biome should be applied
-                result.put(d, parseBiome(split[1]));
-            } catch (NumberFormatException e) {
-                addon.logError(sector + ": " + split[0]
-                        + " does not seem to be a double. For integers add a .0 to the end");
-            }
-        }
-        return result;
+        Set<Biome> biomes = new LinkedHashSet<>(List.of(Biome.NETHER_WASTES, Biome.CRIMSON_FOREST,
+                Biome.WARPED_FOREST, Biome.SOUL_SAND_VALLEY, Biome.BASALT_DELTAS));
+        biomes.addAll(layout.biomes());
+        return List.copyOf(biomes);
     }
 
     /**
      * Looks up a biome by config name.
-     * @param name biome name from the config, e.g. PLAINS or minecraft:plains. CUSTOM means "no biome".
-     * @return the biome, or null if the name is CUSTOM or the biome is unknown on this server
+     * @param name biome name from the config, e.g. PLAINS or minecraft:plains
+     * @return the biome, or null if the biome is unknown on this server
      */
     private Biome parseBiome(String name) {
-        if (CUSTOM_BIOME.equalsIgnoreCase(name)) {
-            return null;
-        }
         NamespacedKey key = NamespacedKey.fromString(name.toLowerCase(Locale.ENGLISH));
         Biome biome = key == null ? null : RegistryAccess.registryAccess().getRegistry(RegistryKey.BIOME).get(key);
         if (biome == null) {
