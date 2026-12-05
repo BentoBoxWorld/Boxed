@@ -158,6 +158,7 @@ There are settings at the top of the file:
 | `settings.default-root-increase` | `0` | Score applied when a root (tab-opening) advancement is earned. Typically left at 0 to avoid rewarding players simply for unlocking a new tab. |
 | `settings.unknown-advancement-increase` | `1` | Default box increase for any advancement not listed in this file. Useful for Boxed's own advancements and any you add — you don't need to list every new advancement manually. |
 | `settings.unknown-recipe-increase` | `0` | Default box increase for recipe advancements not listed in this file. |
+| `settings.score-start-biome` | `false` | Some advancements are only for walking into a biome. A player has the one for the biome their box starts in at once, so it does not grow the box: they get the advancement and nothing else. Other biomes count as usual. Set to `true` to have the starting biome count too. |
 | `settings.automatic-scoring` | `true` | If `true`, uses a proprietary algorithm to automatically score advancements. If `false`, each advancement must be scored manually. |
 
 Example:
@@ -168,6 +169,7 @@ settings:
   unknown-advancement-increase: 1
   unknown-recipe-increase: 0
   automatic-scoring: true
+  score-start-biome: false
 advancements:
   'minecraft:adventure/adventuring_time': 1
   'minecraft:adventure/arbalistic': 1

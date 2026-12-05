@@ -21,6 +21,7 @@ import world.bentobox.bentobox.api.events.island.IslandEvent;
 import world.bentobox.bentobox.database.Database;
 import world.bentobox.bentobox.database.objects.Island;
 import world.bentobox.bentobox.managers.RanksManager;
+import world.bentobox.boxed.advancements.StartBiome;
 import world.bentobox.boxed.objects.IslandAdvancements;
 
 /**
@@ -38,12 +39,14 @@ public class AdvancementsManager {
     private final YamlConfiguration advConfig;
     private int unknownAdvChange;
     private int unknownRecipeChange;
+    private final StartBiome startBiome;
 
     /**
      * @param addon addon
      */
     public AdvancementsManager(Boxed addon) {
         this.addon = addon;
+        this.startBiome = new StartBiome(addon);
         // Get the BentoBox database
         // Set up the database handler to store and retrieve data
         // Note that these are saved by the BentoBox database
@@ -152,7 +155,7 @@ public class AdvancementsManager {
      */
     public int checkIslandSize(Island island) {
         // Island is always a minimum of 1 for free.
-        int shouldSize = getIsland(island).getAdvancements().stream().mapToInt(this::getScore).sum() + 1;
+        int shouldSize = getIsland(island).getAdvancements().stream().mapToInt(key -> getScore(island, key)).sum() + 1;
         if (shouldSize < 1) {
             // Boxes can never be less than 1 in protection size
             return 0;
@@ -184,6 +187,10 @@ public class AdvancementsManager {
         if (island != null
                 && island.getRank(p.getUniqueId()) >= RanksManager.MEMBER_RANK // Only island members expand island
                 && addAdvancement(island, advancement.getKey().toString())) {
+            if (isStartBiome(island, advancement.getKey().toString())) {
+                // The box has it, so that the team does, but it came with the box
+                return 0;
+            }
             int oldSize = island.getProtectionRange();
             int newSize = Math.max(1, oldSize + score);
             setProtectionSize(island, newSize, p.getUniqueId());
@@ -227,6 +234,35 @@ public class AdvancementsManager {
         .protectionRange(newSize, island.getProtectionRange())
         .build();
 
+    }
+
+    /**
+     * @return what knows which biome advancements a box starts with
+     */
+    public StartBiome getStartBiome() {
+        return startBiome;
+    }
+
+    /**
+     * @param island a box
+     * @param key the whole id of an advancement
+     * @return true if the advancement is for walking into the biome this box starts in, which
+     *         every player has at once and so does not make the box grow
+     */
+    public boolean isStartBiome(Island island, String key) {
+        return !advConfig.getBoolean(StartBiome.SETTING, false) && island.getCenter() != null
+                && startBiome.isFree(addon.getAreaAt(island.getCenter().getBlockZ() >> 4), key);
+    }
+
+    /**
+     * Get what an advancement does for the size of a box
+     * @param island the box
+     * @param key advancement namespace key
+     * @return score, which is 0 if the key is unknown or it is for the biome the box starts in
+     */
+    public int getScore(Island island, String key) {
+        int score = getScore(key);
+        return score != 0 && isStartBiome(island, key) ? 0 : score;
     }
 
     /**
