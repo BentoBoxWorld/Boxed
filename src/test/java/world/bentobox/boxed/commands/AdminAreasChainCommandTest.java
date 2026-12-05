@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -113,7 +114,7 @@ class AdminAreasChainCommandTest extends CommonTestSetup {
         assertFalse(cmd.execute(user, "chain", List.of("default", "ice", "10")));
         assertFalse(cmd.execute(user, "chain", List.of("hills", "hills", "10")));
         assertNull(areas.getArea("default").requires());
-        verify(user, org.mockito.Mockito.times(2)).sendMessage(org.mockito.ArgumentMatchers.eq(PREFIX + "loop"),
+        verify(user, times(2)).sendMessage(org.mockito.ArgumentMatchers.eq(PREFIX + "loop"),
                 any(String[].class));
     }
 
@@ -121,7 +122,7 @@ class AdminAreasChainCommandTest extends CommonTestSetup {
     void testUnknownAreasAndBadSizes() {
         assertFalse(cmd.execute(user, "chain", List.of("nowhere", "default", "60")));
         assertFalse(cmd.execute(user, "chain", List.of("hills", "nowhere", "60")));
-        verify(user, org.mockito.Mockito.times(2)).sendMessage("boxed.commands.boxadmin.areas.unknown-area");
+        verify(user, times(2)).sendMessage("boxed.commands.boxadmin.areas.unknown-area");
         assertNull(areas.getArea("hills").requires());
     }
 

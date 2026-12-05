@@ -84,7 +84,7 @@ class UnlockNoticeTest extends CommonTestSetup {
     void testReachingTheSizeTellsTheTeam() {
         assertEquals(List.of(NEXT), notice.sizeChanged(island, 48, 51));
         verify(mockPlayer).showTitle(any(Title.class));
-        verify(mockPlayer).playSound(any(Location.class), eq(Sound.UI_TOAST_CHALLENGE_COMPLETE), anyFloat(),
+        verify(mockPlayer).playSound(any(org.bukkit.entity.Entity.class), eq(Sound.UI_TOAST_CHALLENGE_COMPLETE), anyFloat(),
                 anyFloat());
         verify(user).sendMessage("boxed.unlocked.message", "[name]", "Ice Lands", "[number]", "50", "[label]",
                 "boxed");

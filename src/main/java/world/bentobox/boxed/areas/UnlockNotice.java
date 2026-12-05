@@ -43,9 +43,6 @@ public class UnlockNotice {
      * @return the areas that the box has just unlocked. Empty most of the time.
      */
     public List<Area> sizeChanged(Island island, int oldSize, int newSize) {
-        if (island.getCenter() == null) {
-            return List.of();
-        }
         Area area = addon.getAreaAt(island.getCenter().getBlockZ() >> 4);
         int needed = area.unlockSize();
         if (needed <= 0 || oldSize >= needed || newSize < needed) {
@@ -59,7 +56,7 @@ public class UnlockNotice {
         String label = addon.getPlayerCommand().map(CompositeCommand::getLabel).orElse("boxed");
         for (UUID uuid : island.getMemberSet(RanksManager.MEMBER_RANK)) {
             User user = User.getInstance(uuid);
-            if (user != null && user.isOnline()) {
+            if (user.isOnline()) {
                 tell(user, names, String.valueOf(needed), label);
             }
         }
@@ -68,9 +65,9 @@ public class UnlockNotice {
 
     private void tell(User user, String names, String size, String label) {
         Player player = user.getPlayer();
-        player.showTitle(Title.title(user.getTranslationAsComponent(PREFIX + "title", new String[0]),
+        player.showTitle(Title.title(user.getTranslationAsComponent(PREFIX + "title", TextVariables.NAME, names),
                 user.getTranslationAsComponent(PREFIX + "subtitle", TextVariables.NAME, names)));
-        player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 1F, 1F);
+        player.playSound(player, Sound.UI_TOAST_CHALLENGE_COMPLETE, 1F, 1F);
         user.sendMessage(PREFIX + "message", TextVariables.NAME, names, TextVariables.NUMBER, size,
                 TextVariables.LABEL, label);
     }

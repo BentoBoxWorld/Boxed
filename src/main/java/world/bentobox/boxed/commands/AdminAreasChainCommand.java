@@ -29,6 +29,7 @@ public class AdminAreasChainCommand extends CompositeCommand {
     private static final String PREFIX = "boxed.commands.boxadmin.areas.chain.";
     private static final String NONE = "none";
     private static final String AREAS = "areas.";
+    private static final String AREA = "[area]";
 
     /**
      * @param parent the areas command
@@ -70,7 +71,7 @@ public class AdminAreasChainCommand extends CompositeCommand {
             return false;
         }
         if (comesAfter(areas, first, area)) {
-            user.sendMessage(PREFIX + "loop", TextVariables.NAME, area.id(), "[area]", first.id());
+            user.sendMessage(PREFIX + "loop", TextVariables.NAME, area.id(), AREA, first.id());
             return false;
         }
         int size = Integer.parseInt(words.get(2));
@@ -100,7 +101,7 @@ public class AdminAreasChainCommand extends CompositeCommand {
             if (first == null) {
                 user.sendMessage(PREFIX + "entry-free", TextVariables.NAME, area.id());
             } else {
-                user.sendMessage(PREFIX + "entry", TextVariables.NAME, area.id(), "[area]", first.id(),
+                user.sendMessage(PREFIX + "entry", TextVariables.NAME, area.id(), AREA, first.id(),
                         TextVariables.NUMBER, String.valueOf(first.unlockSize()));
             }
         }
@@ -132,7 +133,7 @@ public class AdminAreasChainCommand extends CompositeCommand {
         if (first != null) {
             areas.replace(first);
         }
-        user.sendMessage(message, TextVariables.NAME, name, "[area]", firstName, TextVariables.NUMBER,
+        user.sendMessage(message, TextVariables.NAME, name, AREA, firstName, TextVariables.NUMBER,
                 String.valueOf(size));
         return true;
     }
