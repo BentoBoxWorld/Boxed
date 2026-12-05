@@ -50,6 +50,7 @@ import world.bentobox.boxed.advancements.BuiltInAdvancements;
 import world.bentobox.boxed.areas.Area;
 import world.bentobox.boxed.areas.AreaLocationStrategy;
 import world.bentobox.boxed.areas.AreaManager;
+import world.bentobox.boxed.areas.AreaPacks;
 import world.bentobox.boxed.areas.AreaRules;
 import world.bentobox.bentobox.managers.RanksManager;
 import world.bentobox.boxed.commands.AdminAreasCommand;
@@ -162,6 +163,8 @@ public class Boxed extends GameModeAddon {
         // they hold the open templates.
         if (areas == null) {
             saveResource("areas.yml", false);
+            // Areas that come with Boxed, or were put in the import folder, are added first
+            AreaPacks.install(getFile(), getDataFolder(), this::log, this::logError);
             areas = new AreaManager(YamlConfiguration.loadConfiguration(new File(getDataFolder(), "areas.yml")),
                     new File(getDataFolder(), AREAS_FOLDER + File.separator + "grid.yml"), settings.getSeed(),
                     this::logError);
@@ -315,6 +318,9 @@ public class Boxed extends GameModeAddon {
         int size = worldGen.getSize();
         Gson gson = templateGson();
         Template template = openTemplate(file, gson, size, area.seed());
+        if (template == null && unpackLand(area, env, what)) {
+            template = openTemplate(file, gson, size, area.seed());
+        }
         if (template == null) {
             log("Building " + what + " from its seed world. This only happens once...");
             long start = System.currentTimeMillis();
@@ -350,6 +356,29 @@ public class Boxed extends GameModeAddon {
         } else {
             close(areas.setTemplate(area, env, template));
         }
+    }
+
+    /**
+     * An area that came from a pack has no seed world to build its land from, so land that
+     * has gone is unpacked again.
+     * @return true if the land was unpacked
+     */
+    private boolean unpackLand(Area area, Environment env, String what) {
+        if (!AreaPacks.marker(getDataFolder(), area.id()).exists()) {
+            return false;
+        }
+        try {
+            if (!getTemplateFile(area, env).exists()
+                    && AreaPacks.restore(getFile(), getDataFolder(), area.id(), env)) {
+                log("Unpacked " + what + " again");
+                return true;
+            }
+        } catch (IOException e) {
+            logError("Could not unpack " + what + ": " + e);
+        }
+        logWarning("The " + area.id() + " area came from a pack and " + what
+                + " cannot be used, so it is made again from the seed. It will not be the land the area was made with.");
+        return false;
     }
 
     /**
