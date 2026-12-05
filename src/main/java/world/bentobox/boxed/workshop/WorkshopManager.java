@@ -8,6 +8,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -331,8 +332,10 @@ public class WorkshopManager {
             addon.logError("Could not make the workshop world " + worldName(env));
             return null;
         }
-        // Nothing should change the land except the admin
-        world.setDifficulty(Difficulty.PEACEFUL);
+        // Nothing should change the land except the admin. The world cannot be peaceful,
+        // because the game then throws away the monsters that structures are made with, and
+        // boxes would get a bastion with nobody in it. WorkshopListener keeps them still.
+        world.setDifficulty(Difficulty.EASY);
         for (SpawnCategory category : SpawnCategory.values()) {
             if (category != SpawnCategory.MISC) {
                 world.setSpawnLimit(category, 0);
@@ -680,17 +683,18 @@ public class WorkshopManager {
         List<SurfacePlants.Plant> plants = SurfacePlants.find(before.values(), world.getMinHeight(),
                 world.getMaxHeight());
         SurfacePlants.clear(world, plants);
-        // A peaceful world will not take the monsters that live in a structure, so it is made
-        // less peaceful for the moment it takes to see which they are and where
+        // The monsters that come with the structure are noted and taken out: a box makes
+        // them again. The ones that were already in the world belong to the land.
         List<WholeStructure.Mob> monsters = new ArrayList<>();
-        world.setDifficulty(Difficulty.EASY);
+        Set<UUID> already = new HashSet<>();
+        world.getEntities().forEach(e -> already.add(e.getUniqueId()));
         Level before0 = quieten(Level.ERROR);
         try {
             // There is no other way to ask the game to do this than its own command
             Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "execute in " + world.getKey()
                     + " run place structure " + structure + " " + at[0] + " " + at[1] + " " + at[2]);
             for (Entity e : world.getEntities()) {
-                if (e instanceof Enemy) {
+                if (e instanceof Enemy && !already.contains(e.getUniqueId())) {
                     monsters.add(new WholeStructure.Mob(e.getType().getKey().getKey(), e.getLocation().getBlockX(),
                             e.getLocation().getBlockY(), e.getLocation().getBlockZ()));
                     e.remove();
@@ -698,7 +702,6 @@ public class WorkshopManager {
             }
         } finally {
             quieten(before0);
-            world.setDifficulty(Difficulty.PEACEFUL);
             // Back go the plants, wherever nothing was built
             int back = SurfacePlants.restore(world, plants);
             addon.log("Took " + plants.size() + " plants off the land for " + id + " and put " + back + " back");
