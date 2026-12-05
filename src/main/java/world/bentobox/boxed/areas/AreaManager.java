@@ -257,6 +257,29 @@ public class AreaManager {
         return area;
     }
 
+    /**
+     * Changes the settings of an area that is there, while the server is running.
+     * @param area the area as it should be now. Its name and row must not change.
+     */
+    public void replace(Area area) {
+        if (!areas.containsKey(area.id())) {
+            return;
+        }
+        areas.put(area.id(), area);
+        areaByRow.put(area.row(), area);
+        if (area.isDefault()) {
+            defaultArea = area;
+        }
+    }
+
+    /**
+     * @param area an area
+     * @return the areas that a box in it unlocks, in the order they were added
+     */
+    public List<Area> getUnlockedBy(Area area) {
+        return areas.values().stream().filter(a -> area.id().equals(a.requires())).toList();
+    }
+
     private static List<BiomePatch> readPatches(ConfigurationSection s, String key) {
         return s.getStringList(key).stream().map(BiomePatch::parse).filter(Objects::nonNull).toList();
     }

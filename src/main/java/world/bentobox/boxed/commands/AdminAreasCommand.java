@@ -71,6 +71,7 @@ public class AdminAreasCommand extends CompositeCommand {
         new AdminAreasStructuresCommand(this);
         new AdminAreasBlueprintCommand(this);
         new AdminAreasStartCommand(this);
+        new AdminAreasChainCommand(this);
     }
 
     @Override
@@ -136,8 +137,9 @@ public class AdminAreasCommand extends CompositeCommand {
         bundle.setDisplayName(Util.prettifyText(name));
         bundle.setDescription(List.of("A box in the " + Util.prettifyText(name) + " area"));
         Map<World.Environment, String> blueprints = new EnumMap<>(World.Environment.class);
+        // A map, because a box is land to explore
+        bundle.setIcon(org.bukkit.Material.FILLED_MAP);
         if (source != null) {
-            bundle.setIcon(source.getIcon());
             for (World.Environment env : World.Environment.values()) {
                 // Nothing is pasted in the End: its land is the whole of it
                 if (env != World.Environment.THE_END && source.getBlueprint(env) != null) {
