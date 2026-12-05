@@ -27,6 +27,7 @@ import world.bentobox.boxed.areas.BoxStart;
 import world.bentobox.boxed.Boxed;
 import world.bentobox.boxed.areas.Area;
 import world.bentobox.boxed.areas.AreaManager;
+import world.bentobox.boxed.areas.AreaPacks;
 import world.bentobox.boxed.commands.AdminAreasCommand;
 import world.bentobox.boxed.generators.biomes.BiomePatch;
 import world.bentobox.boxed.generators.template.Template;
@@ -405,6 +406,8 @@ public class AreaMaker {
             Files.move(en.getValue().toPath(), file.toPath(), StandardCopyOption.REPLACE_EXISTING);
             addon.setLand(area, en.getKey(), file);
         }
+        // The land is made here now, whatever pack it first came from
+        Files.deleteIfExists(AreaPacks.markerFile(folder, name).toPath());
         // The folder the land was copied into is empty now
         Files.deleteIfExists(new File(folder, AREAS_FOLDER + File.separator + STAGING).toPath());
         addon.registerSeedGenerators(area);

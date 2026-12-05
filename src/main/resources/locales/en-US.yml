@@ -619,6 +619,15 @@ boxed:
           free: '&a Anyone can start a box in &e [name] &a now.'
           loop: '&c That would make a loop: &e [area] &c is itself unlocked through &e [name]&c .'
           failed: '&c Could not write areas.yml. See the console.'
+        export:
+          description: write an area out as a pack that other servers can add
+          parameters: '<area> [noblueprints]'
+          started: '&a Packing area &e [name]&a . This takes a few minutes and the server keeps running.'
+          progress: '&a Packing the land: &e [number]%'
+          done: '&a Area &e [name] &a is packed in &e [file] &a ([size] MB).'
+          how: '&7 Put that folder in the &b import &7 folder of Boxed on another server and it has the area at its next start. To make it come with Boxed, put it in &b src/main/resources/areas &7 before building.'
+          busy: '&c An area is being packed already. Wait for it to finish.'
+          failed: '&c Could not pack the area. See the console.'
         tp:
           description: go to the land where the next box of an area will be
           parameters: <area>

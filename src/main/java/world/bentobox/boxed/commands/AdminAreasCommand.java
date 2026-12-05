@@ -73,6 +73,7 @@ public class AdminAreasCommand extends CompositeCommand {
         new AdminAreasBlueprintCommand(this);
         new AdminAreasStartCommand(this);
         new AdminAreasChainCommand(this);
+        new AdminAreasExportCommand(this);
     }
 
     @Override
