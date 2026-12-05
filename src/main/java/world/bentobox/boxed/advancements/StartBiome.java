@@ -65,12 +65,16 @@ public class StartBiome {
         if (wanted == null) {
             return false;
         }
-        return biomes.computeIfAbsent(area.id(), k -> {
-            Template template = addon.getAreas().getTemplate(area, Environment.NORMAL);
-            BoxStart start = addon.getAreas().getStart(area.id());
-            return Optional.ofNullable(template == null ? null
-                    : of(template, start == null ? 0 : start.dx(), start == null ? 0 : start.dz()));
-        }).filter(wanted::contains).isPresent();
+        return biomes.computeIfAbsent(area.id(), k -> startOf(area)).filter(wanted::contains).isPresent();
+    }
+
+    private Optional<String> startOf(Area area) {
+        Template template = addon.getAreas().getTemplate(area, Environment.NORMAL);
+        if (template == null) {
+            return Optional.empty();
+        }
+        BoxStart start = addon.getAreas().getStart(area.id());
+        return Optional.ofNullable(start == null ? of(template, 0, 0) : of(template, start.dx(), start.dz()));
     }
 
     /**
@@ -127,7 +131,7 @@ public class StartBiome {
                 if (!biomes.isEmpty()) {
                     result.put(parts[0] + ":" + parts[1], biomes);
                 }
-            } catch (JsonParseException | IllegalStateException | ClassCastException e) {
+            } catch (JsonParseException | IllegalStateException | ClassCastException _) {
                 // Not an advancement this can read, so not one of these
             }
         });
@@ -136,31 +140,44 @@ public class StartBiome {
 
     private static Set<String> biomesOf(JsonObject advancement) {
         JsonObject criteria = advancement.getAsJsonObject("criteria");
-        if (criteria == null || criteria.isEmpty()) {
-            return Set.of();
-        }
-        // With more than one way listed, any one of them has to be enough
-        JsonArray requirements = advancement.getAsJsonArray("requirements");
-        boolean anyOne = requirements != null && requirements.size() == 1
-                && requirements.get(0).getAsJsonArray().size() == criteria.size();
-        if (criteria.size() > 1 && !anyOne) {
+        if (criteria == null || criteria.isEmpty() || !anyOneIsEnough(advancement, criteria.size())) {
             return Set.of();
         }
         Set<String> biomes = new HashSet<>();
         for (String name : criteria.keySet()) {
             JsonElement named = biome(criteria.getAsJsonObject(name));
-            if (named == null) {
+            if (named == null || !addNames(named, biomes)) {
                 return Set.of();
-            }
-            for (JsonElement b : named.isJsonArray() ? named.getAsJsonArray() : wrap(named)) {
-                String id = b.getAsString();
-                if (id.startsWith("#")) {
-                    return Set.of();
-                }
-                biomes.add(id.startsWith(MINECRAFT) ? id.substring(MINECRAFT.length()) : id);
             }
         }
         return biomes;
+    }
+
+    /**
+     * @return true if there is one way to earn the advancement, or any one of the ways listed
+     *         is enough
+     */
+    private static boolean anyOneIsEnough(JsonObject advancement, int ways) {
+        if (ways == 1) {
+            return true;
+        }
+        JsonArray requirements = advancement.getAsJsonArray("requirements");
+        return requirements != null && requirements.size() == 1 && requirements.get(0).getAsJsonArray().size() == ways;
+    }
+
+    /**
+     * Adds the biomes named, without their namespace.
+     * @return false if one of them is a tag, which cannot be read here
+     */
+    private static boolean addNames(JsonElement named, Set<String> biomes) {
+        for (JsonElement b : named.isJsonArray() ? named.getAsJsonArray() : wrap(named)) {
+            String id = b.getAsString();
+            if (id.startsWith("#")) {
+                return false;
+            }
+            biomes.add(id.startsWith(MINECRAFT) ? id.substring(MINECRAFT.length()) : id);
+        }
+        return true;
     }
 
     private static JsonArray wrap(JsonElement e) {
