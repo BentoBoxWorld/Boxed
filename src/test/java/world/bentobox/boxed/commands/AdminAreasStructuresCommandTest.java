@@ -147,6 +147,7 @@ class AdminAreasStructuresCommandTest extends CommonTestSetup {
 
     @Test
     void testRemoveTheStructureLookedAt() {
+        when(user.getLocation()).thenReturn(new org.bukkit.Location(workshopWorld, 4, 64, 9));
         org.bukkit.block.Block block = mock(org.bukkit.block.Block.class);
         when(block.getX()).thenReturn(7);
         when(block.getY()).thenReturn(70);
@@ -167,6 +168,7 @@ class AdminAreasStructuresCommandTest extends CommonTestSetup {
 
     @Test
     void testRemoveWithNothingLookedAt() {
+        when(user.getLocation()).thenReturn(new org.bukkit.Location(workshopWorld, 4, 64, 9));
         assertFalse(cmd.execute(user, "structures", List.of("remove")));
         verify(user).sendMessage(PREFIX + "not-looking");
         verify(manager, never()).removeStructure(any(), anyInt());

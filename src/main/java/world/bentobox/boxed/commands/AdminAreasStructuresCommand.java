@@ -80,20 +80,8 @@ public class AdminAreasStructuresCommand extends CompositeCommand {
         if (AUTO.equalsIgnoreCase(args.get(0))) {
             return auto(user, manager, args.subList(1, args.size()));
         }
-        boolean looking = args.size() == 1 && REMOVE.equalsIgnoreCase(args.get(0)) && user.isPlayer()
-                && manager.isWorkshopWorld(user.getWorld());
-        if (!looking && (args.size() != 2 || !REMOVE.equalsIgnoreCase(args.get(0))
-                || !Util.isInteger(args.get(1), true))) {
-            this.showHelp(this, user);
-            return false;
-        }
-        int number = looking ? lookedAt(user, manager, env) : Integer.parseInt(args.get(1));
-        if (looking && number == 0) {
-            user.sendMessage(PREFIX + "not-looking");
-            return false;
-        }
-        if (number < 1 || number > list.size() + wholes.size()) {
-            user.sendMessage(PREFIX + "no-structure");
+        int number = numberOf(user, manager, env, args, list.size() + wholes.size());
+        if (number <= 0) {
             return false;
         }
         if (manager.isBusy() || manager.getWorld(env) == null) {
@@ -115,6 +103,32 @@ public class AdminAreasStructuresCommand extends CompositeCommand {
     }
 
     /**
+     * Works out which structure is to be taken away, and says so if there is none.
+     * @param count how many structures are listed
+     * @return its number in the list, or 0 if nothing can be taken away
+     */
+    private int numberOf(User user, WorkshopManager manager, Environment env, List<String> args, int count) {
+        boolean remove = REMOVE.equalsIgnoreCase(args.get(0));
+        if (remove && args.size() == 1 && user.isPlayer() && manager.isWorkshopWorld(user.getWorld())) {
+            int number = lookedAt(user, manager, env);
+            if (number == 0) {
+                user.sendMessage(PREFIX + "not-looking");
+            }
+            return number;
+        }
+        if (!remove || args.size() != 2 || !Util.isInteger(args.get(1), true)) {
+            this.showHelp(this, user);
+            return 0;
+        }
+        int number = Integer.parseInt(args.get(1));
+        if (number < 1 || number > count) {
+            user.sendMessage(PREFIX + "no-structure");
+            return 0;
+        }
+        return number;
+    }
+
+    /**
      * Finds the structure a player means without a number: the one they are looking at, or
      * else the one they are standing in.
      * @return its number in the list, or 0 if there is none
@@ -122,8 +136,8 @@ public class AdminAreasStructuresCommand extends CompositeCommand {
     private int lookedAt(User user, WorkshopManager manager, Environment env) {
         org.bukkit.block.Block target = user.getPlayer().getTargetBlockExact(LOOK_DISTANCE);
         int number = target == null ? 0 : manager.getStructureAt(env, target.getX(), target.getY(), target.getZ());
-        org.bukkit.Location at = user.getLocation();
-        if (number == 0 && at != null) {
+        if (number == 0) {
+            org.bukkit.Location at = user.getLocation();
             number = manager.getStructureAt(env, at.getBlockX(), at.getBlockY(), at.getBlockZ());
         }
         return number;
