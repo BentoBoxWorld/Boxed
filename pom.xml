@@ -32,7 +32,7 @@
 
     <ciManagement>
         <system>jenkins</system>
-        <url>http://ci.codemc.org/job/BentoBoxWorld/job/Boxed</url>
+        <url>https://ci.codemc.io/job/BentoBoxWorld/job/Boxed</url>
     </ciManagement>
 
     <issueManagement>
@@ -43,7 +43,7 @@
     <distributionManagement>
         <repository>
             <id>bentoboxworld</id>
-            <url>https://repo.codemc.org/repository/bentoboxworld/</url>
+            <url>https://repo.codemc.io/repository/bentoboxworld/</url>
         </repository>
     </distributionManagement>
 
@@ -57,13 +57,13 @@
         <mock-bukkit.version>4.119.0</mock-bukkit.version>
         <!-- More visible way how to change dependency versions -->
         <paper.version>26.3.build.231-stable</paper.version>
-        <bentobox.version>3.23.7</bentobox.version>
+        <bentobox.version>3.25.0</bentobox.version>
         <!-- Revision variable removes warning about dynamic version -->
         <revision>${build.version}-SNAPSHOT</revision>
         <!-- Do not change unless you want different name for local builds. -->
         <build.number>-LOCAL</build.number>
         <!-- This allows to change between versions. -->
-        <build.version>3.5.0</build.version>
+        <build.version>4.0.0</build.version>
 
         <sonar.projectKey>BentoBoxWorld_Boxed</sonar.projectKey>
         <sonar.organization>bentobox-world</sonar.organization>
@@ -126,15 +126,15 @@
         </repository>
         <repository>
             <id>bentoboxworld</id>
-            <url>https://repo.codemc.org/repository/bentoboxworld/</url>
+            <url>https://repo.codemc.io/repository/bentoboxworld/</url>
         </repository>
         <repository>
             <id>codemc</id>
-            <url>https://repo.codemc.org/repository/maven-snapshots/</url>
+            <url>https://repo.codemc.io/repository/maven-snapshots/</url>
         </repository>
         <repository>
             <id>codemc-repo</id>
-            <url>https://repo.codemc.org/repository/maven-public/</url>
+            <url>https://repo.codemc.io/repository/maven-public/</url>
         </repository>
         <repository>
             <id>minecraft-repo</id>
@@ -195,6 +195,12 @@
             <version>${mockito.version}</version>
             <scope>test</scope>
         </dependency>
+        <!-- Packs the land of areas that are passed on. Shaded into the jar. -->
+        <dependency>
+            <groupId>org.tukaani</groupId>
+            <artifactId>xz</artifactId>
+            <version>1.10</version>
+        </dependency>
     </dependencies>
 
     <build>
@@ -214,6 +220,25 @@
             <resource>
                 <directory>src/main/resources</directory>
                 <filtering>true</filtering>
+                <excludes>
+                    <exclude>advancements/**</exclude>
+                    <exclude>areas/**</exclude>
+                </excludes>
+            </resource>
+            <!-- The areas that come with Boxed, as packs. Their land must not be filtered. -->
+            <resource>
+                <directory>src/main/resources/areas</directory>
+                <targetPath>./areas</targetPath>
+                <filtering>false</filtering>
+            </resource>
+            <!-- The advancements that Boxed registers itself -->
+            <resource>
+                <directory>src/main/resources/advancements</directory>
+                <targetPath>./advancements</targetPath>
+                <filtering>false</filtering>
+                <includes>
+                    <include>**/*.json</include>
+                </includes>
             </resource>
             <resource>
                 <directory>src/main/resources/structures</directory>
@@ -316,6 +341,43 @@
                   </manifestEntries>
                 </archive>
               </configuration>
+            </plugin>
+            <!-- The xz library unpacks the land of area packs. It goes in the jar under Boxed's own name. -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-shade-plugin</artifactId>
+                <version>3.6.2</version>
+                <executions>
+                    <execution>
+                        <phase>package</phase>
+                        <goals>
+                            <goal>shade</goal>
+                        </goals>
+                        <configuration>
+                            <createDependencyReducedPom>false</createDependencyReducedPom>
+                            <artifactSet>
+                                <includes>
+                                    <include>org.tukaani:xz</include>
+                                </includes>
+                            </artifactSet>
+                            <relocations>
+                                <relocation>
+                                    <pattern>org.tukaani.xz</pattern>
+                                    <shadedPattern>world.bentobox.boxed.shaded.xz</shadedPattern>
+                                </relocation>
+                            </relocations>
+                            <filters>
+                                <filter>
+                                    <artifact>org.tukaani:xz</artifact>
+                                    <excludes>
+                                        <exclude>META-INF/**</exclude>
+                                        <exclude>module-info.class</exclude>
+                                    </excludes>
+                                </filter>
+                            </filters>
+                        </configuration>
+                    </execution>
+                </executions>
             </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>

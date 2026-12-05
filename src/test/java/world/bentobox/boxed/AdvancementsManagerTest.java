@@ -1,5 +1,7 @@
 package world.bentobox.boxed;
 
+import world.bentobox.bentobox.database.objects.Island;
+import java.util.Optional;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -110,6 +112,10 @@ class AdvancementsManagerTest extends CommonTestSetup {
         when(island.getRank(uuid)).thenReturn(RanksManager.MEMBER_RANK);
         when(island.getProtectionRange()).thenReturn(5);
 
+        // Every box is in an area, and this one unlocks nothing
+        when(island.getCenter()).thenReturn(location);
+        when(addon.getAreaAt(org.mockito.ArgumentMatchers.anyInt())).thenReturn(new world.bentobox.boxed.areas.Area(
+                "default", 1L, "biomes.yml", "structures.yml", 0, true, null, 0, 0, 0, 0, 0));
         am = new AdvancementsManager(addon);
     }
 
@@ -262,8 +268,40 @@ class AdvancementsManagerTest extends CommonTestSetup {
      */
     @Test
     void testAddAdvancementPlayerAdvancement() {
-        assertEquals(9, am.addAdvancement(player, advancement));
-        verify(island).setProtectionRange(14); // (9 + 5)
+        assertEquals(1, am.addAdvancement(player, advancement));
+        verify(island).setProtectionRange(6); // (1 + 5)
+    }
+
+    /**
+     * A player with two boxes: advancements count towards the box they are in, not their main box.
+     */
+    @Test
+    void testAdvancementCountsTowardsTheBoxThePlayerIsIn() {
+        Island second = mock(Island.class);
+        when(second.getUniqueId()).thenReturn("second-box");
+        when(second.getRank(player.getUniqueId())).thenReturn(RanksManager.OWNER_RANK);
+        when(second.getProtectionRange()).thenReturn(1);
+        when(second.getCenter()).thenReturn(location);
+        when(player.getLocation()).thenReturn(location);
+        when(im.getIslandAt(any())).thenReturn(Optional.of(second));
+        assertEquals(second, am.getBox(player));
+        assertEquals(1, am.addAdvancement(player, advancement));
+        verify(second).setProtectionRange(2); // 1 + 1
+        verify(island, never()).setProtectionRange(org.mockito.ArgumentMatchers.anyInt());
+    }
+
+    /**
+     * In a box the player is only visiting, their advancements count towards their own box.
+     */
+    @Test
+    void testGetBoxFallsBackToMainBox() {
+        Island other = mock(Island.class);
+        when(other.getRank(player.getUniqueId())).thenReturn(RanksManager.VISITOR_RANK);
+        when(player.getLocation()).thenReturn(location);
+        when(im.getIslandAt(any())).thenReturn(Optional.of(other));
+        assertEquals(island, am.getBox(player));
+        when(im.getIslandAt(any())).thenReturn(Optional.empty());
+        assertEquals(island, am.getBox(player));
     }
 
     /**
@@ -282,7 +320,7 @@ class AdvancementsManagerTest extends CommonTestSetup {
      */
     @Test
     void testGetScoreString() {
-        assertEquals(9, am.getScore("adventure/lightning_rod_with_villager_no_fire"));
+        assertEquals(1, am.getScore("adventure/lightning_rod_with_villager_no_fire"));
     }
 
     /**
@@ -290,7 +328,7 @@ class AdvancementsManagerTest extends CommonTestSetup {
      */
     @Test
     void testGetScoreAdvancement() {
-        assertEquals(9, am.getScore(advancement));
+        assertEquals(1, am.getScore(advancement));
     }
 
     /**
@@ -348,14 +386,66 @@ class AdvancementsManagerTest extends CommonTestSetup {
 
     /**
      * Test method for {@link world.bentobox.boxed.AdvancementsManager#checkIslandSize(world.bentobox.bentobox.database.objects.Island)}.
-     * Positive diff case: one scoring advancement grows a size-1 island to size 10.
+     * Positive diff case: one scoring advancement grows a size-1 island to size 2.
      */
     @Test
     void testCheckIslandSizePositiveDiff() {
         when(island.getProtectionRange()).thenReturn(1);
         am.addAdvancement(island, "adventure/honey_block_slide");
-        assertEquals(9, am.checkIslandSize(island));
-        verify(island).setProtectionRange(10);
+        assertEquals(1, am.checkIslandSize(island));
+        verify(island).setProtectionRange(2);
     }
 
+
+    /**
+     * Makes the advancement one that is for walking into a desert, in an area whose boxes
+     * start in the given biome.
+     */
+    private void startIn(org.bukkit.block.Biome biome) throws IOException {
+        File jar = new File(dataFolder, "boxed.jar");
+        try (java.util.jar.JarOutputStream out = new java.util.jar.JarOutputStream(new java.io.FileOutputStream(jar))) {
+            out.putNextEntry(new java.util.jar.JarEntry("advancements/minecraft/adventure/honey_block_slide.json"));
+            out.write(Files.readAllBytes(Path.of("src/main/resources/advancements/bentobox/exploration/desert.json")));
+            out.closeEntry();
+        }
+        when(addon.getFile()).thenReturn(jar);
+        world.bentobox.boxed.areas.Area area = mock(world.bentobox.boxed.areas.Area.class);
+        when(area.id()).thenReturn("default");
+        world.bentobox.boxed.areas.AreaManager areas = mock(world.bentobox.boxed.areas.AreaManager.class);
+        world.bentobox.boxed.generators.template.Template template = mock(
+                world.bentobox.boxed.generators.template.Template.class);
+        when(template.getBiome(org.mockito.ArgumentMatchers.anyInt(), org.mockito.ArgumentMatchers.anyInt(),
+                org.mockito.ArgumentMatchers.anyInt(), org.mockito.ArgumentMatchers.anyInt(),
+                org.mockito.ArgumentMatchers.anyInt())).thenReturn(biome);
+        when(areas.getTemplate(area, org.bukkit.World.Environment.NORMAL)).thenReturn(template);
+        when(addon.getAreas()).thenReturn(areas);
+        when(addon.getAreaAt(org.mockito.ArgumentMatchers.anyInt())).thenReturn(area);
+        when(island.getCenter()).thenReturn(location);
+    }
+
+    /**
+     * The advancement for walking into the biome a box starts in is recorded but does not
+     * make the box grow.
+     */
+    @Test
+    void testStartingBiomeDoesNotGrowTheBox() throws IOException {
+        startIn(org.bukkit.block.Biome.DESERT);
+        assertTrue(am.isStartBiome(island, "minecraft:adventure/honey_block_slide"));
+        assertEquals(0, am.addAdvancement(player, advancement));
+        verify(island, never()).setProtectionRange(org.mockito.ArgumentMatchers.anyInt());
+        assertTrue(am.getIsland(island).getAdvancements().contains("minecraft:adventure/honey_block_slide"));
+        assertEquals(0, am.getScore(island, "minecraft:adventure/honey_block_slide"));
+        assertEquals(0, am.checkIslandSize(island) - (1 - 5));
+    }
+
+    /**
+     * The same advancement in a box that starts somewhere else counts as usual.
+     */
+    @Test
+    void testAnotherBiomeGrowsTheBox() throws IOException {
+        startIn(org.bukkit.block.Biome.PLAINS);
+        assertFalse(am.isStartBiome(island, "minecraft:adventure/honey_block_slide"));
+        assertEquals(1, am.addAdvancement(player, advancement));
+        verify(island).setProtectionRange(6);
+    }
 }
