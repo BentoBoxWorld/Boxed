@@ -141,4 +141,14 @@ class WholeStructureTest {
         assertTrue(WorkshopManager.readWholeStructures(file, org.bukkit.World.Environment.NETHER, new int[] { 0, 0 })
                 .isEmpty());
     }
+
+    @Test
+    void testContains() {
+        WholeStructure s = new WholeStructure("igloo", 10, 60, -20, 16, 70, -12, java.util.List.of());
+        org.junit.jupiter.api.Assertions.assertTrue(s.contains(10, 60, -20, 0));
+        org.junit.jupiter.api.Assertions.assertTrue(s.contains(16, 70, -12, 0));
+        org.junit.jupiter.api.Assertions.assertFalse(s.contains(17, 65, -15, 0));
+        org.junit.jupiter.api.Assertions.assertTrue(s.contains(17, 65, -15, 1));
+        org.junit.jupiter.api.Assertions.assertFalse(s.contains(12, 59, -15, 0));
+    }
 }

@@ -25,6 +25,18 @@ import org.eclipse.jdt.annotation.Nullable;
 public record WholeStructure(String id, int minX, int minY, int minZ, int maxX, int maxY, int maxZ, List<Mob> mobs) {
 
     /**
+     * @param x block x
+     * @param y block y
+     * @param z block z
+     * @param margin how far outside the box still counts
+     * @return true if the block is in the structure's box
+     */
+    public boolean contains(int x, int y, int z, int margin) {
+        return x >= minX - margin && x <= maxX + margin && y >= minY - margin && y <= maxY + margin
+                && z >= minZ - margin && z <= maxZ + margin;
+    }
+
+    /**
      * A monster that lives in a structure.
      * @param type kind of mob, for example evoker
      * @param x block x in the workshop world

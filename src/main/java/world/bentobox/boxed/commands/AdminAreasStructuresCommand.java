@@ -39,6 +39,7 @@ public class AdminAreasStructuresCommand extends CompositeCommand {
 
     private static final String PREFIX = "boxed.commands.boxadmin.areas.structures.";
     private static final String REMOVE = "remove";
+    private static final int LOOK_DISTANCE = 120;
     private static final String BIOMES = "biomes";
     private static final String AUTO = "auto";
     private static final String PLACES_FILE = "structure-places.yml";
@@ -79,11 +80,18 @@ public class AdminAreasStructuresCommand extends CompositeCommand {
         if (AUTO.equalsIgnoreCase(args.get(0))) {
             return auto(user, manager, args.subList(1, args.size()));
         }
-        if (args.size() != 2 || !REMOVE.equalsIgnoreCase(args.get(0)) || !Util.isInteger(args.get(1), true)) {
+        boolean looking = args.size() == 1 && REMOVE.equalsIgnoreCase(args.get(0)) && user.isPlayer()
+                && manager.isWorkshopWorld(user.getWorld());
+        if (!looking && (args.size() != 2 || !REMOVE.equalsIgnoreCase(args.get(0))
+                || !Util.isInteger(args.get(1), true))) {
             this.showHelp(this, user);
             return false;
         }
-        int number = Integer.parseInt(args.get(1));
+        int number = looking ? lookedAt(user, manager, env) : Integer.parseInt(args.get(1));
+        if (looking && number == 0) {
+            user.sendMessage(PREFIX + "not-looking");
+            return false;
+        }
         if (number < 1 || number > list.size() + wholes.size()) {
             user.sendMessage(PREFIX + "no-structure");
             return false;
@@ -104,6 +112,21 @@ public class AdminAreasStructuresCommand extends CompositeCommand {
             }
         });
         return true;
+    }
+
+    /**
+     * Finds the structure a player means without a number: the one they are looking at, or
+     * else the one they are standing in.
+     * @return its number in the list, or 0 if there is none
+     */
+    private int lookedAt(User user, WorkshopManager manager, Environment env) {
+        org.bukkit.block.Block target = user.getPlayer().getTargetBlockExact(LOOK_DISTANCE);
+        int number = target == null ? 0 : manager.getStructureAt(env, target.getX(), target.getY(), target.getZ());
+        org.bukkit.Location at = user.getLocation();
+        if (number == 0 && at != null) {
+            number = manager.getStructureAt(env, at.getBlockX(), at.getBlockY(), at.getBlockZ());
+        }
+        return number;
     }
 
     /**
