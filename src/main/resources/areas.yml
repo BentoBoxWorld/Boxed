@@ -34,9 +34,11 @@
 #   unlocks-next-at - the size a player's box in this area must reach to unlock the areas
 #                that require it. Set it per area: a bigger number makes the next area
 #                harder to reach. 0 (the default) means having a box here is enough.
+#                /boxadmin areas chain <area> <first area> <size> sets both of these for
+#                you while the server is running.
 #
 # A player can have one box in each area. They need to be allowed more than one box to use
-# more than one area at a time: see world.concurrent-area in config.yml.
+# more than one area at a time: see world.concurrent-area in config.yml (3 by default).
 #
 # Admins can list areas with /boxadmin areas, visit one with /boxadmin areas tp <area>,
 # make one with /boxadmin areas create <name> [seed], build one again with

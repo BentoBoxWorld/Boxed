@@ -147,7 +147,7 @@ public class Settings implements WorldSettings {
     @ConfigComment("The number of concurrent areas a player can have")
     @ConfigComment("A value of 0 will use the BentoBox config.yml default")
     @ConfigEntry(path = "world.concurrent-area")
-    private int concurrentIslands = 0;
+    private int concurrentIslands = 3;
 
     @ConfigComment("Disallow team members from having their own area.")
     @ConfigEntry(path = "world.disallow-team-member-areas")

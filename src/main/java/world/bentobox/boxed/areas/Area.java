@@ -38,6 +38,24 @@ public record Area(String id, long seed, String biomes, String structures, int r
     }
 
     /**
+     * @param area name of the area that unlocks this one, or null if anyone can start here
+     * @return this area with that rule
+     */
+    public Area withRequires(String area) {
+        return new Area(id, seed, biomes, structures, row, enabled, area, unlockSize, centreX, centreZ,
+                netherCentreX, netherCentreZ, endCentreX, endCentreZ);
+    }
+
+    /**
+     * @param size the size a box here must reach to unlock the areas that require this one
+     * @return this area with that rule
+     */
+    public Area withUnlockSize(int size) {
+        return new Area(id, seed, biomes, structures, row, enabled, requires, size, centreX, centreZ,
+                netherCentreX, netherCentreZ, endCentreX, endCentreZ);
+    }
+
+    /**
      * Name of the area that always exists
      */
     public static final String DEFAULT = "default";

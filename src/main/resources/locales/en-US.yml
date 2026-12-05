@@ -35,6 +35,10 @@ boxed:
       already-have: '&c You already have a box in that area.'
   completed: '&a [name] completed!'
   size-changed: '&a Box size increased by [number]!'
+  unlocked:
+    title: '&6 Congratulations!'
+    subtitle: '&a You unlocked [name]'
+    message: '&a Your box has reached size &e [number]&a. You unlocked &e [name]&a! Start a box there with &b /[label] create&a. You keep this box.'
   size-decreased: '&c Box size decreased by [number]!'
   user-completed: '&a [name] completed [description]!'
   adv-disallowed: '&c You can only complete advancements in your own box. Revoking
@@ -604,6 +608,17 @@ boxed:
         entry-closed: '&7     closed to new boxes'
         entry-requires: '&7     unlocked by a box of size [number] or more in [name]'
         unknown-area: '&c There is no area with that name'
+        chain:
+          description: make players grow a box in one area before they can start another
+          parameters: '[<area> <first area> <size> | <area> none]'
+          header: '&a How areas are unlocked:'
+          entry-free: '&e [name] &7 - anyone can start here'
+          entry: '&e [name] &7 - needs a box of size [number] or more in [area]'
+          how: '&7 Chain two with &b /[label] areas chain <area> <first area> <size>&7 . Free one with &b /[label] areas chain <area> none'
+          set: '&a Players now need a box of size &e [number] &a or more in &e [area] &a before they can start a box in &e [name]&a . They are told when they get there.'
+          free: '&a Anyone can start a box in &e [name] &a now.'
+          loop: '&c That would make a loop: &e [area] &c is itself unlocked through &e [name]&c .'
+          failed: '&c Could not write areas.yml. See the console.'
         tp:
           description: go to the land where the next box of an area will be
           parameters: <area>

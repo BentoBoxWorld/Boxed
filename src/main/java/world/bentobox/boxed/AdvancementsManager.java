@@ -22,6 +22,7 @@ import world.bentobox.bentobox.database.Database;
 import world.bentobox.bentobox.database.objects.Island;
 import world.bentobox.bentobox.managers.RanksManager;
 import world.bentobox.boxed.advancements.StartBiome;
+import world.bentobox.boxed.areas.UnlockNotice;
 import world.bentobox.boxed.objects.IslandAdvancements;
 
 /**
@@ -223,7 +224,10 @@ public class AdvancementsManager {
      * @param uuid - UUID of player making the change. null if the change is system-driven.
      */
     private void setProtectionSize(@NonNull Island island, int newSize, @Nullable UUID uuid) {
+        int oldSize = island.getProtectionRange();
         island.setProtectionRange(newSize);
+        // Reaching the size that unlocks the next area is worth telling the team about
+        new UnlockNotice(addon).sizeChanged(island, oldSize, newSize);
         // Call Protection Range Change event. Does not support canceling.
         IslandEvent.builder()
         .island(island)

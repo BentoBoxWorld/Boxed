@@ -92,7 +92,7 @@ Areas can be chained so that a player's box in one area has to reach a certain s
 | `unlocks-next-at` | The size a player's box in this area must reach to unlock the areas that require it. Set it per area to make some harder than others. 0 (the default) means having a box there is enough. |
 | `enabled` | Set to `false` to stop new boxes being made in the area. Existing boxes are not affected. |
 
-A player can have one box in each area. They need to be allowed more than one box (`world.concurrent-area` in `config.yml`) to have boxes in more than one area at a time. Boxed asks InvSwitcher to give each box its own advancements and inventory, and asks Border to keep players inside their box, so you do not have to set those up. Both addons list what was asked for in the console at startup, and each has a `game-mode-requests` section in its config where you can refuse.
+A player can have one box in each area. `world.concurrent-area` in `config.yml` is how many boxes a player can have at the same time; it is 3 on a new install. Boxed asks InvSwitcher to give each box its own advancements and inventory, and asks Border to keep players inside their box, so you do not have to set those up. Both addons list what was asked for in the console at startup, and each has a `game-mode-requests` section in its config where you can refuse.
 
 ```yaml
 areas:
@@ -106,6 +106,8 @@ areas:
     structures: structures-icelands.yml
     requires: default
 ```
+
+You do not have to edit the file to chain areas. `/boxadmin areas chain <area> <first area> <size>` makes players grow a box in the first area to that size before they can start one in the other, `/boxadmin areas chain <area> none` frees it again, and `/boxadmin areas chain` lists the rules. It works at once, with no restart. When a box reaches the size, everyone in its team who is online gets a title, a sound and a message that names the area they unlocked and how to start a box there. Areas made in the workshop get a map as their icon in the box picker; change it in the blueprint bundle like any other.
 
 Each area owns one east-west row of the world, recorded in `areas/grid.yml`, and its boxes are placed along that row. `/boxadmin place` saves structures to the structures file of the area you are standing in. Requires BentoBox 3.25.0 or later.
 
