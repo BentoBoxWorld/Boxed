@@ -5,6 +5,10 @@ settings:
   unknown-recipe-increase: 0
   # Scores based on proprietary algorithm. If false, each advancement is scored manually
   automatic-scoring: true
+  # A player has the advancement for walking into a biome the moment they start in that
+  # biome, so it does not make the box grow: they get the advancement and nothing else.
+  # Other biomes still count. Set this to true to have the starting biome count as well.
+  score-start-biome: false
 # Advancements of Boxed's own that are not wanted. They are not given to the server, so they
 # cannot be earned and do not show. Anything that followed on from one follows on from the
 # one before it instead. Give the whole id, for example bentobox:forestry/planks. To bring

@@ -393,6 +393,10 @@ public class Boxed extends GameModeAddon {
      */
     public void setLand(Area area, Environment env, File file) throws IOException {
         close(areas.setTemplate(area, env, readTemplate(file)));
+        // The biome boxes start in may be another one now
+        if (advManager != null) {
+            advManager.getStartBiome().clear();
+        }
     }
 
     /**

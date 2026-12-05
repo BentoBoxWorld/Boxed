@@ -391,4 +391,56 @@ class AdvancementsManagerTest extends CommonTestSetup {
         verify(island).setProtectionRange(2);
     }
 
+
+    /**
+     * Makes the advancement one that is for walking into a desert, in an area whose boxes
+     * start in the given biome.
+     */
+    private void startIn(org.bukkit.block.Biome biome) throws IOException {
+        File jar = new File(dataFolder, "boxed.jar");
+        try (java.util.jar.JarOutputStream out = new java.util.jar.JarOutputStream(new java.io.FileOutputStream(jar))) {
+            out.putNextEntry(new java.util.jar.JarEntry("advancements/minecraft/adventure/honey_block_slide.json"));
+            out.write(Files.readAllBytes(Path.of("src/main/resources/advancements/bentobox/exploration/desert.json")));
+            out.closeEntry();
+        }
+        when(addon.getFile()).thenReturn(jar);
+        world.bentobox.boxed.areas.Area area = mock(world.bentobox.boxed.areas.Area.class);
+        when(area.id()).thenReturn("default");
+        world.bentobox.boxed.areas.AreaManager areas = mock(world.bentobox.boxed.areas.AreaManager.class);
+        world.bentobox.boxed.generators.template.Template template = mock(
+                world.bentobox.boxed.generators.template.Template.class);
+        when(template.getBiome(org.mockito.ArgumentMatchers.anyInt(), org.mockito.ArgumentMatchers.anyInt(),
+                org.mockito.ArgumentMatchers.anyInt(), org.mockito.ArgumentMatchers.anyInt(),
+                org.mockito.ArgumentMatchers.anyInt())).thenReturn(biome);
+        when(areas.getTemplate(area, org.bukkit.World.Environment.NORMAL)).thenReturn(template);
+        when(addon.getAreas()).thenReturn(areas);
+        when(addon.getAreaAt(org.mockito.ArgumentMatchers.anyInt())).thenReturn(area);
+        when(island.getCenter()).thenReturn(location);
+    }
+
+    /**
+     * The advancement for walking into the biome a box starts in is recorded but does not
+     * make the box grow.
+     */
+    @Test
+    void testStartingBiomeDoesNotGrowTheBox() throws IOException {
+        startIn(org.bukkit.block.Biome.DESERT);
+        assertTrue(am.isStartBiome(island, "minecraft:adventure/honey_block_slide"));
+        assertEquals(0, am.addAdvancement(player, advancement));
+        verify(island, never()).setProtectionRange(org.mockito.ArgumentMatchers.anyInt());
+        assertTrue(am.getIsland(island).getAdvancements().contains("minecraft:adventure/honey_block_slide"));
+        assertEquals(0, am.getScore(island, "minecraft:adventure/honey_block_slide"));
+        assertEquals(0, am.checkIslandSize(island) - (1 - 5));
+    }
+
+    /**
+     * The same advancement in a box that starts somewhere else counts as usual.
+     */
+    @Test
+    void testAnotherBiomeGrowsTheBox() throws IOException {
+        startIn(org.bukkit.block.Biome.PLAINS);
+        assertFalse(am.isStartBiome(island, "minecraft:adventure/honey_block_slide"));
+        assertEquals(1, am.addAdvancement(player, advancement));
+        verify(island).setProtectionRange(6);
+    }
 }

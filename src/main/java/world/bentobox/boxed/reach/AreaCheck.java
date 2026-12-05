@@ -4,6 +4,7 @@ import java.io.File;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -12,6 +13,7 @@ import org.eclipse.jdt.annotation.Nullable;
 import world.bentobox.bentobox.blueprints.Blueprint;
 import world.bentobox.boxed.Boxed;
 import world.bentobox.boxed.advancements.BuiltInAdvancements;
+import world.bentobox.boxed.advancements.StartBiome;
 import world.bentobox.boxed.areas.Area;
 import world.bentobox.boxed.areas.BoxHeight;
 import world.bentobox.boxed.areas.BoxStart;
@@ -49,6 +51,11 @@ public class AreaCheck {
     private final Requirements requirements;
     private final YamlConfiguration structures;
     private final Map<String, Integer> scores;
+    /**
+     * The biomes that earn each advancement that is only for walking into a biome. Empty if
+     * the biome a box starts in scores like any other.
+     */
+    private final Map<String, Set<String>> biomeEntries;
     private final StarterBounty starter;
     private final int startSize;
     private int startX;
@@ -106,6 +113,8 @@ public class AreaCheck {
                 addon::logWarning);
         this.structures = structures;
         this.scores = getScores(folder, BuiltInAdvancements.list(addon));
+        this.biomeEntries = YamlConfiguration.loadConfiguration(new File(folder, "advancements.yml"))
+                .getBoolean(StartBiome.SETTING, false) ? Map.of() : StartBiome.read(addon);
         // The whole blueprint is in the box, down to its lowest block
         this.starter = BoxHeight.getBounty(blueprint, StarterBounty.WHOLE);
         this.startSize = Math.max(1, addon.getSettings().getIslandProtectionRange());
@@ -145,9 +154,10 @@ public class AreaCheck {
         survey.addWholeStructures(structures.getStringList("whole.normal"), false);
         survey.addWholeStructures(structures.getStringList("whole.nether"), true);
         requirements.applyTo(survey);
-        GrowthSimulator.Result result = new GrowthSimulator(survey, requirements, scores, startSize).run();
+        Map<String, Integer> growth = scores();
+        GrowthSimulator.Result result = new GrowthSimulator(survey, requirements, growth, startSize).run();
         return new Outcome(survey, result, ReachReport.summary(result), starter, fromBounty(),
-                new ReachSizes(survey, requirements).curve(scores));
+                new ReachSizes(survey, requirements).curve(growth));
     }
 
     /**
@@ -158,8 +168,27 @@ public class AreaCheck {
         LandSurvey only = newSurvey();
         starter.addTo(only);
         requirements.applyTo(only);
-        return new GrowthSimulator(only, requirements, scores, startSize).run().earned().stream()
+        return new GrowthSimulator(only, requirements, scores(), startSize).run().earned().stream()
                 .map(GrowthSimulator.Earned::advancement).toList();
+    }
+
+    /**
+     * @return how much each advancement grows a box of this land. The advancements for
+     *         walking into the biome the box starts in grow it by nothing: a player has them
+     *         at once.
+     */
+    private Map<String, Integer> scores() {
+        String biome = biomeEntries.isEmpty() ? null : StartBiome.of(normal, startX, startZ);
+        if (biome == null) {
+            return scores;
+        }
+        Map<String, Integer> result = new HashMap<>(scores);
+        biomeEntries.forEach((id, biomes) -> {
+            if (biomes.contains(biome)) {
+                result.computeIfPresent(id, (k, v) -> 0);
+            }
+        });
+        return result;
     }
 
     /**
