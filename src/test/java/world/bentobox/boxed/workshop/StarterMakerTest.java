@@ -1,7 +1,6 @@
 package world.bentobox.boxed.workshop;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
@@ -43,7 +42,9 @@ class StarterMakerTest extends CommonTestSetup {
         Starter starter = new Starter(110, 70, -45, "EAST", true, false, 111, 70, -45, List.of());
         Blueprint bp = StarterMaker.build("meadow_start", starter, 100, 68, -40);
         assertEquals("meadow_start", bp.getName());
-        assertNull(bp.getBedrock());
+        // The place of the bedrock is named, so BentoBox adds none, but there is no block there
+        assertEquals(new Vector(0, 0, 0), bp.getBedrock());
+        assertTrue(bp.getBlocks().values().stream().noneMatch(b -> b.getBlockData().contains("bedrock")));
         assertEquals(new Vector(10, 2, -5), BoxHeight.getSpawnSign(bp));
         // No chest was asked for
         assertTrue(bp.getBlocks().isEmpty());
@@ -59,5 +60,35 @@ class StarterMakerTest extends CommonTestSetup {
         Blueprint bp = StarterMaker.build("x", starter, 0, 64, 0);
         BlueprintBlock chest = bp.getBlocks().get(new Vector(0, 1, -1));
         assertTrue(chest.getBlockData().contains("facing=south"), chest.getBlockData());
+    }
+
+    @Test
+    void testSavedStartersWithoutAnOriginAreGivenOne(@org.junit.jupiter.api.io.TempDir java.nio.file.Path dir)
+            throws java.io.IOException {
+        java.nio.file.Path old = dir.resolve("hills_start.blueprint");
+        java.nio.file.Files.writeString(old,
+                "{\"name\":\"hills_start\",\"attached\":[[[0.0,0.0,0.0],{\"blockData\":\"minecraft:oak_sign\"}]],"
+                        + "\"xSize\":1,\"ySize\":1,\"zSize\":1,\"sink\":false}");
+        // One that was copied by hand has its bedrock, and a bigger one is not a starter
+        String built = "{\"name\":\"island\",\"xSize\":1,\"ySize\":1,\"zSize\":1,\"bedrock\":[2.0,3.0,4.0]}";
+        java.nio.file.Files.writeString(dir.resolve("island.blueprint"), built);
+        String big = "{\"name\":\"big\",\"xSize\":5,\"ySize\":1,\"zSize\":1}";
+        java.nio.file.Files.writeString(dir.resolve("big.blueprint"), big);
+        java.nio.file.Files.writeString(dir.resolve("broken.blueprint"), "{not json");
+        java.nio.file.Files.writeString(dir.resolve("hills.json"), "{\"xSize\":1,\"ySize\":1,\"zSize\":1}");
+
+        java.util.List<String> errors = new java.util.ArrayList<>();
+        assertEquals(java.util.List.of("hills_start.blueprint"), StarterMaker.repair(dir.toFile(), errors::add));
+        assertEquals(1, errors.size());
+        com.google.gson.JsonObject fixed = com.google.gson.JsonParser
+                .parseString(java.nio.file.Files.readString(old)).getAsJsonObject();
+        assertEquals("[0.0,0.0,0.0]", fixed.get("bedrock").toString());
+        assertEquals("hills_start", fixed.get("name").getAsString());
+        assertEquals(1, fixed.getAsJsonArray("attached").size());
+        assertEquals(built, java.nio.file.Files.readString(dir.resolve("island.blueprint")));
+        assertEquals(big, java.nio.file.Files.readString(dir.resolve("big.blueprint")));
+        // Nothing is left to do the second time
+        assertTrue(StarterMaker.repair(dir.toFile(), errors::add).isEmpty());
+        assertTrue(StarterMaker.repair(dir.resolve("nowhere").toFile(), errors::add).isEmpty());
     }
 }

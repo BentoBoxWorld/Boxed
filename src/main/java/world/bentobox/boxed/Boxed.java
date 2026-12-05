@@ -53,6 +53,7 @@ import world.bentobox.boxed.areas.AreaManager;
 import world.bentobox.boxed.areas.AreaPacks;
 import world.bentobox.boxed.areas.AreaRules;
 import world.bentobox.bentobox.managers.RanksManager;
+import world.bentobox.boxed.workshop.StarterMaker;
 import world.bentobox.boxed.commands.AdminAreasCommand;
 import world.bentobox.boxed.commands.AdminPlaceStructureCommand;
 import world.bentobox.boxed.generators.biomes.BoxedBiomeGenerator;
@@ -176,6 +177,10 @@ public class Boxed extends GameModeAddon {
 
     @Override
     public void onEnable() {
+        // BentoBox loads the blueprints later, and adds bedrock to starters that do not name its place
+        File blueprints = new File(getDataFolder(), BlueprintsManager.FOLDER_NAME);
+        StarterMaker.repair(blueprints, this::logError)
+                .forEach(name -> log("Gave the starter " + name + " its origin, so no bedrock is added to it"));
         // Check for recommended addons
         if (this.getPlugin().getAddonsManager().getAddonByName("Border").isEmpty()) {
             this.logWarning("Boxed normally requires the Border addon.");
