@@ -112,6 +112,10 @@ class AdvancementsManagerTest extends CommonTestSetup {
         when(island.getRank(uuid)).thenReturn(RanksManager.MEMBER_RANK);
         when(island.getProtectionRange()).thenReturn(5);
 
+        // Every box is in an area, and this one unlocks nothing
+        when(island.getCenter()).thenReturn(location);
+        when(addon.getAreaAt(org.mockito.ArgumentMatchers.anyInt())).thenReturn(new world.bentobox.boxed.areas.Area(
+                "default", 1L, "biomes.yml", "structures.yml", 0, true, null, 0, 0, 0, 0, 0));
         am = new AdvancementsManager(addon);
     }
 
@@ -277,6 +281,7 @@ class AdvancementsManagerTest extends CommonTestSetup {
         when(second.getUniqueId()).thenReturn("second-box");
         when(second.getRank(player.getUniqueId())).thenReturn(RanksManager.OWNER_RANK);
         when(second.getProtectionRange()).thenReturn(1);
+        when(second.getCenter()).thenReturn(location);
         when(player.getLocation()).thenReturn(location);
         when(im.getIslandAt(any())).thenReturn(Optional.of(second));
         assertEquals(second, am.getBox(player));
