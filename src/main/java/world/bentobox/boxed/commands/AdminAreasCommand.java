@@ -30,6 +30,7 @@ import world.bentobox.boxed.reach.CheckDigest;
 import world.bentobox.boxed.reach.LandSurvey;
 import world.bentobox.boxed.reach.StartOre;
 import world.bentobox.boxed.workshop.AreaMaker;
+import world.bentobox.boxed.workshop.StartVein;
 import world.bentobox.boxed.workshop.Workshop;
 import world.bentobox.boxed.Boxed;
 import world.bentobox.boxed.areas.Area;
@@ -378,6 +379,18 @@ public class AdminAreasCommand extends CompositeCommand {
     }
 
     /**
+     * Says that ore was put under the start of the area being worked on, if any was.
+     * @param user who to tell
+     * @param added what was added, or null if nothing was
+     */
+    static void sendOreAdded(User user, StartVein.@Nullable Added added) {
+        if (added != null && added.any()) {
+            user.sendMessage(PREFIX + "check.ore-added", "[iron]", String.valueOf(added.iron()), "[coal]",
+                    String.valueOf(added.coal()));
+        }
+    }
+
+    /**
      * Plays out how a box grows. With the name of an area it checks that area. With no name
      * it checks the area being worked on, at the place that is picked, as it stands now.
      */
@@ -460,6 +473,7 @@ public class AdminAreasCommand extends CompositeCommand {
                 user.sendMessage(PREFIX + "make.no-centre", TextVariables.LABEL, getTopLabel());
                 return false;
             }
+            sendOreAdded(user, addon.getWorkshop().addStartOre());
             user.sendMessage(PREFIX + "check.started-here");
             maker.checkHere(percent -> {
                 if (user.isPlayer()) {

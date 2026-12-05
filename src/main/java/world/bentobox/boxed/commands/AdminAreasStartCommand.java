@@ -121,6 +121,7 @@ public class AdminAreasStartCommand extends CompositeCommand {
                 TextVariables.DESCRIPTION, starter.kit().isEmpty() ? user.getTranslation(PREFIX + "empty")
                         : String.join(", ", starter.kit()),
                 TextVariables.LABEL, getTopLabel());
+        AdminAreasCommand.sendOreAdded(user, manager.addStartOre());
         show(user, manager);
         return true;
     }

@@ -1345,7 +1345,8 @@ public class WorkshopManager {
             return new int[] { 0, addon.getSettings().getIslandHeight(), 0 };
         }
         BoxStart start = getBoxStart();
-        int[] centre = workshop.getCentre(env);
+        // In the game the middle of a box is the corner of a chunk
+        int[] centre = origin(workshop.getCentre(env));
         if (start != null) {
             return new int[] { centre[0] + start.dx(), start.y(), centre[1] + start.dz() };
         }
@@ -1373,7 +1374,7 @@ public class WorkshopManager {
             // height has to be fixed
             return made && overWorld != null ? new BoxStart(0, boxHeight(new BoxHeight(addon), overWorld), 0) : null;
         }
-        int[] centre = workshop.getCentre(Environment.NORMAL);
+        int[] centre = origin(workshop.getCentre(Environment.NORMAL));
         // A blueprint someone built is pasted so that its spawn sign is at the player's feet
         int y = first.simple() ? first.y() : first.y() - signAboveBedrock();
         return new BoxStart(first.x() - centre[0], y, first.z() - centre[1]);
@@ -1475,6 +1476,22 @@ public class WorkshopManager {
         }
         save();
         return starter;
+    }
+
+    /**
+     * Puts iron and coal ore under the place a new box starts in the overworld, if a small
+     * box would have too little. Does nothing when there is enough, so it can be called
+     * again whenever the start or the land may have changed.
+     * @return what was added
+     */
+    public StartVein.Added addStartOre() {
+        World overWorld = getWorld(Environment.NORMAL);
+        if (workshop == null || closing || overWorld == null || !workshop.hasCentre(Environment.NORMAL)) {
+            return StartVein.Added.NONE;
+        }
+        int[] origin = origin(Environment.NORMAL);
+        Workshop.Starter starter = workshop.getStarter(Environment.NORMAL);
+        return StartVein.add(overWorld, origin[0], starter == null ? origin[1] : starter.y(), origin[2]);
     }
 
     /**
