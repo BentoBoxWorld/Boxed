@@ -53,7 +53,7 @@ public class AreaExporter {
      * @param area an area
      * @return the folder its pack is written to
      */
-    public File folder(Area area) {
+    public File packFolder(Area area) {
         return new File(addon.getDataFolder(), FOLDER + File.separator + area.id());
     }
 
@@ -65,7 +65,7 @@ public class AreaExporter {
      * @throws IOException if the pack cannot be written
      */
     public void writeSettings(Area area, boolean blueprints) throws IOException {
-        File folder = folder(area);
+        File folder = packFolder(area);
         clear(folder);
         Files.createDirectories(folder.toPath());
         AreaManager areas = addon.getAreas();
@@ -95,7 +95,7 @@ public class AreaExporter {
      * @throws IOException if the land cannot be read or the pack cannot be written
      */
     public long packLand(Area area, IntConsumer progress) throws IOException {
-        File folder = folder(area);
+        File folder = packFolder(area);
         List<Environment> dimensions = DIMENSIONS.stream().filter(env -> addon.getTemplateFile(area, env).exists())
                 .toList();
         for (int i = 0; i < dimensions.size(); i++) {

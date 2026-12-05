@@ -106,7 +106,7 @@ public final class AreaPacks {
      * @param id area name
      * @return the file that is there when the area's land came from a pack
      */
-    public static File marker(File dataFolder, String id) {
+    public static File markerFile(File dataFolder, String id) {
         return new File(dataFolder, AREAS + File.separator + id + File.separator + MARKER);
     }
 
@@ -163,7 +163,7 @@ public final class AreaPacks {
      * @throws IOException if the pack cannot be read or the template cannot be written
      */
     public static boolean restore(File jar, File dataFolder, String id, Environment env) throws IOException {
-        if (!marker(dataFolder, id).exists()) {
+        if (!markerFile(dataFolder, id).exists()) {
             return false;
         }
         try (JarFile file = open(jar)) {
@@ -201,7 +201,7 @@ public final class AreaPacks {
             for (Environment env : DIMENSIONS) {
                 if (pack.paths().contains(landPath(env))) {
                     unpack(pack, env, template(dataFolder, id, env));
-                    Files.write(marker(dataFolder, id).toPath(), new byte[0]);
+                    Files.write(markerFile(dataFolder, id).toPath(), new byte[0]);
                 }
             }
             for (String path : pack.paths()) {

@@ -364,7 +364,7 @@ public class Boxed extends GameModeAddon {
      * @return true if the land was unpacked
      */
     private boolean unpackLand(Area area, Environment env, String what) {
-        if (!AreaPacks.marker(getDataFolder(), area.id()).exists()) {
+        if (!AreaPacks.markerFile(getDataFolder(), area.id()).exists()) {
             return false;
         }
         try {

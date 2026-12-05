@@ -95,7 +95,7 @@ public class AdminAreasExportCommand extends CompositeCommand {
             Bukkit.getScheduler().runTask(getPlugin(), () -> {
                 running = false;
                 user.sendMessage(PREFIX + "done", TextVariables.NAME, area.id(), "[file]",
-                        exporter.folder(area).getPath(), "[size]",
+                        exporter.packFolder(area).getPath(), "[size]",
                         String.format(Locale.ENGLISH, "%.1f", bytes / 1048576D));
                 user.sendMessage(PREFIX + "how");
             });

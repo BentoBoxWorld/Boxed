@@ -99,7 +99,7 @@ class AreaExporterTest extends CommonTestSetup {
         exporter.writeSettings(hills, true);
         List<Integer> progress = new ArrayList<>();
         long bytes = exporter.packLand(hills, progress::add);
-        File pack = exporter.folder(hills);
+        File pack = exporter.packFolder(hills);
         assertEquals(new File(data, "export/hills"), pack);
         assertTrue(bytes > 0);
         assertEquals(100, progress.get(progress.size() - 1));
@@ -117,7 +117,7 @@ class AreaExporterTest extends CommonTestSetup {
     void testBlueprintsCanBeLeftOutAndAnOldPackIsReplaced() throws IOException {
         exporter.writeSettings(hills, true);
         exporter.writeSettings(hills, false);
-        File pack = exporter.folder(hills);
+        File pack = exporter.packFolder(hills);
         assertTrue(new File(pack, "files/structures-hills.yml").exists());
         assertFalse(new File(pack, "files/blueprints").exists());
     }
@@ -129,7 +129,7 @@ class AreaExporterTest extends CommonTestSetup {
         // Another server, with the pack in its import folder
         File other = dir.resolve("other").toFile();
         Path to = other.toPath().resolve(AreaPacks.IMPORT).resolve("hills");
-        Path from = exporter.folder(hills).toPath();
+        Path from = exporter.packFolder(hills).toPath();
         try (var files = Files.walk(from)) {
             for (Path path : files.toList()) {
                 Path target = to.resolve(from.relativize(path).toString());

@@ -407,7 +407,7 @@ public class AreaMaker {
             addon.setLand(area, en.getKey(), file);
         }
         // The land is made here now, whatever pack it first came from
-        Files.deleteIfExists(AreaPacks.marker(folder, name).toPath());
+        Files.deleteIfExists(AreaPacks.markerFile(folder, name).toPath());
         // The folder the land was copied into is empty now
         Files.deleteIfExists(new File(folder, AREAS_FOLDER + File.separator + STAGING).toPath());
         addon.registerSeedGenerators(area);

@@ -114,21 +114,22 @@ public final class TemplatePack {
                 biomes[i] = RawBiomes.read(in);
             }
         }
-        TemplateFile.Writer writer = new TemplateFile.Writer(template, size, seed);
-        try {
-            for (int i = 0; i < biomes.length; i++) {
-                int length = in.readInt();
-                if (length < 0 || length > MAX_CHUNK_BYTES) {
-                    throw new IOException("The packed template is damaged");
+        // Closing the writer finishes the file, unless the build was given up
+        try (TemplateFile.Writer writer = new TemplateFile.Writer(template, size, seed)) {
+            try {
+                for (int i = 0; i < biomes.length; i++) {
+                    int length = in.readInt();
+                    if (length < 0 || length > MAX_CHUNK_BYTES) {
+                        throw new IOException("The packed template is damaged");
+                    }
+                    if (length > 0 || biomes[i] != null) {
+                        writer.put(i / width - size, i % width - size, deflate(in.readNBytes(length)), biomes[i]);
+                    }
                 }
-                if (length > 0 || biomes[i] != null) {
-                    writer.put(i / width - size, i % width - size, deflate(in.readNBytes(length)), biomes[i]);
-                }
+            } catch (IOException | RuntimeException e) {
+                writer.abort();
+                throw e;
             }
-            writer.close();
-        } catch (IOException | RuntimeException e) {
-            writer.abort();
-            throw e;
         }
     }
 

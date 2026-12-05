@@ -123,7 +123,7 @@ class AreaPacksTest {
         try (TemplateFile land = new TemplateFile(template("hills"))) {
             assertEquals(42L, land.getSeed());
         }
-        assertTrue(AreaPacks.marker(data, "hills").exists());
+        assertTrue(AreaPacks.markerFile(data, "hills").exists());
         assertEquals("from the pack", Files.readString(new File(data, "structures-hills.yml").toPath()));
         assertTrue(new File(data, "blueprints/hills.json").exists());
     }

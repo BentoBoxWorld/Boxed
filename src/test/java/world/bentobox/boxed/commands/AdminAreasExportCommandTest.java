@@ -51,7 +51,7 @@ class AdminAreasExportCommandTest extends CommonTestSetup {
     private User user;
 
     @BeforeEach
-    void setUpCommand() throws Exception {
+    void setUpCommand() {
         YamlConfiguration config = new YamlConfiguration();
         config.set("areas.default.biomes", "biomes.yml");
         config.set("areas.hills.seed", 5);
@@ -72,7 +72,7 @@ class AdminAreasExportCommandTest extends CommonTestSetup {
         when(parent.getSubCommands()).thenReturn(new HashMap<>());
         cmd = new AdminAreasExportCommand(parent);
         exporter = mock(AreaExporter.class);
-        when(exporter.folder(hills)).thenReturn(new File("export/hills"));
+        when(exporter.packFolder(hills)).thenReturn(new File("export/hills"));
         cmd.setExporter(exporter);
         user = mock(User.class);
     }
