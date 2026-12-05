@@ -1,10 +1,20 @@
 package world.bentobox.boxed.workshop;
 
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.function.Consumer;
+import java.util.stream.Stream;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
@@ -39,6 +49,8 @@ public final class StarterMaker {
     private static final String WELCOME = "[welcome]";
     private static final int ROTATIONS = 16;
     private static final int MIDDLE_SLOT = 13;
+    private static final String SUFFIX = ".blueprint";
+    private static final String BEDROCK = "bedrock";
 
     private StarterMaker() {
     }
@@ -59,8 +71,9 @@ public final class StarterMaker {
      * @param originX block x in the workshop world of the place the blueprint is pasted at
      * @param originY height it is pasted at
      * @param originZ block z
-     * @return the blueprint. It has no bedrock, so it is pasted with its origin at the middle
-     *         of the box's protected space.
+     * @return the blueprint. It has no bedrock block, only the place one would be: its
+     *         origin, which is pasted at the middle of the box's protected space. BentoBox
+     *         puts a real bedrock block into a blueprint that does not name the place.
      */
     public static Blueprint build(String name, Starter starter, int originX, int originY, int originZ) {
         Blueprint bp = new Blueprint();
@@ -88,7 +101,53 @@ public final class StarterMaker {
         bp.setxSize(1);
         bp.setySize(1);
         bp.setzSize(1);
+        bp.setBedrock(new Vector(0, 0, 0));
         return bp;
+    }
+
+    /**
+     * Starters saved before they named the place of their bedrock are given it, so that
+     * BentoBox does not add a bedrock block to them when it loads them. Call before the
+     * blueprints are loaded.
+     * @param blueprints the game mode's blueprints folder
+     * @param errorLog told what went wrong
+     * @return the names of the files that were changed
+     */
+    public static List<String> repair(File blueprints, Consumer<String> errorLog) {
+        List<String> changed = new ArrayList<>();
+        File[] files = blueprints.listFiles((dir, name) -> name.endsWith(SUFFIX));
+        if (files == null) {
+            return changed;
+        }
+        for (File file : files) {
+            try {
+                JsonElement json = JsonParser.parseString(Files.readString(file.toPath()));
+                if (isOldStarter(json)) {
+                    JsonArray origin = new JsonArray();
+                    origin.add(0.0);
+                    origin.add(0.0);
+                    origin.add(0.0);
+                    json.getAsJsonObject().add(BEDROCK, origin);
+                    Files.writeString(file.toPath(), json.toString());
+                    changed.add(file.getName());
+                }
+            } catch (IOException | RuntimeException e) {
+                errorLog.accept("Could not check the blueprint " + file.getName() + ": " + e.getMessage());
+            }
+        }
+        return changed;
+    }
+
+    /**
+     * Only this class makes blueprints that are one block in size and have no bedrock.
+     */
+    private static boolean isOldStarter(JsonElement json) {
+        if (!json.isJsonObject() || json.getAsJsonObject().has(BEDROCK)) {
+            return false;
+        }
+        JsonObject bp = json.getAsJsonObject();
+        return Stream.of("xSize", "ySize", "zSize")
+                .allMatch(size -> bp.has(size) && bp.get(size).isJsonPrimitive() && bp.get(size).getAsInt() == 1);
     }
 
     /**
