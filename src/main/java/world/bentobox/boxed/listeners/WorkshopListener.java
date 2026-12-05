@@ -1,23 +1,30 @@
 package world.bentobox.boxed.listeners;
 
+import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
+import org.bukkit.entity.Enemy;
+import org.bukkit.entity.Entity;
 import org.bukkit.entity.EntityType;
+import org.bukkit.entity.Mob;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.CreatureSpawnEvent;
+import org.bukkit.event.entity.CreatureSpawnEvent.SpawnReason;
 import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.player.PlayerChangedWorldEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerRespawnEvent;
 import org.bukkit.event.player.PlayerSwapHandItemsEvent;
+import org.bukkit.event.world.EntitiesLoadEvent;
 
 import world.bentobox.bentobox.api.commands.CompositeCommand;
 import world.bentobox.boxed.Boxed;
@@ -37,6 +44,15 @@ public class WorkshopListener implements Listener {
      * How long after a player joins the marker is sent, in ticks
      */
     private static final long MARKER_DELAY = 40L;
+
+    /**
+     * The ways the game makes monsters by itself. Monsters that come with the land or with a
+     * structure, or that an admin makes, are not on this list.
+     */
+    private static final Set<SpawnReason> BY_ITSELF = EnumSet.of(SpawnReason.NATURAL, SpawnReason.SPAWNER,
+            SpawnReason.TRIAL_SPAWNER, SpawnReason.REINFORCEMENTS, SpawnReason.PATROL, SpawnReason.RAID,
+            SpawnReason.VILLAGE_INVASION, SpawnReason.NETHER_PORTAL, SpawnReason.SILVERFISH_BLOCK,
+            SpawnReason.LIGHTNING, SpawnReason.TRAP);
 
     private final Boxed addon;
     private final WorkshopManager manager;
@@ -113,6 +129,38 @@ public class WorkshopListener implements Listener {
     public void onDragon(CreatureSpawnEvent e) {
         if (e.getEntityType() == EntityType.ENDER_DRAGON && manager.isWorkshopWorld(e.getLocation().getWorld())) {
             e.setCancelled(true);
+        }
+    }
+
+    /**
+     * The workshop is not peaceful, so that the monsters structures are made with are kept,
+     * but nothing else may turn up: spawners, patrols and the like are stopped.
+     */
+    @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
+    public void onMonsterSpawn(CreatureSpawnEvent e) {
+        if (e.getEntity() instanceof Enemy && BY_ITSELF.contains(e.getSpawnReason())
+                && manager.isWorkshopWorld(e.getLocation().getWorld())) {
+            e.setCancelled(true);
+        }
+    }
+
+    /**
+     * Monsters that came with the land stay exactly where the game put them, so that they are
+     * copied into every box from there. They cannot move, be hurt, burn or wander off. A box
+     * gets an ordinary monster: none of this is copied.
+     */
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onEntitiesLoad(EntitiesLoadEvent e) {
+        if (!manager.isWorkshopWorld(e.getWorld())) {
+            return;
+        }
+        for (Entity entity : e.getEntities()) {
+            if (entity instanceof Mob mob && mob instanceof Enemy) {
+                mob.setAI(false);
+                mob.setInvulnerable(true);
+                mob.setSilent(true);
+                mob.setRemoveWhenFarAway(false);
+            }
         }
     }
 

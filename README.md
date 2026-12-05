@@ -264,7 +264,7 @@ The menu also takes you to the Nether and the End of the workshop. The End is th
 While you are in the workshop:
 
 * Everyone who comes in is put in creative mode and gets their old game mode back when they leave. If you switch to survival and die, you come back where you died, in creative mode.
-* The world is peaceful and nothing spawns, so nothing changes the land except you.
+* Nothing spawns, so nothing changes the land except you. The monsters that structures come with, such as the piglin brutes of a bastion, stand still where the game put them and cannot be hurt; every box gets its own, which behave as usual.
 * You can leave and come back. The workshop, and everything built in it, stays until you close it, including over a server restart. There is one workshop at a time, and other admins can join it.
 * If you start from an existing area without changing its seed or biome style, the workshop starts as a copy of the land that area was built from, so changes made to it by hand are kept.
 

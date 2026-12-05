@@ -270,12 +270,13 @@ class WorkshopManagerTest extends CommonTestSetup {
     }
 
     @Test
-    void testWorldIsPeacefulWithNoSpawning() throws IOException {
+    void testWorldKeepsMonstersWithNoSpawning() throws IOException {
         manager.start(11L, "biomes.yml", null);
         World w = manager.getWorld(Environment.NORMAL);
         assertSame(workshopWorld, w);
         assertTrue(manager.isWorkshopWorld(w));
-        verify(workshopWorld).setDifficulty(Difficulty.PEACEFUL);
+        // Peaceful would throw away the monsters structures are made with
+        verify(workshopWorld).setDifficulty(Difficulty.EASY);
         verify(workshopWorld).setSpawnLimit(SpawnCategory.MONSTER, 0);
         verify(workshopWorld).setSpawnLimit(SpawnCategory.ANIMAL, 0);
         // Asking again does not make it again

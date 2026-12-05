@@ -1,21 +1,30 @@
 package world.bentobox.boxed.listeners;
 
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import java.util.List;
 import java.util.UUID;
 
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
+import org.bukkit.Location;
 import org.bukkit.World;
+import org.bukkit.entity.Cow;
+import org.bukkit.entity.PiglinBrute;
+import org.bukkit.event.entity.CreatureSpawnEvent;
+import org.bukkit.event.entity.CreatureSpawnEvent.SpawnReason;
 import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.player.PlayerChangedWorldEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerRespawnEvent;
 import org.bukkit.event.player.PlayerSwapHandItemsEvent;
+import org.bukkit.event.world.EntitiesLoadEvent;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -187,5 +196,56 @@ class WorkshopListenerTest extends CommonTestSetup {
         when(respawn.getPlayer()).thenReturn(mockPlayer);
         listener.onRespawn(respawn);
         verify(respawn, never()).setRespawnLocation(any());
+    }
+
+    private CreatureSpawnEvent spawn(org.bukkit.entity.LivingEntity entity, World w, SpawnReason reason) {
+        when(entity.getLocation()).thenReturn(new Location(w, 0, 64, 0));
+        return new CreatureSpawnEvent(entity, reason);
+    }
+
+    @Test
+    void testMonstersFromSpawnersAreStopped() {
+        CreatureSpawnEvent e = spawn(mock(PiglinBrute.class), workshopWorld, SpawnReason.SPAWNER);
+        listener.onMonsterSpawn(e);
+        assertTrue(e.isCancelled());
+    }
+
+    @Test
+    void testMonstersThatComeWithTheLandAreKept() {
+        CreatureSpawnEvent e = spawn(mock(PiglinBrute.class), workshopWorld, SpawnReason.CHUNK_GEN);
+        listener.onMonsterSpawn(e);
+        assertFalse(e.isCancelled());
+    }
+
+    @Test
+    void testAnimalsAndOtherWorldsAreLeftAlone() {
+        CreatureSpawnEvent animal = spawn(mock(Cow.class), workshopWorld, SpawnReason.SPAWNER);
+        listener.onMonsterSpawn(animal);
+        assertFalse(animal.isCancelled());
+        CreatureSpawnEvent elsewhere = spawn(mock(PiglinBrute.class), world, SpawnReason.SPAWNER);
+        listener.onMonsterSpawn(elsewhere);
+        assertFalse(elsewhere.isCancelled());
+    }
+
+    @Test
+    void testMonstersOfTheLandAreKeptStill() {
+        PiglinBrute brute = mock(PiglinBrute.class);
+        Cow cow = mock(Cow.class);
+        org.bukkit.Chunk chunk = mock(org.bukkit.Chunk.class);
+        when(chunk.getWorld()).thenReturn(workshopWorld);
+        listener.onEntitiesLoad(new EntitiesLoadEvent(chunk, List.of(brute, cow)));
+        verify(brute).setAI(false);
+        verify(brute).setInvulnerable(true);
+        verify(brute).setRemoveWhenFarAway(false);
+        verify(cow, never()).setAI(false);
+    }
+
+    @Test
+    void testMonstersElsewhereAreNotTouched() {
+        PiglinBrute brute = mock(PiglinBrute.class);
+        org.bukkit.Chunk chunk = mock(org.bukkit.Chunk.class);
+        when(chunk.getWorld()).thenReturn(world);
+        listener.onEntitiesLoad(new EntitiesLoadEvent(chunk, List.of(brute)));
+        verify(brute, never()).setAI(false);
     }
 }
