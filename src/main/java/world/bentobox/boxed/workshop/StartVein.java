@@ -107,19 +107,26 @@ public final class StartVein {
         long[] found = new long[3];
         for (int dx = -WIDE; dx < WIDE; dx++) {
             for (int dz = -WIDE; dz < WIDE; dz++) {
-                boolean inner = LandSurvey.sizeFor(dx, dz) <= COLUMN;
-                for (int by = world.getMinHeight(); by < world.getMaxHeight(); by++) {
-                    Material type = world.getBlockAt(x + dx, by, z + dz).getType();
-                    if (IRON.contains(type)) {
-                        found[0] += inner ? 1 : 0;
-                        found[1]++;
-                    } else if (COAL.contains(type)) {
-                        found[2]++;
-                    }
-                }
+                countColumn(world, x + dx, z + dz, LandSurvey.sizeFor(dx, dz) <= COLUMN, found);
             }
         }
         return found;
+    }
+
+    /**
+     * Adds the ore in one column of blocks to the count.
+     * @param inner true if the column is in the box of size 2
+     */
+    private static void countColumn(World world, int x, int z, boolean inner, long[] found) {
+        for (int y = world.getMinHeight(); y < world.getMaxHeight(); y++) {
+            Material type = world.getBlockAt(x, y, z).getType();
+            if (IRON.contains(type)) {
+                found[0] += inner ? 1 : 0;
+                found[1]++;
+            } else if (COAL.contains(type)) {
+                found[2]++;
+            }
+        }
     }
 
     /**
