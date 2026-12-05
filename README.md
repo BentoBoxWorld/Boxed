@@ -109,6 +109,15 @@ areas:
 
 You do not have to edit the file to chain areas. `/boxadmin areas chain <area> <first area> <size>` makes players grow a box in the first area to that size before they can start one in the other, `/boxadmin areas chain <area> none` frees it again, and `/boxadmin areas chain` lists the rules. It works at once, with no restart. When a box reaches the size, everyone in its team who is online gets a title, a sound and a message that names the area they unlocked and how to start a box there. Areas made in the workshop get a map as their icon in the box picker; change it in the blueprint bundle like any other.
 
+### Passing an area on
+
+`/boxadmin areas export <area>` writes the area out as a pack in `plugins/BentoBox/addons/Boxed/export/<area>`: its settings, its structures file, its blueprints (leave them out with `noblueprints`) and its land, packed to a little over half the size it has on disk. It takes a few minutes and the server keeps running. A pack is the land exactly as you made it, hand edits included; nothing is generated again.
+
+- **Another server:** put the folder in `plugins/BentoBox/addons/Boxed/import/`. The area is added at the next start, in seconds. Files the server already has (a structures file or blueprint of the same name) are kept.
+- **Everyone:** put the folder in `src/main/resources/areas/` before building Boxed. Every server that runs that jar gets the area at its next start. A server is only given a pack once, so an admin who removes the area keeps it removed.
+
+A pack never changes an area the server already has. An area that came from a pack has no seed world, so its land cannot be made again from the seed: if its land file is lost it is unpacked again, and opening it in the workshop starts from the seed's own land, without what was built on it.
+
 Each area owns one east-west row of the world, recorded in `areas/grid.yml`, and its boxes are placed along that row. `/boxadmin place` saves structures to the structures file of the area you are standing in. Requires BentoBox 3.25.0 or later.
 
 Notes:
