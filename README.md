@@ -401,6 +401,7 @@ Things to know about single pieces:
 | `/boxadmin place undo` | Takes away the single structure placed last. |
 | `/boxadmin areas structures` | Lists the structures with their numbers, single ones first. |
 | `/boxadmin areas structures remove <number>` | Takes one away. |
+| `/boxadmin areas structures remove` | Takes away the structure you are looking at (up to 120 blocks away), or the one you are standing in. |
 
 Taking a structure away makes the land it stood on again, which takes a few seconds, so anything built by hand right there goes too.
 

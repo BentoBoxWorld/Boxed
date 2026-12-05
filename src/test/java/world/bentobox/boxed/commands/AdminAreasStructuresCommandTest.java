@@ -75,6 +75,7 @@ class AdminAreasStructuresCommandTest extends CommonTestSetup {
         user = mock(User.class);
         when(user.isPlayer()).thenReturn(true);
         when(user.getWorld()).thenReturn(workshopWorld);
+        when(user.getPlayer()).thenReturn(mockPlayer);
     }
 
     @Test
@@ -145,8 +146,36 @@ class AdminAreasStructuresCommandTest extends CommonTestSetup {
     }
 
     @Test
-    void testBadParametersShowHelp() {
+    void testRemoveTheStructureLookedAt() {
+        when(user.getLocation()).thenReturn(new org.bukkit.Location(workshopWorld, 4, 64, 9));
+        org.bukkit.block.Block block = mock(org.bukkit.block.Block.class);
+        when(block.getX()).thenReturn(7);
+        when(block.getY()).thenReturn(70);
+        when(block.getZ()).thenReturn(-3);
+        when(mockPlayer.getTargetBlockExact(anyInt())).thenReturn(block);
+        when(manager.getStructureAt(Environment.NORMAL, 7, 70, -3)).thenReturn(1);
+        assertTrue(cmd.execute(user, "structures", List.of("remove")));
+        verify(manager).removeStructure(Environment.NORMAL, 0);
+    }
+
+    @Test
+    void testRemoveTheStructureStoodIn() {
+        when(user.getLocation()).thenReturn(new org.bukkit.Location(workshopWorld, 4, 64, 9));
+        when(manager.getStructureAt(Environment.NORMAL, 4, 64, 9)).thenReturn(1);
+        assertTrue(cmd.execute(user, "structures", List.of("remove")));
+        verify(manager).removeStructure(Environment.NORMAL, 0);
+    }
+
+    @Test
+    void testRemoveWithNothingLookedAt() {
+        when(user.getLocation()).thenReturn(new org.bukkit.Location(workshopWorld, 4, 64, 9));
         assertFalse(cmd.execute(user, "structures", List.of("remove")));
+        verify(user).sendMessage(PREFIX + "not-looking");
+        verify(manager, never()).removeStructure(any(), anyInt());
+    }
+
+    @Test
+    void testBadParametersShowHelp() {
         assertFalse(cmd.execute(user, "structures", List.of("add", "1")));
         assertFalse(cmd.execute(user, "structures", List.of("remove", "one")));
         verify(manager, never()).removeStructure(any(), anyInt());

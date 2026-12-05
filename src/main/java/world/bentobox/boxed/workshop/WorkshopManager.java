@@ -118,6 +118,10 @@ public class WorkshopManager {
      * Start of the name of a world that land is generated in to be copied, and then thrown away
      */
     private static final String SCRATCH = "_tmp_";
+    /**
+     * How far outside a structure's box a block can be and still count as part of it
+     */
+    private static final int LOOK_MARGIN = 1;
     private static final int WOOD_REACH = 6;
     private static final int WOOD_HEIGHT = 24;
     private static final String CANNOT_CHANGE = "The workshop cannot be changed now";
@@ -913,6 +917,50 @@ public class WorkshopManager {
         org.bukkit.structure.Structure structure = load(s);
         return structure == null ? DEFAULT_REACH
                 : Math.max(structure.getSize().getBlockX(), structure.getSize().getBlockZ());
+    }
+
+    /**
+     * Finds the structure that a block belongs to. Whole structures are looked at first,
+     * smallest first, because a small one can stand inside the box of a large one.
+     * @param env dimension
+     * @param x block x in the workshop world
+     * @param y block y
+     * @param z block z
+     * @return the number of the structure as {@code /boxadmin areas structures} lists it,
+     *         single ones first, or 0 if the block is in none
+     */
+    public int getStructureAt(Environment env, int x, int y, int z) {
+        List<PlacedStructure> singles = getStructures(env);
+        List<WholeStructure> wholes = getWholeStructures(env);
+        int best = 0;
+        long bestVolume = Long.MAX_VALUE;
+        for (int i = 0; i < wholes.size(); i++) {
+            WholeStructure w = wholes.get(i);
+            long volume = (long) (w.maxX() - w.minX() + 1) * (w.maxY() - w.minY() + 1) * (w.maxZ() - w.minZ() + 1);
+            if (w.contains(x, y, z, LOOK_MARGIN) && volume < bestVolume) {
+                best = singles.size() + i + 1;
+                bestVolume = volume;
+            }
+        }
+        if (best > 0) {
+            return best;
+        }
+        // A single structure may be turned, so anything within its reach of where it starts counts
+        long nearest = Long.MAX_VALUE;
+        for (int i = 0; i < singles.size(); i++) {
+            PlacedStructure s = singles.get(i);
+            org.bukkit.structure.Structure structure = load(s);
+            int reach = reach(s);
+            int height = structure == null ? DEFAULT_REACH : structure.getSize().getBlockY();
+            long dx = (long) x - s.x();
+            long dz = (long) z - s.z();
+            if (Math.abs(dx) <= reach && Math.abs(dz) <= reach && y >= s.y() - LOOK_MARGIN
+                    && y <= s.y() + height + LOOK_MARGIN && dx * dx + dz * dz < nearest) {
+                best = i + 1;
+                nearest = dx * dx + dz * dz;
+            }
+        }
+        return best;
     }
 
     /**
