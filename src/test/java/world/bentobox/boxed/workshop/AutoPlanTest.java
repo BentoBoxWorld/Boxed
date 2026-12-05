@@ -153,4 +153,74 @@ class AutoPlanTest {
         SHIPPED.getGroups().forEach(g -> all.put(g, SHIPPED.rate(g, rules).importance()));
         System.out.println("RATINGS " + all);
     }
+
+    /**
+     * Land that is plains in the west and desert in the east.
+     */
+    private static List<Site> twoBiomes() {
+        List<Site> sites = new ArrayList<>();
+        for (int x = -304; x < 320; x += 32) {
+            for (int z = -304; z < 320; z += 32) {
+                sites.add(new Site(x, 64, z, x < 0 ? "plains" : "desert", "deep_dark"));
+            }
+        }
+        return sites;
+    }
+
+    @Test
+    void testBiomesWithNothingOnThemAreBare() {
+        List<Site> sites = twoBiomes();
+        assertEquals(Set.of("plains", "desert"), Set.copyOf(AutoPlan.bare(sites, List.of())));
+        // A structure counts for the biome its middle is in; one under the ground does not count
+        List<Zone> taken = List.of(new Zone(-100, 40, 30, false), new Zone(100, 40, 60, true));
+        assertEquals(List.of("desert"), AutoPlan.bare(sites, taken));
+        // One that reaches the edge of a biome counts for the biome next to it as well
+        assertEquals(List.of(), AutoPlan.bare(sites, List.of(new Zone(-30, 40, 30, false))));
+    }
+
+    @Test
+    void testBareBiomeGetsSomethingSmallThatBelongsThere() {
+        List<Entry> entries = List.of(entry("village_desert", 72, false, "desert"), entry("camp_desert", 12, false,
+                "desert"), entry("camp_plains", 12, false, "plains"), entry("cage", 6, false),
+                entry("mineshaft", 12, true));
+        Choice choice = AutoPlan.fill("desert", entries, twoBiomes(), List.of(), Map.of(), 320, new Random(1));
+        assertNotNull(choice);
+        assertEquals("camp_desert", choice.entry().id());
+        assertEquals("desert", choice.site().surface());
+    }
+
+    @Test
+    void testAnywhereStructuresFillLandButNotWater() {
+        List<Entry> entries = List.of(entry("cage", 6, false));
+        assertEquals("cage", AutoPlan.fill("plains", entries, twoBiomes(), List.of(), Map.of(), 320, new Random(1))
+                .entry().id());
+        assertNull(AutoPlan.fill("cold_ocean", entries, land("cold_ocean"), List.of(), Map.of(), 320, new Random(1)));
+        assertNull(AutoPlan.fill("river", entries, land("river"), List.of(), Map.of(), 320, new Random(1)));
+    }
+
+    @Test
+    void testTheKindTheLandHasFewestOfIsUsed() {
+        List<Entry> entries = List.of(entry("camp", 12, false, "plains"), entry("portal", 10, false, "plains"));
+        for (int seed = 0; seed < 10; seed++) {
+            assertEquals("portal", AutoPlan.fill("plains", entries, twoBiomes(), List.of(), Map.of("camp", 2), 320,
+                    new Random(seed)).entry().id());
+        }
+    }
+
+    @Test
+    void testNothingBuriedOrBigFillsABiome() {
+        List<Entry> entries = List.of(entry("buried_treasure", 4, false, "plains"), entry("mansion", 45, false,
+                "plains"));
+        assertNull(AutoPlan.fill("plains", entries, twoBiomes(), List.of(), Map.of(), 320, new Random(1)));
+    }
+
+    @Test
+    void testShippedCatalogueFillsCommonBiomes() {
+        List<Entry> entries = SHIPPED.getGroups().stream().flatMap(g -> SHIPPED.getEntries(g).stream())
+                .filter(e -> e.env() == Environment.NORMAL).toList();
+        for (String biome : List.of("plains", "desert", "forest", "taiga", "swamp", "jungle", "savanna", "badlands",
+                "snowy_plains", "ocean", "beach", "meadow", "mushroom_fields")) {
+            assertNotNull(AutoPlan.fill(biome, entries, land(biome), List.of(), Map.of(), 320, new Random(1)), biome);
+        }
+    }
 }

@@ -150,10 +150,11 @@ final class WorkshopDialogs {
      * @param user a player
      * @param offers what can be placed
      * @param env the dimension they belong in, or null if they are of every dimension
-     * @param go what to do with how many of each were asked for
+     * @param go what to do with how many of each were asked for, and whether every biome
+     *        that has no structure is to be given a small one
      */
     static void showAuto(Plugin plugin, User user, List<AdminAreasStructuresCommand.Offer> offers, Environment env,
-            Consumer<Map<String, Integer>> go) {
+            BiConsumer<Map<String, Integer>, Boolean> go) {
         String title = TITLE;
         if (env == Environment.NETHER) {
             title = TITLE_NETHER;
@@ -161,6 +162,12 @@ final class WorkshopDialogs {
             title = "title-end";
         }
         List<DialogInput> inputs = new ArrayList<>();
+        // The End has one biome and nothing small to put on it
+        boolean canFill = env != Environment.THE_END;
+        if (canFill) {
+            inputs.add(DialogInput.bool(FILL, user.getTranslationAsComponent(AUTO + FILL, NO_VARIABLES)).initial(true)
+                    .build());
+        }
         for (AdminAreasStructuresCommand.Offer offer : offers) {
             String importance = offer.rating().importance().name().toLowerCase(Locale.ENGLISH);
             // Short, so that the whole of it and the number fit on the slider: the colour says
@@ -185,7 +192,7 @@ final class WorkshopDialogs {
                             wanted.put(offer.group(), Math.round(n));
                         }
                     }
-                    go.accept(wanted);
+                    go.accept(wanted, canFill && Boolean.TRUE.equals(view.getBoolean(FILL)));
                 }), ActionButton.builder(user.getTranslationAsComponent(AUTO + CANCEL, NO_VARIABLES)).build()))));
     }
 

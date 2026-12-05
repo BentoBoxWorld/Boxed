@@ -494,6 +494,8 @@ The permission is `boxed.admin.areas.edit`.
 
 `/boxadmin areas structures auto` places structures on the workshop's land for you. A player gets a dialog with a slider for each kind of structure; from the console, or to ask for more than ten, name them: `/boxadmin areas structures auto village:3 mansion igloo:2 bee`. With nothing after `auto` the console lists what there is.
 
+The dialog has a tick box, on by default, for **a small structure in every biome that has none**; on the command it is the word `biomes`, alone or with names: `/boxadmin areas structures auto biomes village:2`. After everything you asked for is placed, each biome of the box that still has nothing standing on it gets one small structure that belongs there (a camp, a ruined portal, a shipwreck, an igloo, one of Boxed's own pieces), so that no part of the land is bare. Biomes where nothing small fits, or that have no room, are listed at the end.
+
 Each kind is marked from `requirements.yml`:
 
 * **needed** - some advancement cannot be earned without it,

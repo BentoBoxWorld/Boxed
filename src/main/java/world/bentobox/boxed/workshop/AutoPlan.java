@@ -2,6 +2,7 @@ package world.bentobox.boxed.workshop;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -28,6 +29,19 @@ public final class AutoPlan {
      * its starting place to itself.
      */
     static final int CLEAR = 24;
+    /**
+     * The furthest a structure may spread and still be a small one, which is what a biome
+     * with nothing in it is given
+     */
+    static final int SMALL = 16;
+    /**
+     * Small structures that cannot be seen, so they do nothing for land that looks bare
+     */
+    private static final Set<String> HIDDEN = Set.of("buried_treasure");
+    /**
+     * How far past its edge a structure still counts for a biome, in blocks
+     */
+    static final int NEARLY = 24;
 
     /**
      * A place a structure could go.
@@ -130,6 +144,66 @@ public final class AutoPlan {
                 Site site = near ? free.stream().min(Comparator.comparingInt(s -> Math.max(Math.abs(s.x()), Math.abs(s.z()))))
                         .orElseThrow() : free.get(random.nextInt(free.size()));
                 return new Choice(entry, site);
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Lists the biomes on top of the land that have no structure on top of them. A structure
+     * counts for the biome its middle is in and for every biome it reaches, or nearly: the
+     * game does not build exactly where it is asked, so anything nearer than the places are
+     * apart counts too.
+     * @param sites the places there are
+     * @param taken land that structures have
+     * @return the biomes, the ones with most land first
+     */
+    public static List<String> bare(List<Site> sites, List<Zone> taken) {
+        Set<String> have = new HashSet<>();
+        for (Zone zone : taken) {
+            if (!zone.underground()) {
+                sites.stream().min(Comparator.comparingInt(s -> far(s, zone))).ifPresent(s -> have.add(s.surface()));
+                sites.stream().filter(s -> far(s, zone) <= zone.reach() + NEARLY).forEach(s -> have.add(s.surface()));
+            }
+        }
+        Map<String, Integer> land = new LinkedHashMap<>();
+        sites.forEach(s -> land.merge(s.surface(), 1, Integer::sum));
+        return land.entrySet().stream().filter(e -> !have.contains(e.getKey()))
+                .sorted(Map.Entry.<String, Integer>comparingByValue().reversed()).map(Map.Entry::getKey).toList();
+    }
+
+    private static int far(Site s, Zone zone) {
+        return Math.max(Math.abs(s.x() - zone.x()), Math.abs(s.z() - zone.z()));
+    }
+
+    /**
+     * Finds a small structure for a biome that has none, and a place in that biome for it.
+     * Structures that belong in the biome are tried before ones that can go anywhere, and of
+     * those the kind the land has fewest of, so that the biomes do not all get the same thing.
+     * Structures that can go anywhere are not put in water biomes, where they would float.
+     * @param biome the biome on top of the land
+     * @param entries everything that can be placed in this dimension
+     * @param sites the places there are, with x and z measured from the middle of the box
+     * @param taken land that other structures have
+     * @param counts how many of each group the land has
+     * @param radius how far the box reaches from its middle
+     * @param random used to choose between equals
+     * @return the choice, or null if nothing small fits there
+     */
+    public static Choice fill(String biome, List<Entry> entries, List<Site> sites, List<Zone> taken,
+            Map<String, Integer> counts, int radius, Random random) {
+        boolean water = biome.contains("ocean") || biome.contains("river");
+        List<Entry> order = new ArrayList<>(entries.stream()
+                .filter(e -> !e.underground() && e.reach() <= SMALL && !HIDDEN.contains(e.group()))
+                .filter(e -> e.biomes().contains(biome) || (e.biomes().isEmpty() && !water)).toList());
+        java.util.Collections.shuffle(order, random);
+        order.sort(Comparator.<Entry, Boolean>comparing(e -> e.biomes().isEmpty())
+                .thenComparing(e -> counts.getOrDefault(e.group(), 0)));
+        for (Entry entry : order) {
+            List<Site> free = sites.stream().filter(s -> s.surface().equals(biome))
+                    .filter(s -> hasRoom(entry, s, taken, radius)).toList();
+            if (!free.isEmpty()) {
+                return new Choice(entry, free.get(random.nextInt(free.size())));
             }
         }
         return null;
