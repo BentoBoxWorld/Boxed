@@ -636,6 +636,8 @@ boxed:
             mob: '&7 [number] advancements need a mob that nothing here brings. Biomes and structures bring mobs.'
             block: '&7 [number] advancements need a block the land does not have.'
             other: '&7 [number] advancements cannot be earned for other reasons. The report says why.'
+          ore: '&a Iron ore under the box at sizes 1, 2, 4 and 8: &e [iron]&a. Coal at size [size]: &e [coal]&a.'
+          ore-short: '&c Little iron ore under the box while it is small. At sizes 1, 2, 4 and 8: &e [iron]&c. Coal at size [size]: &e [coal]&c. Players need iron for tools, a bucket and shears, and are likely to get stuck early. Try another place for the start, or put iron in the starter chest.'
           report: '&a The full report is in &e [file]'
           next: '&a Add biomes and structures, then check again. When you are happy, save it with &b /[label] areas make'
         edit:

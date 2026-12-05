@@ -27,6 +27,8 @@ import world.bentobox.bentobox.managers.BlueprintsManager;
 import world.bentobox.bentobox.util.Util;
 import org.eclipse.jdt.annotation.Nullable;
 import world.bentobox.boxed.reach.CheckDigest;
+import world.bentobox.boxed.reach.LandSurvey;
+import world.bentobox.boxed.reach.StartOre;
 import world.bentobox.boxed.workshop.AreaMaker;
 import world.bentobox.boxed.workshop.Workshop;
 import world.bentobox.boxed.Boxed;
@@ -360,6 +362,22 @@ public class AdminAreasCommand extends CompositeCommand {
     }
 
     /**
+     * Says how much ore a small box has under it, and warns when it is little: the check
+     * can find that a box fills its land in the end while its player is stuck at the start.
+     * @param user who to tell
+     * @param survey what the land holds at each box size, or null if it is not known
+     */
+    static void sendOre(User user, @Nullable LandSurvey survey) {
+        if (survey == null) {
+            return;
+        }
+        StartOre ore = StartOre.of(survey);
+        user.sendMessage(PREFIX + (ore.isShort() ? "check.ore-short" : "check.ore"), "[iron]",
+                ore.iron1() + ", " + ore.iron2() + ", " + ore.iron4() + ", " + ore.iron8(), "[coal]",
+                String.valueOf(ore.coal()), "[size]", String.valueOf(StartOre.SIZE));
+    }
+
+    /**
      * Plays out how a box grows. With the name of an area it checks that area. With no name
      * it checks the area being worked on, at the place that is picked, as it stands now.
      */
@@ -414,6 +432,7 @@ public class AdminAreasCommand extends CompositeCommand {
                 Bukkit.getScheduler().runTask(getPlugin(), () -> {
                     addon.log("Area " + area.id() + ": " + outcome.summary());
                     sendDigest(user, CheckDigest.of(outcome.result()), getTopLabel());
+                    sendOre(user, outcome.survey());
                     user.sendMessage(PREFIX + "check.report", "[file]", report == null ? "-" : report.getPath());
                 });
             });
@@ -456,6 +475,7 @@ public class AdminAreasCommand extends CompositeCommand {
                 addon.log("The area being worked on: " + checked.outcome().summary());
                 CheckDigest digest = CheckDigest.of(checked.outcome().result());
                 sendDigest(user, digest, getTopLabel());
+                sendOre(user, checked.outcome().survey());
                 user.sendMessage(PREFIX + "check.report", "[file]",
                         checked.report() == null ? "-" : checked.report().getPath());
                 user.sendMessage(PREFIX + "check.next", TextVariables.LABEL, getTopLabel());

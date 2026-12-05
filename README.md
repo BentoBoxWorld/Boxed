@@ -182,6 +182,8 @@ advancements:
 
 `/boxadmin areas check <area>` answers the question "can a player in this area actually grow their box?". It looks at the area's land, the starter blueprint and the area's structures file, then plays the game out on paper: starting from a new box, it earns every advancement whose needs are inside the box, grows the box by their scores, and repeats until nothing more can be earned.
 
+It also tells you how much iron ore is under the box while it is small (at sizes 1, 2, 4 and 8) and how much coal, and warns when there is little. The play-through assumes a player can dig out everything in the box, so it can say a box fills its land when in practice the player runs out of iron for tools in the first hour. If you get the warning, move the start, or put some iron in the starter chest.
+
 The command prints one line, for example:
 
 ```
