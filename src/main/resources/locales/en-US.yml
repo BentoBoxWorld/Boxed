@@ -810,7 +810,7 @@ boxed:
             cancel: Close
         structures:
           description: list the structures placed on the land being worked on, or take one away
-          parameters: '[remove <number> | auto [name[:how many] ...]]'
+          parameters: '[remove <number> | auto [biomes] [name[:how many] ...]]'
           auto:
             entry: '&e [group] &7 - [importance], [number] placed'
             essential: '&c needed &7 by [number] advancements'
@@ -819,6 +819,8 @@ boxed:
             unknown: '&c [name] is not something that can be placed. Use tab to see the names, and name:3 for three.'
             nothing: '&c Nothing was chosen.'
             started: '&a Placing [number] structures. Ones that advancements need go first, nearest the middle. This takes a few seconds for each.'
+            filling: '&a Every biome that has no structure on it gets a small one, so that no part of the land is bare.'
+            bare: '&6 Nothing small belongs in, or there was no room in: &e [description]'
             placed: '&a Placed &e [name] &a around [xyz]'
             done: '&a Done. Placed [number] of [total]. &b /[label] areas structures &a lists them.'
             missed: '&6 Not placed: &e [group] &6 x[number] - [reason]'
@@ -832,7 +834,8 @@ boxed:
               title: 'Place structures automatically'
               title-nether: 'Place Nether structures automatically'
               title-end: 'Place End structures automatically'
-              body: 'Slide to choose how many of each to add. <red>Red</red>: an advancement needs it. <green>Green</green>: it helps. <gray>Grey</gray>: no effect on score. A number in brackets is how many are there already. Only structures of the dimension you are standing in are listed: go to the Nether or the End for theirs.'
+              body: 'Slide to choose how many of each to add. <red>Red</red>: an advancement needs it. <green>Green</green>: it helps. <gray>Grey</gray>: no effect on score. A number in brackets is how many are there already. Only structures of the dimension you are standing in are listed: go to the Nether or the End for theirs. With the box ticked, every biome that still has nothing on it afterwards is given one small structure, such as a camp or a ruined portal.'
+              fill: 'A small structure in every biome that has none'
               label-essential: '<red>[group]'
               label-optional: '<green>[group]'
               label-none: '<gray>[group]'

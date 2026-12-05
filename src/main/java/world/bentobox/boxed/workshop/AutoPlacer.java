@@ -1,6 +1,8 @@
 package world.bentobox.boxed.workshop;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Deque;
 import java.util.EnumMap;
 import java.util.HashSet;
 import java.util.List;
@@ -80,8 +82,10 @@ public class AutoPlacer {
      * What a run did.
      * @param done what was placed, in order
      * @param missed what was not
+     * @param bare biomes that were to be given a small structure and have none, because
+     *        nothing small belongs there or there was no room
      */
-    public record Outcome(List<Done> done, List<Missed> missed) {
+    public record Outcome(List<Done> done, List<Missed> missed, List<String> bare) {
     }
 
     private final Boxed addon;
@@ -133,16 +137,18 @@ public class AutoPlacer {
      * Places structures.
      * @param wanted how many of each group
      * @param importance what each group does for the growth of a box
+     * @param fill the dimensions in which every biome that has no structure on it is then
+     *        given a small one, so that no part of the land is bare
      * @param progress told about each thing as it is placed, on the main thread
      * @return what was done. Completes on the main thread.
      */
     public CompletableFuture<Outcome> place(Map<String, Integer> wanted, Map<String, Importance> importance,
-            Consumer<Done> progress) {
+            List<Environment> fill, Consumer<Done> progress) {
         if (running || manager.isBusy() || manager.get().isEmpty()) {
             return CompletableFuture.failedFuture(new IllegalStateException("The workshop cannot be changed now"));
         }
         running = true;
-        Run run = new Run(AutoPlan.order(wanted, importance), importance, progress);
+        Run run = new Run(AutoPlan.order(wanted, importance), importance, fill, progress);
         run.result.whenComplete((o, e) -> running = false);
         run.next(0);
         return run.result;
@@ -163,16 +169,31 @@ public class AutoPlacer {
         private final Set<String> placed = new HashSet<>();
         // A group that had nowhere to go will have nowhere the next time either
         private final Map<String, Reason> hopeless = new java.util.HashMap<>();
+        // Filling the biomes that have nothing: the dimensions still to do, the one being
+        // done, its biomes still to do, and the ones that could not be given anything
+        private final Deque<Environment> fill;
+        private Environment filling;
+        private final Deque<String> biomes = new ArrayDeque<>();
+        private final List<String> bare = new ArrayList<>();
 
-        Run(List<String> order, Map<String, Importance> importance, Consumer<Done> progress) {
+        Run(List<String> order, Map<String, Importance> importance, List<Environment> fill, Consumer<Done> progress) {
             this.order = order;
             this.importance = importance;
+            this.fill = new ArrayDeque<>(fill);
             this.progress = progress;
         }
 
+        private void complete() {
+            result.complete(new Outcome(done, missed, bare));
+        }
+
         void next(int index) {
-            if (index >= order.size() || manager.get().isEmpty()) {
-                result.complete(new Outcome(done, missed));
+            if (manager.get().isEmpty()) {
+                complete();
+                return;
+            }
+            if (index >= order.size()) {
+                fillNext();
                 return;
             }
             String group = order.get(index);
@@ -216,6 +237,62 @@ public class AutoPlacer {
                 miss(group, AutoPlan.why(entries, list) == AutoPlan.Failure.NO_BIOME ? noBiome : Reason.NO_ROOM, index);
                 return;
             }
+            put(choice, env, () -> next(index + 1));
+        }
+
+        /**
+         * Goes on to the next dimension whose bare biomes are to be given a structure
+         */
+        private void fillNext() {
+            Environment env = fill.poll();
+            World world = env != null && manager.hasDimension(env) ? manager.getWorld(env) : null;
+            if (env == null || manager.get().isEmpty()) {
+                complete();
+            } else if (world == null) {
+                fillNext();
+            } else {
+                look(env, world).whenComplete((list, error) -> {
+                    if (error != null) {
+                        result.completeExceptionally(error);
+                        return;
+                    }
+                    filling = env;
+                    biomes.addAll(AutoPlan.bare(list, taken.get(env)));
+                    fillBiome();
+                });
+            }
+        }
+
+        /**
+         * Gives the next bare biome a small structure
+         */
+        private void fillBiome() {
+            String biome = biomes.poll();
+            if (biome == null || manager.get().isEmpty()) {
+                fillNext();
+                return;
+            }
+            try {
+                Environment env = filling;
+                List<Entry> entries = catalogue.getGroups().stream().flatMap(g -> catalogue.getEntries(g).stream())
+                        .filter(e -> e.env() == env).toList();
+                Choice choice = AutoPlan.fill(biome, entries, sites.get(env), taken.get(env), countPlaced(env),
+                        radius(), random);
+                if (choice == null) {
+                    bare.add(biome);
+                    fillBiome();
+                } else {
+                    put(choice, env, this::fillBiome);
+                }
+            } catch (RuntimeException e) {
+                result.completeExceptionally(e);
+            }
+        }
+
+        /**
+         * Places what was chosen, then carries on
+         */
+        private void put(Choice choice, Environment env, Runnable then) {
             Entry entry = choice.entry();
             Site site = choice.site();
             int[] centre = manager.get().orElseThrow().getCentre(env);
@@ -224,7 +301,7 @@ public class AutoPlacer {
             if (entry.piece()) {
                 boolean ok = manager.placeStructure(env, new PlacedStructure(x, site.y() + 1, z, entry.id(),
                         StructureRotation.NONE, Mirror.NONE, false));
-                finish(ok, entry, env, new Zone(site.x(), site.z(), entry.reach(), false), index);
+                finish(ok, entry, env, new Zone(site.x(), site.z(), entry.reach(), false), then);
                 return;
             }
             // The next one waits a tick, because the workshop is still marked as busy while this is told
@@ -237,11 +314,11 @@ public class AutoPlacer {
                 Zone zone = whole == null ? new Zone(site.x(), site.z(), entry.reach(), entry.underground())
                         : new Zone(whole.centreX() - centre[0], whole.centreZ() - centre[1], whole.reach(),
                                 entry.underground());
-                finish(whole != null, entry, env, zone, index);
+                finish(whole != null, entry, env, zone, then);
             }));
         }
 
-        private void finish(boolean ok, Entry entry, Environment env, Zone zone, int index) {
+        private void finish(boolean ok, Entry entry, Environment env, Zone zone, Runnable then) {
             // A place the game refused is not tried again
             taken.get(env).add(zone);
             if (ok) {
@@ -253,7 +330,7 @@ public class AutoPlacer {
             } else {
                 missed.add(new Missed(entry.group(), Reason.REFUSED));
             }
-            next(index + 1);
+            then.run();
         }
 
         /**

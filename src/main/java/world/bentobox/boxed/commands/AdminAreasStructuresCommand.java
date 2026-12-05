@@ -39,6 +39,7 @@ public class AdminAreasStructuresCommand extends CompositeCommand {
 
     private static final String PREFIX = "boxed.commands.boxadmin.areas.structures.";
     private static final String REMOVE = "remove";
+    private static final String BIOMES = "biomes";
     private static final String AUTO = "auto";
     private static final String PLACES_FILE = "structure-places.yml";
     private static final String REQUIREMENTS_FILE = "requirements.yml";
@@ -120,7 +121,7 @@ public class AdminAreasStructuresCommand extends CompositeCommand {
                 // A player in the workshop is offered what belongs in the dimension they are in
                 Environment here = manager.isWorkshopWorld(user.getWorld()) ? user.getWorld().getEnvironment() : null;
                 WorkshopDialogs.showAuto(getPlugin(), user, offers(ratings, here), here,
-                        wanted -> run(user, manager, wanted, ratings));
+                        (wanted, fill) -> run(user, manager, wanted, ratings, Boolean.TRUE.equals(fill)));
             } else {
                 offers(ratings, null).forEach(o -> user.sendMessage(PREFIX + "auto.entry", GROUP, o.group(), "[importance]",
                         user.getTranslation(PREFIX + "auto." + o.rating().importance().name().toLowerCase(Locale.ENGLISH),
@@ -129,8 +130,11 @@ public class AdminAreasStructuresCommand extends CompositeCommand {
             }
             return true;
         }
-        Map<String, Integer> wanted = parseWanted(user, args);
-        return !wanted.isEmpty() && run(user, manager, wanted, ratings);
+        // The word biomes asks for a small structure in every biome that has none
+        boolean fill = args.stream().anyMatch(BIOMES::equalsIgnoreCase);
+        List<String> names = args.stream().filter(a -> !BIOMES.equalsIgnoreCase(a)).toList();
+        Map<String, Integer> wanted = parseWanted(user, names);
+        return (names.isEmpty() || !wanted.isEmpty()) && run(user, manager, wanted, ratings, fill);
     }
 
     /**
@@ -151,9 +155,10 @@ public class AdminAreasStructuresCommand extends CompositeCommand {
         return wanted;
     }
 
-    private boolean run(User user, WorkshopManager manager, Map<String, Integer> wanted, Map<String, Rating> ratings) {
+    private boolean run(User user, WorkshopManager manager, Map<String, Integer> wanted, Map<String, Rating> ratings,
+            boolean fill) {
         int total = wanted.values().stream().mapToInt(Integer::intValue).sum();
-        if (total == 0) {
+        if (total == 0 && !fill) {
             user.sendMessage(PREFIX + "auto.nothing");
             return false;
         }
@@ -161,10 +166,21 @@ public class AdminAreasStructuresCommand extends CompositeCommand {
             user.sendMessage("boxed.commands.boxadmin.areas.biome.busy");
             return false;
         }
-        user.sendMessage(PREFIX + "auto.started", TextVariables.NUMBER, String.valueOf(total));
+        if (total > 0) {
+            user.sendMessage(PREFIX + "auto.started", TextVariables.NUMBER, String.valueOf(total));
+        }
+        // A player in the workshop fills the dimension they are in, like everything else here
+        List<Environment> where = List.of();
+        if (fill) {
+            user.sendMessage(PREFIX + "auto.filling");
+            Environment here = user.isPlayer() && manager.isWorkshopWorld(user.getWorld())
+                    ? user.getWorld().getEnvironment()
+                    : null;
+            where = here == null ? List.of(Environment.NORMAL, Environment.NETHER) : List.of(here);
+        }
         Map<String, Importance> importance = new HashMap<>();
         ratings.forEach((group, rating) -> importance.put(group, rating.importance()));
-        placer.place(wanted, importance, done -> user.sendMessage(PREFIX + "auto.placed", TextVariables.NAME, done.id(),
+        placer.place(wanted, importance, where, done -> user.sendMessage(PREFIX + "auto.placed", TextVariables.NAME, done.id(),
                 TextVariables.XYZ, done.x() + "," + done.z())).whenComplete((outcome, error) -> {
                     if (error != null) {
                         getAddon().logError("Could not place structures: " + error);
@@ -177,8 +193,10 @@ public class AdminAreasStructuresCommand extends CompositeCommand {
     }
 
     private void report(User user, AutoPlacer.Outcome outcome, int total) {
+        // How many there will be is not known beforehand when it is one for each bare biome
+        int most = Math.max(total, outcome.done().size());
         user.sendMessage(PREFIX + "auto.done", TextVariables.NUMBER, String.valueOf(outcome.done().size()), "[total]",
-                String.valueOf(total), TextVariables.LABEL, getTopLabel());
+                String.valueOf(most), TextVariables.LABEL, getTopLabel());
         // One line for each thing and reason, however many times it was asked for
         Map<String, Integer> missed = new LinkedHashMap<>();
         outcome.missed().forEach(m -> missed.merge(m.group() + ":" + m.reason().name(), 1, Integer::sum));
@@ -187,6 +205,9 @@ public class AdminAreasStructuresCommand extends CompositeCommand {
             user.sendMessage(PREFIX + "auto.missed", GROUP, parts[0], TextVariables.NUMBER, String.valueOf(count),
                     "[reason]", user.getTranslation(PREFIX + "auto.reason." + parts[1].toLowerCase(Locale.ENGLISH)));
         });
+        if (!outcome.bare().isEmpty()) {
+            user.sendMessage(PREFIX + "auto.bare", TextVariables.DESCRIPTION, String.join(", ", outcome.bare()));
+        }
     }
 
     /**
@@ -269,7 +290,9 @@ public class AdminAreasStructuresCommand extends CompositeCommand {
             if (catalogue == null) {
                 catalogue = new StructureCatalogue(load(PLACES_FILE));
             }
-            return Optional.of(Util.tabLimit(catalogue.getGroups(), last));
+            List<String> words = new java.util.ArrayList<>(catalogue.getGroups());
+            words.add(0, BIOMES);
+            return Optional.of(Util.tabLimit(words, last));
         }
         if (parameter == 2 && REMOVE.equalsIgnoreCase(args.get(args.size() - 2))) {
             Environment env = environment(user, manager);
