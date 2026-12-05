@@ -95,6 +95,7 @@ public class AdminAreasMakeCommand extends CompositeCommand {
             return false;
         }
         prepared = null;
+        AdminAreasCommand.sendOreAdded(user, this.<Boxed>getAddon().getWorkshop().addStartOre());
         user.sendMessage(PREFIX + "started", TextVariables.NAME, name);
         int[] last = { -1 };
         maker().prepare(name, percent -> progress(user, percent, last)).whenComplete((ready, error) -> {

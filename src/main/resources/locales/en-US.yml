@@ -638,6 +638,7 @@ boxed:
             other: '&7 [number] advancements cannot be earned for other reasons. The report says why.'
           ore: '&a Iron ore under the box at sizes 1, 2, 4 and 8: &e [iron]&a. Coal at size [size]: &e [coal]&a.'
           ore-short: '&c Little iron ore under the box while it is small. At sizes 1, 2, 4 and 8: &e [iron]&c. Coal at size [size]: &e [coal]&c. Players need iron for tools, a bucket and shears, and are likely to get stuck early. Try another place for the start, or put iron in the starter chest.'
+          ore-added: '&a A small box had too little ore under it, so &e [iron] &a iron ore and &e [coal] &a coal ore were put in the stone under the start.'
           report: '&a The full report is in &e [file]'
           next: '&a Add biomes and structures, then check again. When you are happy, save it with &b /[label] areas make'
         edit:
