@@ -110,12 +110,15 @@ public class AutoPlacer {
 
     /**
      * @param env dimension
-     * @return how many of each group are on the land now
+     * @return how many of each group are on the land of the box now. The workshop may hold
+     *         structures placed for other areas, around other places: those are not counted.
      */
     public Map<String, Integer> countPlaced(Environment env) {
         Map<String, Integer> counts = new java.util.HashMap<>();
-        manager.getWholeStructures(env).forEach(s -> count(counts, s.id()));
-        manager.getStructures(env).forEach(s -> count(counts, s.name()));
+        manager.getWholeStructures(env).stream().filter(s -> manager.isInBox(env, s.centreX(), s.centreZ()))
+                .forEach(s -> count(counts, s.id()));
+        manager.getStructures(env).stream().filter(s -> manager.isInBox(env, s.x(), s.z()))
+                .forEach(s -> count(counts, s.name()));
         return counts;
     }
 
