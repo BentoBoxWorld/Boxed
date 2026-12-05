@@ -84,25 +84,9 @@ public final class StartVein {
      * @return what was added
      */
     public static Added add(World world, int x, int y, int z) {
-        long iron2 = 0;
-        long iron4 = 0;
-        long coal4 = 0;
-        for (int dx = -WIDE; dx < WIDE; dx++) {
-            for (int dz = -WIDE; dz < WIDE; dz++) {
-                boolean inner = LandSurvey.sizeFor(dx, dz) <= COLUMN;
-                for (int by = world.getMinHeight(); by < world.getMaxHeight(); by++) {
-                    Material type = world.getBlockAt(x + dx, by, z + dz).getType();
-                    if (IRON.contains(type)) {
-                        iron4++;
-                        iron2 += inner ? 1 : 0;
-                    } else if (COAL.contains(type)) {
-                        coal4++;
-                    }
-                }
-            }
-        }
-        int iron = ironNeeded(iron2, iron4);
-        int coal = (int) Math.max(0, ENOUGH_COAL - coal4);
+        long[] found = count(world, x, z);
+        int iron = ironNeeded(found[0], found[1]);
+        int coal = (int) Math.max(0, ENOUGH_COAL - found[2]);
         if (iron + coal == 0) {
             return Added.NONE;
         }
@@ -113,6 +97,29 @@ public final class StartVein {
         forIron.forEach(at -> set(world, at, Material.IRON_ORE, Material.DEEPSLATE_IRON_ORE));
         forCoal.forEach(at -> set(world, at, Material.COAL_ORE, Material.DEEPSLATE_COAL_ORE));
         return new Added(forIron.size(), forCoal.size());
+    }
+
+    /**
+     * @return the iron ore in a box of size 2, the iron ore in a box of size 4 and the coal
+     *         ore in a box of size 4
+     */
+    private static long[] count(World world, int x, int z) {
+        long[] found = new long[3];
+        for (int dx = -WIDE; dx < WIDE; dx++) {
+            for (int dz = -WIDE; dz < WIDE; dz++) {
+                boolean inner = LandSurvey.sizeFor(dx, dz) <= COLUMN;
+                for (int by = world.getMinHeight(); by < world.getMaxHeight(); by++) {
+                    Material type = world.getBlockAt(x + dx, by, z + dz).getType();
+                    if (IRON.contains(type)) {
+                        found[0] += inner ? 1 : 0;
+                        found[1]++;
+                    } else if (COAL.contains(type)) {
+                        found[2]++;
+                    }
+                }
+            }
+        }
+        return found;
     }
 
     /**
