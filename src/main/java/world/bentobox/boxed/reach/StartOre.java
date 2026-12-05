@@ -30,17 +30,17 @@ public record StartOre(long iron1, long iron2, long iron4, long iron8, long coal
      */
     public static final int ENOUGH_IRON = 10;
 
-    private static final String IRON = "iron_ore|deepslate_iron_ore|raw_iron_block|iron_ingot|raw_iron";
-    private static final String COAL = "coal_ore|deepslate_coal_ore|coal|charcoal";
+    private static final String IRON_NAMES = "iron_ore|deepslate_iron_ore|raw_iron_block|iron_ingot|raw_iron";
+    private static final String COAL_NAMES = "coal_ore|deepslate_coal_ore|coal|charcoal";
 
     /**
      * @param survey what the land holds at each box size, with the starter blueprint
      * @return the ore near the start
      */
     public static StartOre of(LandSurvey survey) {
-        return new StartOre(survey.count(Kind.BLOCK, IRON, 1), survey.count(Kind.BLOCK, IRON, 2),
-                survey.count(Kind.BLOCK, IRON, 4), survey.count(Kind.BLOCK, IRON, SIZE),
-                survey.count(Kind.BLOCK, COAL, SIZE));
+        return new StartOre(survey.count(Kind.BLOCK, IRON_NAMES, 1), survey.count(Kind.BLOCK, IRON_NAMES, 2),
+                survey.count(Kind.BLOCK, IRON_NAMES, 4), survey.count(Kind.BLOCK, IRON_NAMES, SIZE),
+                survey.count(Kind.BLOCK, COAL_NAMES, SIZE));
     }
 
     /**
