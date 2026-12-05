@@ -828,7 +828,7 @@ boxed:
             cancel: Close
         structures:
           description: list the structures placed on the land being worked on, or take one away
-          parameters: '[remove <number> | auto [biomes] [name[:how many] ...]]'
+          parameters: '[remove [number] | auto [biomes] [name[:how many] ...]]'
           auto:
             entry: '&e [group] &7 - [importance], [number] placed'
             essential: '&c needed &7 by [number] advancements'
@@ -867,6 +867,7 @@ boxed:
           entry: '&a [number]: &e [name] &7 at [xyz]'
           entry-whole: '&a [number]: &e [name] &7 around [xyz], about [size] blocks across, [mobs] monsters'
           no-structure: '&c There is no structure with that number.'
+          not-looking: '&c You are not looking at a structure that was placed here, or standing in one. Look at one of its blocks, or give its number from the list.'
           removing: '&a Taking away structure [number]. The land it stood on is being made again...'
           removed: '&a Done. The structure has gone.'
         make:
