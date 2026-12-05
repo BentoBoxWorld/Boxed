@@ -211,8 +211,8 @@ class WorkshopListenerTest extends CommonTestSetup {
     }
 
     @Test
-    void testMonstersThatComeWithTheLandAreKept() {
-        CreatureSpawnEvent e = spawn(mock(PiglinBrute.class), workshopWorld, SpawnReason.CHUNK_GEN);
+    void testMonstersThatComeWithAStructureAreKept() {
+        CreatureSpawnEvent e = spawn(mock(PiglinBrute.class), workshopWorld, SpawnReason.COMMAND);
         listener.onMonsterSpawn(e);
         assertFalse(e.isCancelled());
     }
