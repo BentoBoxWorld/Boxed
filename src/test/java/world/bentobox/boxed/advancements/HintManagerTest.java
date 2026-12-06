@@ -89,7 +89,8 @@ class HintManagerTest extends CommonTestSetup {
         AreaManager areas = mock(AreaManager.class);
         when(addon.getAreas()).thenReturn(areas);
         when(addon.getAreaAt(any(Integer.class))).thenReturn(area);
-        when(areas.getTemplate(area, Environment.NORMAL)).thenReturn(mock(Template.class));
+        Template land0 = mock(Template.class);
+        when(areas.getTemplate(area, Environment.NORMAL)).thenReturn(land0);
         when(addon.getPlugin()).thenReturn(plugin);
         when(addon.getSettings()).thenReturn(new Settings());
         AdvancementsManager advancements = mock(AdvancementsManager.class);

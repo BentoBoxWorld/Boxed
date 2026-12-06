@@ -83,10 +83,12 @@ public class IslandHintCommand extends CompositeCommand {
         NamespacedKey key = NamespacedKey.fromString(advancement);
         Advancement adv = key == null ? null : Bukkit.getAdvancement(key);
         AdvancementDisplay display = adv == null ? null : adv.getDisplay();
+        // A name from the locale file goes before the advancement's own, as it does when one is earned
         String own = user.getTranslationOrNothing("boxed.advancements." + advancement);
-        Component title = display == null || !own.isEmpty()
-                ? Component.text(own.isEmpty() ? Util.prettifyText(advancement.substring(advancement.lastIndexOf('/') + 1)) : own)
-                : display.title();
+        if (own.isEmpty() && display == null) {
+            own = Util.prettifyText(advancement.substring(advancement.lastIndexOf('/') + 1));
+        }
+        Component title = own.isEmpty() ? display.title() : Component.text(own);
         Component description = display == null ? Component.empty() : display.description();
         return user.getTranslationAsComponent(reference, variables)
                 .replaceText(b -> b.matchLiteral(TextVariables.NAME).replacement(title))

@@ -36,7 +36,6 @@ public final class Hints {
 
     private static final String STORY = "minecraft:story/";
     private final LandSurvey survey;
-    private final Requirements requirements;
     private final Map<String, Integer> scores;
     private final Map<String, Integer> depths;
     private final GrowthSimulator simulator;
@@ -52,7 +51,6 @@ public final class Hints {
     public Hints(LandSurvey survey, Requirements requirements, Map<String, Integer> scores,
             Map<String, Integer> depths) {
         this.survey = survey;
-        this.requirements = requirements;
         this.scores = Map.copyOf(scores);
         this.depths = Map.copyOf(depths);
         this.simulator = new GrowthSimulator(survey, requirements, scores, 1);

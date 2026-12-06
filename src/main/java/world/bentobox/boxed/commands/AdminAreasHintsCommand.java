@@ -79,16 +79,18 @@ public class AdminAreasHintsCommand extends CompositeCommand {
     private void report(User user, Hints hints, int start) {
         Set<String> earned = new HashSet<>();
         List<Hints.Step> steps = hints.path(start, earned);
+        // The first few and the last few say most: how a box begins and where it stops
+        boolean cut = steps.size() > SHOWN * 2;
         for (int i = 0; i < steps.size(); i++) {
-            // The first few and the last few say most: how a box begins and where it stops
-            if (i == SHOWN && steps.size() > SHOWN * 2) {
+            if (cut && i == SHOWN) {
                 user.sendMessage(PREFIX + "more", TextVariables.NUMBER, String.valueOf(steps.size() - SHOWN * 2));
-                i = steps.size() - SHOWN;
             }
-            Hints.Step step = steps.get(i);
-            user.sendMessage(PREFIX + "step", TextVariables.NUMBER, String.valueOf(i + 1), SIZE,
-                    String.valueOf(step.size()), TextVariables.NAME, step.advancement(), "[score]",
-                    String.valueOf(step.score()));
+            if (!cut || i < SHOWN || i >= steps.size() - SHOWN) {
+                Hints.Step step = steps.get(i);
+                user.sendMessage(PREFIX + "step", TextVariables.NUMBER, String.valueOf(i + 1), SIZE,
+                        String.valueOf(step.size()), TextVariables.NAME, step.advancement(), "[score]",
+                        String.valueOf(step.score()));
+            }
         }
         int size = steps.isEmpty() ? start : steps.get(steps.size() - 1).size() + steps.get(steps.size() - 1).score();
         Optional<Blocked> nearest = hints.nearest(size, earned);
