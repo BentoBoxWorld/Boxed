@@ -122,7 +122,7 @@ public class WorkshopManager {
      * How far outside a structure's box a block can be and still count as part of it
      */
     private static final int LOOK_MARGIN = 1;
-    private static final int WOOD_REACH = 6;
+    private static final int WOOD_DEPTH = 6;
     private static final int WOOD_HEIGHT = 24;
     private static final String CANNOT_CHANGE = "The workshop cannot be changed now";
     /**
@@ -1528,12 +1528,13 @@ public class WorkshopManager {
         while (chestY > y - 2 && world.getBlockAt(chestX, chestY - 1, chestZ).isPassable()) {
             chestY--;
         }
-        // Only the overworld's chest has anything that is needed: that is where a box begins
-        List<String> kit = simple && chest && fill && env == Environment.NORMAL
-                ? StarterMaker.kit(hasWood(world, x, y, z))
-                : List.of();
         Workshop.Starter starter = new Workshop.Starter(x, y, z, facing, simple, simple && chest, chestX, chestY, chestZ,
-                kit);
+                List.of());
+        // Only the overworld's chest has anything that is needed: that is where a box begins
+        if (simple && chest && fill && env == Environment.NORMAL) {
+            int[] start = startOf(starter);
+            starter = starter.withKit(StarterMaker.kit(hasWood(world, start[0], y, start[1])));
+        }
         workshop.setStarter(env, starter);
         if (simple) {
             workshop.setBlueprint(env, null);
@@ -1559,13 +1560,17 @@ public class WorkshopManager {
     }
 
     /**
-     * @return true if there is a log within the space a new box has
+     * @param x block x of the start of a box
+     * @param y height of the start
+     * @param z block z
+     * @return true if there is a log a player can reach from the start: one in the box as
+     *         it is when it is new. A tree whose trunk is a block outside is no use to them.
      */
     private boolean hasWood(World world, int x, int y, int z) {
-        int reach = Math.max(WOOD_REACH, addon.getSettings().getIslandProtectionRange());
-        for (int dx = -reach; dx <= reach; dx++) {
-            for (int dz = -reach; dz <= reach; dz++) {
-                for (int dy = -WOOD_REACH; dy <= WOOD_HEIGHT; dy++) {
+        int reach = Math.max(1, addon.getSettings().getIslandProtectionRange());
+        for (int dx = -reach; dx < reach; dx++) {
+            for (int dz = -reach; dz < reach; dz++) {
+                for (int dy = -WOOD_DEPTH; dy <= WOOD_HEIGHT; dy++) {
                     if (Tag.LOGS.isTagged(world.getBlockAt(x + dx, y + dy, z + dz).getType())) {
                         return true;
                     }
@@ -1573,6 +1578,23 @@ public class WorkshopManager {
             }
         }
         return false;
+    }
+
+    /**
+     * Says what is in the chest of the starter made on the spot in a dimension.
+     * @param env dimension
+     * @param kit "book" or an item name and a number, like oak_sapling:2
+     * @return the starter, or null if that dimension has no starter with a chest
+     */
+    public Workshop.@Nullable Starter setKit(Environment env, List<String> kit) {
+        Workshop.Starter starter = workshop == null ? null : workshop.getStarter(env);
+        if (starter == null || !starter.simple() || !starter.chest()) {
+            return null;
+        }
+        Workshop.Starter changed = starter.withKit(List.copyOf(kit));
+        workshop.setStarter(env, changed);
+        save();
+        return changed;
     }
 
     /**
