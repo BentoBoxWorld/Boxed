@@ -427,6 +427,8 @@ There are two places that matter, and they need not be the same:
 
 To set the start, stand where a player should first appear, face the way they should look, and run `/boxadmin areas start` or click **Start here** in the workshop menu. The dialog asks whether to give them a welcome chest and whether to fill it. That is all there is to it: nothing has to be built, copied or saved.
 
+A filled chest holds the welcome book, plus two oak saplings and four bone meal when there is no tree trunk inside the box as it is when new (a tree one block outside is no use to a player who cannot reach it). To choose the contents yourself, run `/boxadmin areas start kit` followed by your list, for example `/boxadmin areas start kit book oak_sapling:2 bone_meal:4 bread:3`. Each entry is an item name with an optional number, `book` is the welcome book, `kit none` empties the chest and `kit` alone shows what it holds. Setting the start again makes the chest's contents anew, so set the kit last. Save the area to make it take effect.
+
 * The player appears exactly where you stood, facing the way you faced.
 * With the chest ticked, a chest stands in front of them. Filled, it holds the welcome book, and two saplings and some bone meal if there is no tree within a few blocks, because nothing can be done without wood. Unticked, the player gets the land and nothing else.
 * What you chose is shown as blocks only you can see. The sign marks where the player stands; it is not there in a box.

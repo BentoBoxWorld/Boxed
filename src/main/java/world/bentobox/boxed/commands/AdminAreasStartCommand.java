@@ -1,9 +1,11 @@
 package world.bentobox.boxed.commands;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 
+import org.bukkit.Registry;
 import org.bukkit.World.Environment;
 
 import world.bentobox.bentobox.api.commands.CompositeCommand;
@@ -11,6 +13,7 @@ import world.bentobox.bentobox.api.localization.TextVariables;
 import world.bentobox.bentobox.api.user.User;
 import world.bentobox.bentobox.util.Util;
 import world.bentobox.boxed.Boxed;
+import world.bentobox.boxed.workshop.StarterMaker;
 import world.bentobox.boxed.workshop.Workshop;
 import world.bentobox.boxed.workshop.WorkshopManager;
 
@@ -31,6 +34,12 @@ public class AdminAreasStartCommand extends CompositeCommand {
     private static final String SHOW = "show";
     private static final String NO_CHEST = "nochest";
     private static final String NO_FILL = "nofill";
+    private static final String KIT = "kit";
+    private static final String NONE = "none";
+    /**
+     * A chest has 27 places
+     */
+    private static final int MOST = 27;
 
     /**
      * @param parent the areas command
@@ -67,6 +76,9 @@ public class AdminAreasStartCommand extends CompositeCommand {
             manager.clearStart(env);
             user.sendMessage(PREFIX + "cleared");
             return true;
+        }
+        if (KIT.equals(action)) {
+            return kit(user, manager, workshop.get(), env, words.subList(1, words.size()));
         }
         if (!inside) {
             user.sendMessage(PREFIX + "not-here");
@@ -118,12 +130,40 @@ public class AdminAreasStartCommand extends CompositeCommand {
             key = starter.chest() ? "made-chest" : "made";
         }
         user.sendMessage(PREFIX + key, TextVariables.XYZ, starter.x() + "," + starter.y() + "," + starter.z(),
-                TextVariables.DESCRIPTION, starter.kit().isEmpty() ? user.getTranslation(PREFIX + "empty")
-                        : String.join(", ", starter.kit()),
+                TextVariables.DESCRIPTION, kitText(user, starter),
                 TextVariables.LABEL, getTopLabel());
         AdminAreasCommand.sendOreAdded(user, manager.addStartOre());
         show(user, manager);
         return true;
+    }
+
+    /**
+     * Shows or sets what is in the chest of the starter made on the spot.
+     */
+    private boolean kit(User user, WorkshopManager manager, Workshop workshop, Environment env, List<String> entries) {
+        Workshop.Starter starter = workshop.getStarter(env);
+        if (starter == null || !starter.simple() || !starter.chest()) {
+            user.sendMessage(PREFIX + "kit-no-chest", TextVariables.LABEL, getTopLabel());
+            return false;
+        }
+        if (entries.isEmpty()) {
+            user.sendMessage(PREFIX + "kit", TextVariables.DESCRIPTION, kitText(user, starter), TextVariables.LABEL,
+                    getTopLabel());
+            return true;
+        }
+        List<String> kit = entries.equals(List.of(NONE)) ? List.of() : entries;
+        Optional<String> bad = kit.stream().filter(entry -> !StarterMaker.isKitEntry(entry)).findFirst();
+        if (bad.isPresent() || kit.size() > MOST) {
+            user.sendMessage(PREFIX + (bad.isPresent() ? "kit-unknown" : "kit-too-many"), TextVariables.NAME,
+                    bad.orElse(""), TextVariables.NUMBER, String.valueOf(MOST));
+            return false;
+        }
+        user.sendMessage(PREFIX + "kit-set", TextVariables.DESCRIPTION, kitText(user, manager.setKit(env, kit)));
+        return true;
+    }
+
+    private String kitText(User user, Workshop.Starter starter) {
+        return starter.kit().isEmpty() ? user.getTranslation(PREFIX + "empty") : String.join(", ", starter.kit());
     }
 
     private boolean show(User user, WorkshopManager manager) {
@@ -151,7 +191,13 @@ public class AdminAreasStartCommand extends CompositeCommand {
         int parameter = AdminAreasCommand.parameter(this, args);
         String last = args.isEmpty() ? "" : args.get(args.size() - 1);
         if (parameter == 1) {
-            return Optional.of(Util.tabLimit(List.of(HERE, ONLY, SHOW, CLEAR), last));
+            return Optional.of(Util.tabLimit(List.of(HERE, ONLY, SHOW, CLEAR, KIT), last));
+        }
+        if (KIT.equalsIgnoreCase(args.get(args.size() - parameter))) {
+            List<String> names = new ArrayList<>(List.of(StarterMaker.BOOK, NONE));
+            Registry.MATERIAL.stream().filter(m -> m.isItem() && !m.isAir()).map(m -> m.getKey().getKey())
+                    .forEach(names::add);
+            return Optional.of(Util.tabLimit(names, last));
         }
         if (HERE.equalsIgnoreCase(args.get(args.size() - parameter))) {
             return Optional.of(Util.tabLimit(List.of(NO_CHEST, NO_FILL), last));

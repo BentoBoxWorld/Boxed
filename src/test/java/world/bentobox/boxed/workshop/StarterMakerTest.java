@@ -91,4 +91,28 @@ class StarterMakerTest extends CommonTestSetup {
         assertTrue(StarterMaker.repair(dir.toFile(), errors::add).isEmpty());
         assertTrue(StarterMaker.repair(dir.resolve("nowhere").toFile(), errors::add).isEmpty());
     }
+
+    @Test
+    void testWhatCanGoInTheChest() {
+        assertTrue(StarterMaker.isKitEntry("book"));
+        assertTrue(StarterMaker.isKitEntry("oak_sapling:2"));
+        assertTrue(StarterMaker.isKitEntry("bread"));
+        assertTrue(StarterMaker.isKitEntry("bread:lots"));
+        org.junit.jupiter.api.Assertions.assertFalse(StarterMaker.isKitEntry("sappling"));
+        org.junit.jupiter.api.Assertions.assertFalse(StarterMaker.isKitEntry("water"));
+    }
+
+    @Test
+    void testALongKitFillsTheRestOfTheChest() {
+        java.util.List<String> kit = new java.util.ArrayList<>(java.util.List.of("book"));
+        kit.addAll(java.util.Collections.nCopies(26, "bread:99"));
+        Blueprint bp = StarterMaker.build("s", new Workshop.Starter(0, 70, 0, "NORTH", true, true, 0, 70, -1, kit),
+                0, 70, 0);
+        java.util.Map<Integer, org.bukkit.inventory.ItemStack> inventory = bp.getBlocks().values().iterator().next()
+                .getInventory();
+        assertEquals(27, inventory.size());
+        assertEquals(org.bukkit.Material.WRITTEN_BOOK, inventory.get(13).getType());
+        // No more than a stack
+        assertEquals(64, inventory.get(0).getAmount());
+    }
 }

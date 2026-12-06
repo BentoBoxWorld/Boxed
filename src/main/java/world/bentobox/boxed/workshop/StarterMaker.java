@@ -49,6 +49,7 @@ public final class StarterMaker {
     private static final String WELCOME = "[welcome]";
     private static final int ROTATIONS = 16;
     private static final int MIDDLE_SLOT = 13;
+    private static final int CHEST_SLOTS = 27;
     private static final String SUFFIX = ".blueprint";
     private static final String BEDROCK = "bedrock";
 
@@ -189,6 +190,11 @@ public final class StarterMaker {
     private static Map<Integer, ItemStack> inventory(List<String> kit) {
         // The book goes in the middle and the rest either side of it
         List<Integer> slots = new ArrayList<>(List.of(MIDDLE_SLOT, 12, 14, 11, 15, 10, 16));
+        for (int slot = 0; slot < CHEST_SLOTS; slot++) {
+            if (!slots.contains(slot)) {
+                slots.add(slot);
+            }
+        }
         Map<Integer, ItemStack> inventory = new HashMap<>();
         for (String entry : kit) {
             ItemStack item = item(entry);
@@ -197,6 +203,14 @@ public final class StarterMaker {
             }
         }
         return inventory;
+    }
+
+    /**
+     * @param entry "book", or an item name with or without a number, like oak_sapling:2
+     * @return true if it names something that can be put in the chest
+     */
+    public static boolean isKitEntry(String entry) {
+        return item(entry) != null;
     }
 
     private static ItemStack item(String entry) {
@@ -212,7 +226,7 @@ public final class StarterMaker {
         }
         String[] parts = entry.split(":");
         Material material = Registry.MATERIAL.get(NamespacedKey.minecraft(parts[0].strip().toLowerCase(Locale.ENGLISH)));
-        if (material == null) {
+        if (material == null || !material.isItem() || material.isAir()) {
             return null;
         }
         int amount = 1;
@@ -221,6 +235,6 @@ public final class StarterMaker {
         } catch (NumberFormatException _) {
             // One, then
         }
-        return new ItemStack(material, Math.max(1, amount));
+        return new ItemStack(material, Math.clamp(amount, 1, material.getMaxStackSize()));
     }
 }

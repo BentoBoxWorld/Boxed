@@ -789,7 +789,7 @@ boxed:
           done: '&a Done: [number] blocks changed. &b /[label] areas biome &a shows what the box has now.'
         start:
           description: make the place you stand the place new boxes start, with a simple starter
-          parameters: '[here [nochest] [nofill] | only | show | clear]'
+          parameters: '[here [nochest] [nofill] | kit [none | <item>[:<number>] ...] | only | show | clear]'
           status: '&a New boxes start [description].'
           in-the-middle: in the middle of the box, with the blueprint of the area
           at-simple: 'at [xyz], with a starter made on the spot'
@@ -797,16 +797,21 @@ boxed:
           not-here: '&c Stand in the workshop where new boxes should start.'
           outside: '&c That is outside the land of the box. Pick a place for the middle first, and stand inside the border.'
           made: '&a New boxes start at &e [xyz]&a, facing the way you face, with nothing else. It is written to the area when you save.'
-          made-chest: '&a New boxes start at &e [xyz]&a, facing the way you face, with a chest in front that holds: &e [description]&a. It is written to the area when you save.'
+          made-chest: '&a New boxes start at &e [xyz]&a, facing the way you face, with a chest in front that holds: &e [description]&a. Change that with &b /[label] areas start kit&a . It is written to the area when you save.'
           made-only: '&a New boxes start at &e [xyz] &a with the blueprint of the area. Its bedrock goes here, and the height is set so that its spawn sign is level with your feet.'
           empty: nothing
+          kit: '&a The chest holds: &e [description]&a. Set it with &b /[label] areas start kit book oak_sapling:2 bone_meal:4 &a (your own list), or &b kit none &a for an empty chest.'
+          kit-set: '&a The chest now holds: &e [description]&a. It is written to the area when you save.'
+          kit-no-chest: '&c There is no starter chest here yet. Stand where boxes should start and run &b /[label] areas start here &c first.'
+          kit-unknown: '&c &e [name] &c is not an item. Use names like &b oak_sapling &c or &b bread:3&c , and &b book &c for the welcome book.'
+          kit-too-many: '&c A chest holds [number] kinds of thing at most.'
           shown: '&a The starter is shown as blocks only you can see. Nothing has changed in the land. &7 The sign marks where the player stands and is not there in a box.'
           cleared: '&a New boxes start in the middle again, with the blueprint of the area.'
           dialog:
             title: Start here
             body: 'New boxes start [description]. Stand where a player should first appear and face the way they should look, then click Start here. A box grows from this place, and it does not have to be the middle of the land: move off a little for a better view, or start in a corner. The player gets nothing but the land, unless you tick the chest. In the Nether and the End this sets where a player arrives.'
             chest: A welcome chest in front of the player
-            fill: 'Fill it (the welcome book, and a sapling if no tree is near)'
+            fill: 'Fill it (the welcome book, and saplings if no tree is in the new box)'
             go: Start here
             only: Start here with the blueprint of the area
             only-tooltip: Keeps the blueprint someone built and only moves where it goes

@@ -83,6 +83,14 @@ public class Workshop {
             int chestZ, List<String> kit) {
 
         /**
+         * @param newKit what is in the chest
+         * @return the same start with other things in its chest
+         */
+        public Starter withKit(List<String> newKit) {
+            return new Starter(x, y, z, facing, simple, chest, chestX, chestY, chestZ, newKit);
+        }
+
+        /**
          * @return the same start with a blueprint that someone built
          */
         public Starter withBlueprint() {

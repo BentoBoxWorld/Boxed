@@ -8,6 +8,7 @@ import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -139,9 +140,52 @@ class AdminAreasStartCommandTest extends CommonTestSetup {
 
     @Test
     void testTabComplete() {
-        assertEquals(List.of("here", "only", "show", "clear"),
+        assertEquals(List.of("here", "only", "show", "clear", "kit"),
                 cmd.tabComplete(user, "start", List.of("areas", "start", "")).orElseThrow());
+        assertEquals(List.of("oak_sapling"),
+                cmd.tabComplete(user, "start", List.of("areas", "start", "kit", "book", "oak_sap")).orElseThrow());
         assertEquals(List.of("nochest", "nofill"),
                 cmd.tabComplete(user, "start", List.of("areas", "start", "here", "")).orElseThrow());
+    }
+
+    @Test
+    void testKitShowsWhatTheChestHolds() {
+        workshop.setStarter(Environment.NORMAL, CHEST);
+        assertTrue(cmd.execute(user, "start", List.of("kit")));
+        verify(user).sendMessage(PREFIX + "kit", "[description]", "book", "[label]", "boxadmin");
+        verify(manager, never()).setKit(any(), any());
+    }
+
+    @Test
+    void testKitSetsWhatTheChestHolds() {
+        workshop.setStarter(Environment.NORMAL, CHEST);
+        List<String> kit = List.of("book", "oak_sapling:2", "bread");
+        when(manager.setKit(Environment.NORMAL, kit)).thenReturn(CHEST.withKit(kit));
+        assertTrue(cmd.execute(user, "start", List.of("kit", "BOOK", "Oak_Sapling:2", "bread")));
+        verify(user).sendMessage(PREFIX + "kit-set", "[description]", "book, oak_sapling:2, bread");
+        // An empty chest
+        when(manager.setKit(Environment.NORMAL, List.of())).thenReturn(CHEST.withKit(List.of()));
+        assertTrue(cmd.execute(user, "start", List.of("kit", "none")));
+        verify(user).sendMessage(PREFIX + "kit-set", "[description]", PREFIX + "empty");
+    }
+
+    @Test
+    void testKitRefusesWhatIsNotAnItem() {
+        workshop.setStarter(Environment.NORMAL, CHEST);
+        assertFalse(cmd.execute(user, "start", List.of("kit", "book", "sappling")));
+        verify(user).sendMessage(PREFIX + "kit-unknown", "[name]", "sappling", "[number]", "27");
+        // Water is a block but cannot be held
+        assertFalse(cmd.execute(user, "start", List.of("kit", "water")));
+        assertFalse(cmd.execute(user, "start", List.of("kit", "air")));
+        assertFalse(cmd.execute(user, "start", java.util.Collections.nCopies(29, "kit")));
+        verify(manager, never()).setKit(any(), any());
+    }
+
+    @Test
+    void testKitNeedsAStarterChest() {
+        assertFalse(cmd.execute(user, "start", List.of("kit", "bread")));
+        workshop.setStarter(Environment.NORMAL, CHEST.withBlueprint());
+        assertFalse(cmd.execute(user, "start", List.of("kit", "bread")));
+        verify(user, times(2)).sendMessage(PREFIX + "kit-no-chest", "[label]", "boxadmin");
     }
 }
