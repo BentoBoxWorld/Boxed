@@ -63,6 +63,12 @@ public class Settings implements WorldSettings {
     @ConfigEntry(path = "boxed.broadcast-advancements")
     private boolean broadcastAdvancements;
 
+    @ConfigComment("Hints. A player can ask what to do next with the hint command, and is told the easiest")
+    @ConfigComment("advancement their box can earn as it is. A box is told the same thing until it has done it.")
+    @ConfigComment("This is how many seconds must then pass before it is told something new. 0 is no wait.")
+    @ConfigEntry(path = "boxed.hint-cooldown", since = "4.0.0")
+    private int hintCooldown = 300;
+
     @ConfigComment("Deny advancements for visitors.")
     @ConfigComment("Visitors cannot get an advancement. Note visitors will still get the reward, e.g., experience")
     @ConfigEntry(path = "boxed.deny-visitor-advancements")
@@ -1829,6 +1835,20 @@ public class Settings implements WorldSettings {
      */
     public void setIslandHeight(int islandHeight) {
         this.islandHeight = islandHeight;
+    }
+
+    /**
+     * @return how many seconds a box waits for a new hint after it has done the last one
+     */
+    public int getHintCooldown() {
+        return hintCooldown;
+    }
+
+    /**
+     * @param hintCooldown how many seconds a box waits for a new hint after it has done the last one
+     */
+    public void setHintCooldown(int hintCooldown) {
+        this.hintCooldown = hintCooldown;
     }
 
     /**

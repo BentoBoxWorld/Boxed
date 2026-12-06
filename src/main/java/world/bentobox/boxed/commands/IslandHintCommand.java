@@ -1,0 +1,102 @@
+package world.bentobox.boxed.commands;
+
+import java.util.List;
+
+import org.bukkit.Bukkit;
+import org.bukkit.NamespacedKey;
+import org.bukkit.advancement.Advancement;
+
+import io.papermc.paper.advancement.AdvancementDisplay;
+import net.kyori.adventure.text.Component;
+import world.bentobox.bentobox.api.commands.CompositeCommand;
+import world.bentobox.bentobox.api.localization.TextVariables;
+import world.bentobox.bentobox.api.user.User;
+import world.bentobox.bentobox.database.objects.Island;
+import world.bentobox.bentobox.util.Util;
+import world.bentobox.boxed.Boxed;
+import world.bentobox.boxed.advancements.HintManager;
+import world.bentobox.boxed.advancements.HintManager.Answer;
+
+/**
+ * Tells a player the easiest advancement their box can earn as it is now. If there is
+ * none, it says what the box is nearest to and what that lacks.
+ *
+ * @author tastybento
+ */
+public class IslandHintCommand extends CompositeCommand {
+
+    private static final String PREFIX = "boxed.hint.";
+
+    /**
+     * @param parent the player command
+     */
+    public IslandHintCommand(CompositeCommand parent) {
+        super(parent, "hint");
+    }
+
+    @Override
+    public void setup() {
+        this.setPermission("island.hint");
+        this.setOnlyPlayer(true);
+        this.setDescription(PREFIX + "description");
+    }
+
+    @Override
+    public boolean execute(User user, String label, List<String> args) {
+        Boxed addon = getAddon();
+        Island island = addon.getAdvManager().getBox(user.getPlayer());
+        if (island == null) {
+            user.sendMessage("general.errors.no-island");
+            return false;
+        }
+        HintManager hints = addon.getHints();
+        if (!hints.isReady(island)) {
+            // The first answer for an area takes a few seconds
+            user.sendMessage(PREFIX + "looking");
+        }
+        hints.ask(island).thenAccept(answer -> {
+            if (user.isOnline()) {
+                tell(user, addon, island, answer);
+            }
+        });
+        return true;
+    }
+
+    private void tell(User user, Boxed addon, Island island, Answer answer) {
+        switch (answer.kind()) {
+        case HINT -> user.sendMessage(named(user, PREFIX + "try", answer.advancement(), TextVariables.NUMBER,
+                String.valueOf(addon.getAdvManager().getScore(island, answer.advancement()))));
+        case WAIT -> user.sendMessage(PREFIX + "wait", TextVariables.NUMBER, time(answer.seconds()));
+        case STUCK -> user.sendMessage(named(user, PREFIX + "stuck", answer.advancement(), "[needs]",
+                String.join("; ", answer.missing())));
+        case DONE -> user.sendMessage(PREFIX + "done");
+        default -> user.sendMessage(PREFIX + "unknown");
+        }
+    }
+
+    /**
+     * Makes a message that names an advancement. The game's own advancements have titles
+     * that only the player's game can translate, so the title and the description go into
+     * the message as they are and not as text.
+     */
+    private Component named(User user, String reference, String advancement, String... variables) {
+        NamespacedKey key = NamespacedKey.fromString(advancement);
+        Advancement adv = key == null ? null : Bukkit.getAdvancement(key);
+        AdvancementDisplay display = adv == null ? null : adv.getDisplay();
+        String own = user.getTranslationOrNothing("boxed.advancements." + advancement);
+        Component title = display == null || !own.isEmpty()
+                ? Component.text(own.isEmpty() ? Util.prettifyText(advancement.substring(advancement.lastIndexOf('/') + 1)) : own)
+                : display.title();
+        Component description = display == null ? Component.empty() : display.description();
+        return user.getTranslationAsComponent(reference, variables)
+                .replaceText(b -> b.matchLiteral(TextVariables.NAME).replacement(title))
+                .replaceText(b -> b.matchLiteral(TextVariables.DESCRIPTION).replacement(description));
+    }
+
+    /**
+     * @return minutes and seconds, like 4:05
+     */
+    static String time(long seconds) {
+        return seconds / 60 + ":" + String.format("%02d", seconds % 60);
+    }
+}

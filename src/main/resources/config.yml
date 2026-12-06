@@ -21,6 +21,11 @@ boxed:
   # Announce advancements. We recommend you set the game rule `/gamerule announceAdvancements false`
   # but that blocks all new advancement announcements. This setting tells Boxed to broadcast new advancements.
   broadcast-advancements: false
+  # Hints. A player can ask what to do next with the hint command, and is told the easiest
+  # advancement their box can earn as it is. A box is told the same thing until it has done it.
+  # This is how many seconds must then pass before it is told something new. 0 is no wait.
+  # Added since 4.0.0.
+  hint-cooldown: 300
   # Deny advancements for visitors.
   # Visitors cannot get an advancement. Note visitors will still get the reward, e.g., experience
   deny-visitor-advancements: true

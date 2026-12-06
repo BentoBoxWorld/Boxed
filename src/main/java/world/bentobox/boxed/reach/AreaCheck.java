@@ -138,11 +138,7 @@ public class AreaCheck {
         return survey;
     }
 
-    /**
-     * Runs the check. Can be called from any thread.
-     * @return what was found
-     */
-    public Outcome run() {
+    private LandSurvey land() {
         LandSurvey survey = newSurvey();
         survey.addTemplate(normal, false);
         if (nether != null) {
@@ -154,6 +150,32 @@ public class AreaCheck {
         survey.addWholeStructures(structures.getStringList("whole.normal"), false);
         survey.addWholeStructures(structures.getStringList("whole.nether"), true);
         requirements.applyTo(survey);
+        return survey;
+    }
+
+    /**
+     * Looks at the land once, to answer later what a box of it can earn at any size. Can be
+     * called from any thread.
+     * @param depths how many steps each advancement is from the start of its tab
+     * @return what knows the next thing to do
+     */
+    public Hints hints(Map<String, Integer> depths) {
+        return new Hints(land(), requirements, scores(), depths);
+    }
+
+    /**
+     * @return the advancements that grow a box of this land
+     */
+    public Set<String> scored() {
+        return scores.keySet();
+    }
+
+    /**
+     * Runs the check. Can be called from any thread.
+     * @return what was found
+     */
+    public Outcome run() {
+        LandSurvey survey = land();
         Map<String, Integer> growth = scores();
         GrowthSimulator.Result result = new GrowthSimulator(survey, requirements, growth, startSize).run();
         return new Outcome(survey, result, ReachReport.summary(result), starter, fromBounty(),

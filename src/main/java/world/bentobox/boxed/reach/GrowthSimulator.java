@@ -122,6 +122,43 @@ public class GrowthSimulator {
     }
 
     /**
+     * @param earned advancements that have been earned
+     * @return the advancements that score and are still to be earned
+     */
+    private List<String> open(Set<String> earned) {
+        return scores.entrySet().stream()
+                .filter(e -> e.getValue() > 0 && !earned.contains(e.getKey()) && requirements.getNeeds(e.getKey()) != null)
+                .map(Map.Entry::getKey).toList();
+    }
+
+    /**
+     * Finds what a box could earn as it is now.
+     * @param size the size of the box
+     * @param earned advancements the box has
+     * @return the advancements that score, are not earned and have everything they need
+     */
+    public List<String> possible(int size, Set<String> earned) {
+        int within = Math.min(size, survey.getRadius());
+        return open(earned).stream()
+                .filter(a -> requirements.getNeeds(a).stream().allMatch(n -> isMet(n, within, earned))).toList();
+    }
+
+    /**
+     * Finds what a box cannot earn as it is now, and why.
+     * @param size the size of the box
+     * @param earned advancements the box has
+     * @return the advancements that score, are not earned and lack something
+     */
+    public List<Blocked> blocked(int size, Set<String> earned) {
+        int within = Math.min(size, survey.getRadius());
+        List<String> can = possible(size, earned);
+        List<Blocked> blocked = new ArrayList<>(
+                open(earned).stream().filter(a -> !can.contains(a)).map(a -> blocked(a, within, earned)).toList());
+        markImpossibleChains(blocked);
+        return blocked;
+    }
+
+    /**
      * An advancement is also impossible if every way of meeting one of its needs is another
      * advancement that is impossible. This is repeated until nothing changes, to follow chains.
      */
