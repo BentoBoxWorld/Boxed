@@ -116,7 +116,7 @@ public class HintManager {
     }
 
     private Area areaOf(Island island) {
-        return island.getCenter() == null ? null : addon.getAreaAt(island.getCenter().getBlockZ() >> 4);
+        return addon.getAreaAt(island.getCenter().getBlockZ() >> 4);
     }
 
     /**

@@ -185,8 +185,8 @@ class HintManagerTest extends CommonTestSetup {
         land = CompletableFuture.failedFuture(new IllegalStateException("broken"));
         assertEquals(Kind.UNKNOWN, ask().kind());
         verify(addon).logError(any());
-        // A box with no place has no area
-        when(island.getCenter()).thenReturn(null);
+        // A box that is in no area
+        when(addon.getAreaAt(any(Integer.class))).thenReturn(null);
         assertEquals(Kind.UNKNOWN, manager.ask(island).join().kind());
     }
 }
