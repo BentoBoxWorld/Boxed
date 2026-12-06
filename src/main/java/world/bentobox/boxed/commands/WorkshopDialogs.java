@@ -12,6 +12,7 @@ import java.util.function.IntConsumer;
 import java.util.function.ObjIntConsumer;
 
 import org.bukkit.Bukkit;
+import org.eclipse.jdt.annotation.Nullable;
 import org.bukkit.World.Environment;
 import org.bukkit.plugin.Plugin;
 
@@ -62,7 +63,7 @@ final class WorkshopDialogs {
     private static final String CANCEL = "cancel";
     private static final String CHECK = "check";
     private static final String BORDER = "border";
-    private static final String[] NO_VARIABLES = {};
+    static final String[] NO_VARIABLES = {};
     private static final String SEED = "seed";
     private static final String STYLE = "style";
     private static final String AREA = "area";
@@ -273,19 +274,25 @@ final class WorkshopDialogs {
      * @param go what to do with the answers: chest or not, filled or not
      * @param only what to do if the box is only to start here, with the area's blueprint
      * @param clear what to do if boxes are to start in the middle again
+     * @param open what to do to open the starter's chest, or null if there is none
      */
     static void showStart(Plugin plugin, User user, String current, BiConsumer<Boolean, Boolean> go, Runnable only,
-            Runnable clear) {
+            Runnable clear, @Nullable Runnable open) {
         List<DialogInput> inputs = List.of(
                 DialogInput.bool(CHEST, user.getTranslationAsComponent(START + CHEST, NO_VARIABLES)).initial(true).build(),
                 DialogInput.bool(FILL, user.getTranslationAsComponent(START + FILL, NO_VARIABLES)).initial(true).build());
-        List<ActionButton> buttons = List.of(
-                button(plugin, user.getTranslationAsComponent(START + "go", NO_VARIABLES), null,
-                        view -> go.accept(!Boolean.FALSE.equals(view.getBoolean(CHEST)),
-                                !Boolean.FALSE.equals(view.getBoolean(FILL)))),
-                button(plugin, user.getTranslationAsComponent(START + "only", NO_VARIABLES),
-                        user.getTranslationAsComponent(START + "only-tooltip", NO_VARIABLES), view -> only.run()),
-                button(plugin, user.getTranslationAsComponent(START + "clear", NO_VARIABLES), null, view -> clear.run()));
+        List<ActionButton> buttons = new ArrayList<>();
+        buttons.add(button(plugin, user.getTranslationAsComponent(START + "go", NO_VARIABLES), null,
+                view -> go.accept(!Boolean.FALSE.equals(view.getBoolean(CHEST)),
+                        !Boolean.FALSE.equals(view.getBoolean(FILL)))));
+        if (open != null) {
+            buttons.add(button(plugin, user.getTranslationAsComponent(START + "open", NO_VARIABLES),
+                    user.getTranslationAsComponent(START + "open-tooltip", NO_VARIABLES), view -> open.run()));
+        }
+        buttons.add(button(plugin, user.getTranslationAsComponent(START + "only", NO_VARIABLES),
+                user.getTranslationAsComponent(START + "only-tooltip", NO_VARIABLES), view -> only.run()));
+        buttons.add(button(plugin, user.getTranslationAsComponent(START + "clear", NO_VARIABLES), null,
+                view -> clear.run()));
         DialogBase base = DialogBase.builder(user.getTranslationAsComponent(START + TITLE, NO_VARIABLES))
                 .canCloseWithEscape(true)
                 .body(List.of(DialogBody.plainMessage(user.getTranslationAsComponent(START + "body",

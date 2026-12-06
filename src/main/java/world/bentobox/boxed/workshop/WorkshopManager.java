@@ -60,6 +60,7 @@ import world.bentobox.boxed.reach.SpotScorer;
 import org.bukkit.HeightMap;
 import org.bukkit.Tag;
 import org.bukkit.block.Block;
+import net.kyori.adventure.text.Component;
 import world.bentobox.bentobox.api.commands.CompositeCommand;
 import org.eclipse.jdt.annotation.Nullable;
 
@@ -122,7 +123,7 @@ public class WorkshopManager {
      * How far outside a structure's box a block can be and still count as part of it
      */
     private static final int LOOK_MARGIN = 1;
-    private static final int WOOD_REACH = 6;
+    private static final int WOOD_DEPTH = 6;
     private static final int WOOD_HEIGHT = 24;
     private static final String CANNOT_CHANGE = "The workshop cannot be changed now";
     /**
@@ -1039,7 +1040,10 @@ public class WorkshopManager {
                 .thenApply(ok -> {
                     if (Boolean.TRUE.equals(ok)) {
                         // The marker is sent after the player has the chunk, or it would be overwritten
-                        Bukkit.getScheduler().runTaskLater(addon.getPlugin(), () -> showCentre(player, true), 10L);
+                        Bukkit.getScheduler().runTaskLater(addon.getPlugin(), () -> {
+                            showCentre(player, true);
+                            showStarter(player);
+                        }, 10L);
                     }
                     return ok;
                 });
@@ -1528,12 +1532,13 @@ public class WorkshopManager {
         while (chestY > y - 2 && world.getBlockAt(chestX, chestY - 1, chestZ).isPassable()) {
             chestY--;
         }
-        // Only the overworld's chest has anything that is needed: that is where a box begins
-        List<String> kit = simple && chest && fill && env == Environment.NORMAL
-                ? StarterMaker.kit(hasWood(world, x, y, z))
-                : List.of();
         Workshop.Starter starter = new Workshop.Starter(x, y, z, facing, simple, simple && chest, chestX, chestY, chestZ,
-                kit);
+                Map.of());
+        // Only the overworld's chest has anything that is needed: that is where a box begins
+        if (simple && chest && fill && env == Environment.NORMAL) {
+            int[] start = startOf(starter);
+            starter = starter.withItems(StarterMaker.kit(hasWood(world, start[0], y, start[1])));
+        }
         workshop.setStarter(env, starter);
         if (simple) {
             workshop.setBlueprint(env, null);
@@ -1559,13 +1564,17 @@ public class WorkshopManager {
     }
 
     /**
-     * @return true if there is a log within the space a new box has
+     * @param x block x of the start of a box
+     * @param y height of the start
+     * @param z block z
+     * @return true if there is a log a player can reach from the start: one in the box as
+     *         it is when it is new. A tree whose trunk is a block outside is no use to them.
      */
     private boolean hasWood(World world, int x, int y, int z) {
-        int reach = Math.max(WOOD_REACH, addon.getSettings().getIslandProtectionRange());
-        for (int dx = -reach; dx <= reach; dx++) {
-            for (int dz = -reach; dz <= reach; dz++) {
-                for (int dy = -WOOD_REACH; dy <= WOOD_HEIGHT; dy++) {
+        int reach = Math.max(1, addon.getSettings().getIslandProtectionRange());
+        for (int dx = -reach; dx < reach; dx++) {
+            for (int dz = -reach; dz < reach; dz++) {
+                for (int dy = -WOOD_DEPTH; dy <= WOOD_HEIGHT; dy++) {
                     if (Tag.LOGS.isTagged(world.getBlockAt(x + dx, y + dy, z + dz).getType())) {
                         return true;
                     }
@@ -1573,6 +1582,80 @@ public class WorkshopManager {
             }
         }
         return false;
+    }
+
+    /**
+     * @param env dimension
+     * @return the starter made on the spot there if it has a chest, or else null
+     */
+    public Workshop.@Nullable Starter getChestStarter(Environment env) {
+        Workshop.Starter starter = workshop == null ? null : workshop.getStarter(env);
+        return starter != null && starter.simple() && starter.chest() ? starter : null;
+    }
+
+    /**
+     * @param block a block
+     * @return true if the chest of the starter made on the spot goes there. The chest is
+     *         not in the world: players are only shown it.
+     */
+    public boolean isStarterChest(Block block) {
+        if (!isWorkshopWorld(block.getWorld())) {
+            return false;
+        }
+        Workshop.Starter starter = getChestStarter(block.getWorld().getEnvironment());
+        return starter != null && starter.chestX() == block.getX() && starter.chestY() == block.getY()
+                && starter.chestZ() == block.getZ();
+    }
+
+    /**
+     * Opens the chest of the starter made on the spot, in the dimension the player is in,
+     * so that they can put in it what a new box is to be given. What is in it when they
+     * close it is kept ({@link #setChest}).
+     * @param player a player in a workshop world
+     * @param title what the chest is called
+     * @return false if there is no such chest there
+     */
+    public boolean openChest(Player player, Component title) {
+        if (closing || !isWorkshopWorld(player.getWorld())) {
+            return false;
+        }
+        Environment env = player.getWorld().getEnvironment();
+        Workshop.Starter starter = getChestStarter(env);
+        if (starter == null) {
+            return false;
+        }
+        player.openInventory(new StarterChest(env, starter, title).getInventory());
+        return true;
+    }
+
+    /**
+     * Keeps what was put in a starter's chest.
+     * @param chest the chest that was open
+     * @return the starter with those things, or null if that chest is not the starter's
+     *         any more: the start was moved or cleared while it was open
+     */
+    public Workshop.@Nullable Starter setChest(StarterChest chest) {
+        Workshop.Starter starter = getChestStarter(chest.getEnv());
+        Workshop.Starter opened = chest.getStarter();
+        if (starter == null || starter.chestX() != opened.chestX() || starter.chestY() != opened.chestY()
+                || starter.chestZ() != opened.chestZ()) {
+            return null;
+        }
+        Workshop.Starter changed = starter.withItems(chest.contents());
+        workshop.setStarter(chest.getEnv(), changed);
+        save();
+        return changed;
+    }
+
+    /**
+     * Shows a player the starter made on the spot, if the dimension they are in has one.
+     * @param player a player in a workshop world
+     */
+    public void showStarter(Player player) {
+        Workshop.Starter starter = workshop == null ? null : workshop.getStarter(player.getWorld().getEnvironment());
+        if (starter != null && starter.simple()) {
+            showBlueprint(player);
+        }
     }
 
     /**

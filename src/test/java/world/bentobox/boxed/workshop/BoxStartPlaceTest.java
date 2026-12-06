@@ -3,7 +3,6 @@ package world.bentobox.boxed.workshop;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
@@ -16,7 +15,7 @@ import world.bentobox.boxed.workshop.Workshop.Starter;
 class BoxStartPlaceTest {
 
     private static Starter facing(String facing, int chestX, int chestZ, boolean simple, boolean chest) {
-        return new Starter(10, 70, -4, facing, simple, chest, chestX, 70, chestZ, List.of());
+        return new Starter(10, 70, -4, facing, simple, chest, chestX, 70, chestZ, java.util.Map.of());
     }
 
     private static void assertBothInTheSmallestBox(Starter starter) {

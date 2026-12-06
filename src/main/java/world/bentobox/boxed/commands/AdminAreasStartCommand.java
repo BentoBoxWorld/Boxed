@@ -6,11 +6,13 @@ import java.util.Optional;
 
 import org.bukkit.World.Environment;
 
+import net.kyori.adventure.text.Component;
 import world.bentobox.bentobox.api.commands.CompositeCommand;
 import world.bentobox.bentobox.api.localization.TextVariables;
 import world.bentobox.bentobox.api.user.User;
 import world.bentobox.bentobox.util.Util;
 import world.bentobox.boxed.Boxed;
+import world.bentobox.boxed.workshop.StarterMaker;
 import world.bentobox.boxed.workshop.Workshop;
 import world.bentobox.boxed.workshop.WorkshopManager;
 
@@ -31,6 +33,12 @@ public class AdminAreasStartCommand extends CompositeCommand {
     private static final String SHOW = "show";
     private static final String NO_CHEST = "nochest";
     private static final String NO_FILL = "nofill";
+    private static final String CHEST = "chest";
+    private static final String CHEST_TITLE = PREFIX + "chest-title";
+    /**
+     * What an admin is told when what they put in the chest has been kept
+     */
+    public static final String CHEST_SAVED = PREFIX + "chest-saved";
 
     /**
      * @param parent the areas command
@@ -82,7 +90,8 @@ public class AdminAreasStartCommand extends CompositeCommand {
         if (inside) {
             WorkshopDialogs.showStart(getPlugin(), user, describe(user, workshop, env),
                     (chest, fill) -> make(user, manager, true, chest, fill),
-                    () -> make(user, manager, false, false, false), () -> execute(user, getLabel(), List.of(CLEAR)));
+                    () -> make(user, manager, false, false, false), () -> execute(user, getLabel(), List.of(CLEAR)),
+                    manager.getChestStarter(env) == null ? null : () -> open(user, manager));
         } else {
             user.sendMessage(PREFIX + "status", TextVariables.DESCRIPTION, describe(user, workshop, env));
         }
@@ -95,6 +104,9 @@ public class AdminAreasStartCommand extends CompositeCommand {
         String action = words.get(0);
         if (SHOW.equals(action) && words.size() == 1) {
             return show(user, manager);
+        }
+        if (CHEST.equals(action) && words.size() == 1) {
+            return open(user, manager);
         }
         if (ONLY.equals(action) && words.size() == 1) {
             return make(user, manager, false, false, false);
@@ -118,12 +130,40 @@ public class AdminAreasStartCommand extends CompositeCommand {
             key = starter.chest() ? "made-chest" : "made";
         }
         user.sendMessage(PREFIX + key, TextVariables.XYZ, starter.x() + "," + starter.y() + "," + starter.z(),
-                TextVariables.DESCRIPTION, starter.kit().isEmpty() ? user.getTranslation(PREFIX + "empty")
-                        : String.join(", ", starter.kit()),
+                TextVariables.DESCRIPTION, kitText(user, starter),
                 TextVariables.LABEL, getTopLabel());
         AdminAreasCommand.sendOreAdded(user, manager.addStartOre());
         show(user, manager);
         return true;
+    }
+
+    /**
+     * Opens the chest of the starter made on the spot, to be filled by hand.
+     */
+    private boolean open(User user, WorkshopManager manager) {
+        if (!manager.openChest(user.getPlayer(), chestTitle(user))) {
+            user.sendMessage(PREFIX + "no-chest", TextVariables.LABEL, getTopLabel());
+            return false;
+        }
+        return true;
+    }
+
+    /**
+     * @param user who opens the chest
+     * @return the name of the window the starter's chest is filled in
+     */
+    public static Component chestTitle(User user) {
+        return user.getTranslationAsComponent(CHEST_TITLE, WorkshopDialogs.NO_VARIABLES);
+    }
+
+    /**
+     * @param user who is told
+     * @param starter a starter
+     * @return what is in its chest, in words
+     */
+    public static String kitText(User user, Workshop.Starter starter) {
+        String text = StarterMaker.describe(starter.items());
+        return text.isEmpty() ? user.getTranslation(PREFIX + "empty") : text;
     }
 
     private boolean show(User user, WorkshopManager manager) {
@@ -151,7 +191,7 @@ public class AdminAreasStartCommand extends CompositeCommand {
         int parameter = AdminAreasCommand.parameter(this, args);
         String last = args.isEmpty() ? "" : args.get(args.size() - 1);
         if (parameter == 1) {
-            return Optional.of(Util.tabLimit(List.of(HERE, ONLY, SHOW, CLEAR), last));
+            return Optional.of(Util.tabLimit(List.of(HERE, CHEST, ONLY, SHOW, CLEAR), last));
         }
         if (HERE.equalsIgnoreCase(args.get(args.size() - parameter))) {
             return Optional.of(Util.tabLimit(List.of(NO_CHEST, NO_FILL), last));

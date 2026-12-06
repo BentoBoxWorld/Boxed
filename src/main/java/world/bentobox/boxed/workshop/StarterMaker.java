@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.function.Consumer;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import com.google.gson.JsonArray;
@@ -49,6 +50,10 @@ public final class StarterMaker {
     private static final String WELCOME = "[welcome]";
     private static final int ROTATIONS = 16;
     private static final int MIDDLE_SLOT = 13;
+    /**
+     * How many places a chest has
+     */
+    public static final int CHEST_SLOTS = 27;
     private static final String SUFFIX = ".blueprint";
     private static final String BEDROCK = "bedrock";
 
@@ -57,11 +62,23 @@ public final class StarterMaker {
 
     /**
      * @param hasWood true if there is wood within reach of a new box
-     * @return what goes in the chest of a simple starter: the welcome book, and the means
-     *         to grow a tree if the land has none nearby, because nothing can be done without wood
+     * @return what goes in the chest of a simple starter until the admin fills it, by its
+     *         place in the chest: the welcome book, and the means to grow a tree if the
+     *         land has none nearby, because nothing can be done without wood
      */
-    public static List<String> kit(boolean hasWood) {
-        return hasWood ? List.of(BOOK) : List.of(BOOK, "oak_sapling:2", "bone_meal:4");
+    public static Map<Integer, ItemStack> kit(boolean hasWood) {
+        return inventory(hasWood ? List.of(BOOK) : List.of(BOOK, "oak_sapling:2", "bone_meal:4"));
+    }
+
+    /**
+     * @param items what is in a chest
+     * @return the things in it by name, in the order of their places, like
+     *         "written_book, oak_sapling x2". Empty if the chest is.
+     */
+    public static String describe(Map<Integer, ItemStack> items) {
+        return items.entrySet().stream().sorted(Map.Entry.comparingByKey()).map(Map.Entry::getValue)
+                .map(item -> item.getType().getKey().getKey() + (item.getAmount() > 1 ? " x" + item.getAmount() : ""))
+                .collect(Collectors.joining(", "));
     }
 
     /**
@@ -92,7 +109,7 @@ public final class StarterMaker {
             BlueprintBlock chest = new BlueprintBlock("minecraft:chest[facing="
                     + face(starter.facing()).getOppositeFace().name().toLowerCase(Locale.ENGLISH)
                     + ",type=single,waterlogged=false]");
-            chest.setInventory(inventory(starter.kit()));
+            chest.setInventory(copy(starter.items()));
             blocks.put(new Vector(starter.chestX() - originX, starter.chestY() - originY, starter.chestZ() - originZ),
                     chest);
         }
@@ -186,9 +203,28 @@ public final class StarterMaker {
         return List.of("SOUTH", "WEST", "NORTH", "EAST").get(quarter);
     }
 
-    private static Map<Integer, ItemStack> inventory(List<String> kit) {
+    private static Map<Integer, ItemStack> copy(Map<Integer, ItemStack> items) {
+        Map<Integer, ItemStack> copy = new HashMap<>();
+        items.forEach((slot, item) -> {
+            if (slot >= 0 && slot < CHEST_SLOTS) {
+                copy.put(slot, item.clone());
+            }
+        });
+        return copy;
+    }
+
+    /**
+     * @param kit "book", or item names with or without a number, like oak_sapling:2
+     * @return the things, each in a place in the chest
+     */
+    static Map<Integer, ItemStack> inventory(List<String> kit) {
         // The book goes in the middle and the rest either side of it
         List<Integer> slots = new ArrayList<>(List.of(MIDDLE_SLOT, 12, 14, 11, 15, 10, 16));
+        for (int slot = 0; slot < CHEST_SLOTS; slot++) {
+            if (!slots.contains(slot)) {
+                slots.add(slot);
+            }
+        }
         Map<Integer, ItemStack> inventory = new HashMap<>();
         for (String entry : kit) {
             ItemStack item = item(entry);
@@ -212,7 +248,7 @@ public final class StarterMaker {
         }
         String[] parts = entry.split(":");
         Material material = Registry.MATERIAL.get(NamespacedKey.minecraft(parts[0].strip().toLowerCase(Locale.ENGLISH)));
-        if (material == null) {
+        if (material == null || !material.isItem() || material.isAir()) {
             return null;
         }
         int amount = 1;
@@ -221,6 +257,6 @@ public final class StarterMaker {
         } catch (NumberFormatException _) {
             // One, then
         }
-        return new ItemStack(material, Math.max(1, amount));
+        return new ItemStack(material, Math.clamp(amount, 1, material.getMaxStackSize()));
     }
 }

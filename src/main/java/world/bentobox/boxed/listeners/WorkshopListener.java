@@ -9,6 +9,7 @@ import java.util.UUID;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
+import org.bukkit.block.Block;
 import org.bukkit.entity.Enemy;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.EntityType;
@@ -20,14 +21,23 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.entity.CreatureSpawnEvent;
 import org.bukkit.event.entity.CreatureSpawnEvent.SpawnReason;
 import org.bukkit.event.entity.PlayerDeathEvent;
+import org.bukkit.event.block.Action;
+import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.event.player.PlayerChangedWorldEvent;
+import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerRespawnEvent;
 import org.bukkit.event.player.PlayerSwapHandItemsEvent;
 import org.bukkit.event.world.EntitiesLoadEvent;
+import org.bukkit.inventory.EquipmentSlot;
 
 import world.bentobox.bentobox.api.commands.CompositeCommand;
+import world.bentobox.bentobox.api.localization.TextVariables;
+import world.bentobox.bentobox.api.user.User;
 import world.bentobox.boxed.Boxed;
+import world.bentobox.boxed.commands.AdminAreasStartCommand;
+import world.bentobox.boxed.workshop.StarterChest;
+import world.bentobox.boxed.workshop.Workshop;
 import world.bentobox.boxed.workshop.WorkshopManager;
 
 /**
@@ -96,6 +106,7 @@ public class WorkshopListener implements Listener {
             Bukkit.getScheduler().runTaskLater(addon.getPlugin(), () -> {
                 if (player.isOnline()) {
                     manager.showCentre(player, false);
+                    manager.showStarter(player);
                 }
             }, MARKER_DELAY);
             return;
@@ -118,6 +129,44 @@ public class WorkshopListener implements Listener {
             e.setCancelled(true);
             String label = addon.getAdminCommand().map(CompositeCommand::getTopLabel).orElse("boxadmin");
             Bukkit.dispatchCommand(e.getPlayer(), label + " areas edit");
+        }
+    }
+
+    /**
+     * The chest of a starter made on the spot is only shown to players, so the game knows
+     * nothing of it. A right click on it opens it all the same, to be filled by hand. Any
+     * click makes the game tell the player what is really there, so the chest is shown again.
+     */
+    @EventHandler(priority = EventPriority.LOW)
+    public void onChestClick(PlayerInteractEvent e) {
+        Block block = e.getClickedBlock();
+        if (block == null || !manager.isStarterChest(block)) {
+            return;
+        }
+        e.setCancelled(true);
+        Player player = e.getPlayer();
+        if (e.getAction() == Action.RIGHT_CLICK_BLOCK && e.getHand() == EquipmentSlot.HAND) {
+            manager.openChest(player, AdminAreasStartCommand.chestTitle(User.getInstance(player)));
+        }
+        Bukkit.getScheduler().runTask(addon.getPlugin(), () -> {
+            if (player.isOnline() && manager.isWorkshopWorld(player.getWorld())) {
+                manager.showStarter(player);
+            }
+        });
+    }
+
+    /**
+     * What is in the starter's chest when an admin closes it is what a new box is given.
+     */
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onChestClose(InventoryCloseEvent e) {
+        if (e.getInventory().getHolder(false) instanceof StarterChest chest && e.getPlayer() instanceof Player player) {
+            Workshop.Starter starter = manager.setChest(chest);
+            if (starter != null) {
+                User user = User.getInstance(player);
+                user.sendMessage(AdminAreasStartCommand.CHEST_SAVED, TextVariables.DESCRIPTION,
+                        AdminAreasStartCommand.kitText(user, starter));
+            }
         }
     }
 
