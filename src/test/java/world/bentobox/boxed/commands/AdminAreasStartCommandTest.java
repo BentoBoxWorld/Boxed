@@ -8,6 +8,7 @@ import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -185,6 +186,6 @@ class AdminAreasStartCommandTest extends CommonTestSetup {
         assertFalse(cmd.execute(user, "start", List.of("kit", "bread")));
         workshop.setStarter(Environment.NORMAL, CHEST.withBlueprint());
         assertFalse(cmd.execute(user, "start", List.of("kit", "bread")));
-        verify(user, org.mockito.Mockito.times(2)).sendMessage(PREFIX + "kit-no-chest", "[label]", "boxadmin");
+        verify(user, times(2)).sendMessage(PREFIX + "kit-no-chest", "[label]", "boxadmin");
     }
 }
