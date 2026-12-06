@@ -50,8 +50,19 @@ public final class AutoPlan {
      * @param z block z
      * @param surface the biome on top
      * @param deep the biome far under the ground
+     * @param water true if the ground there is under water
      */
-    public record Site(int x, int y, int z, String surface, String deep) {
+    public record Site(int x, int y, int z, String surface, String deep, boolean water) {
+
+        /**
+         * @param entry a structure
+         * @return true if the structure belongs here: the biome is one of its own, and a
+         *         structure of the sea or the rivers has water to be in. A biome can be
+         *         put over dry land, and a coast has land in its ocean biome.
+         */
+        boolean suits(Entry entry) {
+            return entry.fits(surface, deep) && (water || !entry.inWater());
+        }
     }
 
     /**
@@ -138,7 +149,7 @@ public final class AutoPlan {
         java.util.Collections.shuffle(order, random);
         order.sort(Comparator.comparing(e -> placed.contains(e.id())));
         for (Entry entry : order) {
-            List<Site> free = sites.stream().filter(s -> entry.fits(s.surface(), s.deep()))
+            List<Site> free = sites.stream().filter(s -> s.suits(entry))
                     .filter(s -> hasRoom(entry, s, taken, radius)).toList();
             if (!free.isEmpty()) {
                 Site site = near ? free.stream().min(Comparator.comparingInt(s -> Math.max(Math.abs(s.x()), Math.abs(s.z()))))
@@ -200,7 +211,7 @@ public final class AutoPlan {
         order.sort(Comparator.<Entry, Boolean>comparing(e -> e.biomes().isEmpty())
                 .thenComparing(e -> counts.getOrDefault(e.group(), 0)));
         for (Entry entry : order) {
-            List<Site> free = sites.stream().filter(s -> s.surface().equals(biome))
+            List<Site> free = sites.stream().filter(s -> s.surface().equals(biome) && s.suits(entry))
                     .filter(s -> hasRoom(entry, s, taken, radius)).toList();
             if (!free.isEmpty()) {
                 return new Choice(entry, free.get(random.nextInt(free.size())));
@@ -213,7 +224,7 @@ public final class AutoPlan {
      * @return why {@link #choose} found nowhere
      */
     public static Failure why(List<Entry> entries, List<Site> sites) {
-        return entries.stream().anyMatch(e -> sites.stream().anyMatch(s -> e.fits(s.surface(), s.deep())))
+        return entries.stream().anyMatch(e -> sites.stream().anyMatch(s -> s.suits(e)))
                 ? Failure.NO_ROOM
                 : Failure.NO_BIOME;
     }

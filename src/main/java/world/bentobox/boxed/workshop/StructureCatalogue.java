@@ -55,6 +55,15 @@ public class StructureCatalogue {
         public boolean fits(String surface, String deep) {
             return biomes.isEmpty() || biomes.contains(underground ? deep : surface);
         }
+
+        /**
+         * @return true if the structure is only built in water: it is on top of the land
+         *         and every biome it belongs in is sea or river
+         */
+        public boolean inWater() {
+            return !underground && !biomes.isEmpty()
+                    && biomes.stream().allMatch(b -> b.contains("ocean") || b.contains("river"));
+        }
     }
 
     private final Map<String, List<Entry>> groups = new LinkedHashMap<>();

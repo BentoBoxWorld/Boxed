@@ -14,6 +14,7 @@ import java.util.function.Consumer;
 
 import org.bukkit.Bukkit;
 import org.bukkit.HeightMap;
+import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.World.Environment;
 import org.bukkit.block.structure.Mirror;
@@ -386,7 +387,9 @@ public class AutoPlacer {
             int y = nether ? 64 : world.getHighestBlockYAt(x, z, HeightMap.MOTION_BLOCKING_NO_LEAVES);
             String surface = world.getBiome(x, y, z).getKey().getKey();
             String deep = nether ? surface : world.getBiome(x, Math.max(world.getMinHeight(), DEEP), z).getKey().getKey();
-            return new Site(dx, y, dz, surface, deep);
+            // Ice is the top of a frozen sea
+            Material top = world.getBlockAt(x, y, z).getType();
+            return new Site(dx, y, dz, surface, deep, !nether && (top == Material.WATER || top == Material.ICE));
         }
 
         private int radius() {
