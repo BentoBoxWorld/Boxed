@@ -153,7 +153,7 @@ public class AdminAreasStartCommand extends CompositeCommand {
      * @return the name of the window the starter's chest is filled in
      */
     public static Component chestTitle(User user) {
-        return user.getTranslationAsComponent(CHEST_TITLE, new String[0]);
+        return user.getTranslationAsComponent(CHEST_TITLE, WorkshopDialogs.NO_VARIABLES);
     }
 
     /**

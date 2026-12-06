@@ -63,7 +63,7 @@ final class WorkshopDialogs {
     private static final String CANCEL = "cancel";
     private static final String CHECK = "check";
     private static final String BORDER = "border";
-    private static final String[] NO_VARIABLES = {};
+    static final String[] NO_VARIABLES = {};
     private static final String SEED = "seed";
     private static final String STYLE = "style";
     private static final String AREA = "area";
