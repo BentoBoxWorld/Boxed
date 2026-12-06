@@ -1425,7 +1425,23 @@ public class WorkshopManager {
         int[] centre = origin(workshop.getCentre(Environment.NORMAL));
         // A blueprint someone built is pasted so that its spawn sign is at the player's feet
         int y = first.simple() ? first.y() : first.y() - signAboveBedrock();
-        return new BoxStart(first.x() - centre[0], y, first.z() - centre[1]);
+        int[] at = startOf(first);
+        return new BoxStart(at[0] - centre[0], y, at[1] - centre[1]);
+    }
+
+    /**
+     * A box of size s reaches from s blocks below its start to s - 1 above it, so the
+     * smallest box is the start block and the one to its north and west. A chest to the
+     * south or east of the player would be just outside it. The start is then the chest's
+     * block, which puts both in the box.
+     * @param starter where the player stands and where the chest is
+     * @return block x and z of the start of the box
+     */
+    static int[] startOf(Workshop.Starter starter) {
+        if (!starter.simple() || !starter.chest()) {
+            return new int[] { starter.x(), starter.z() };
+        }
+        return new int[] { Math.max(starter.x(), starter.chestX()), Math.max(starter.z(), starter.chestZ()) };
     }
 
     /**
