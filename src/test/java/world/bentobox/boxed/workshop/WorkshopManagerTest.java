@@ -23,6 +23,7 @@ import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 
@@ -537,5 +538,96 @@ class WorkshopManagerTest extends CommonTestSetup {
         when(nether.getBlockAt(3, 51, 4)).thenReturn(air);
         when(nether.getBlockAt(3, 52, 4)).thenReturn(air);
         assertEquals(50, WorkshopManager.groundHeight(nether, 3, 4));
+    }
+
+    private StarterChest openedChest(Workshop.Starter starter) throws IOException {
+        manager.start(11L, "biomes.yml", null).setStarter(Environment.NORMAL, starter);
+        assertSame(workshopWorld, manager.getWorld(Environment.NORMAL));
+        when(mockPlayer.getWorld()).thenReturn(workshopWorld);
+        mockedBukkit.when(() -> Bukkit.createInventory(any(), anyInt(), any(net.kyori.adventure.text.Component.class)))
+                .thenAnswer(i -> server.createInventory(i.<org.bukkit.inventory.InventoryHolder>getArgument(0),
+                        i.<Integer>getArgument(1).intValue(), i.<net.kyori.adventure.text.Component>getArgument(2)));
+        assertTrue(manager.openChest(mockPlayer, net.kyori.adventure.text.Component.text("Chest")));
+        ArgumentCaptor<org.bukkit.inventory.Inventory> opened = ArgumentCaptor
+                .forClass(org.bukkit.inventory.Inventory.class);
+        verify(mockPlayer).openInventory(opened.capture());
+        return (StarterChest) opened.getValue().getHolder();
+    }
+
+    @Test
+    void testTheStartersChestKeepsWhatIsPutInItWhereItIsPut() throws IOException {
+        org.bukkit.inventory.ItemStack bread = new org.bukkit.inventory.ItemStack(Material.BREAD, 3);
+        Workshop.Starter starter = new Workshop.Starter(10, 70, -4, "WEST", true, true, 9, 70, -4, Map.of(13, bread));
+        StarterChest chest = openedChest(starter);
+        // It opens with what the starter has
+        assertEquals(bread, chest.getInventory().getItem(13));
+        org.bukkit.inventory.ItemStack sword = new org.bukkit.inventory.ItemStack(Material.IRON_SWORD);
+        chest.getInventory().setItem(13, null);
+        chest.getInventory().setItem(0, sword);
+        chest.getInventory().setItem(26, bread);
+        Workshop.Starter changed = manager.setChest(chest);
+        assertEquals(Map.of(0, sword, 26, bread), changed.items());
+        assertEquals(changed, manager.get().orElseThrow().getStarter(Environment.NORMAL));
+        // And it is saved, each thing under its place. (Only a real server can read the things back.)
+        assertEquals(java.util.Set.of(0, 26),
+                Workshop.load(workshopFile).getStarter(Environment.NORMAL).items().keySet());
+    }
+
+    @Test
+    void testAChestThatWasMovedWhileOpenIsNotKept() throws IOException {
+        Workshop.Starter starter = new Workshop.Starter(10, 70, -4, "WEST", true, true, 9, 70, -4, Map.of());
+        StarterChest chest = openedChest(starter);
+        Workshop.Starter moved = new Workshop.Starter(20, 70, -4, "WEST", true, true, 19, 70, -4, Map.of());
+        manager.get().orElseThrow().setStarter(Environment.NORMAL, moved);
+        chest.getInventory().setItem(0, new org.bukkit.inventory.ItemStack(Material.BREAD));
+        assertNull(manager.setChest(chest));
+        assertEquals(moved, manager.get().orElseThrow().getStarter(Environment.NORMAL));
+    }
+
+    @Test
+    void testOnlyAStarterWithAChestHasOneToOpen() throws IOException {
+        Workshop.Starter starter = new Workshop.Starter(10, 70, -4, "WEST", true, true, 9, 70, -4, Map.of());
+        Workshop w = manager.start(11L, "biomes.yml", null);
+        manager.getWorld(Environment.NORMAL);
+        when(mockPlayer.getWorld()).thenReturn(workshopWorld);
+        // No starter, one without a chest, and one that is a blueprint
+        assertFalse(manager.openChest(mockPlayer, net.kyori.adventure.text.Component.empty()));
+        w.setStarter(Environment.NORMAL, starter.withBlueprint());
+        assertFalse(manager.openChest(mockPlayer, net.kyori.adventure.text.Component.empty()));
+        assertNull(manager.getChestStarter(Environment.NORMAL));
+        w.setStarter(Environment.NORMAL, starter);
+        // Not from another world
+        when(mockPlayer.getWorld()).thenReturn(world);
+        assertFalse(manager.openChest(mockPlayer, net.kyori.adventure.text.Component.empty()));
+        verify(mockPlayer, never()).openInventory(any(org.bukkit.inventory.Inventory.class));
+
+        Block block = mock(Block.class);
+        when(block.getWorld()).thenReturn(workshopWorld);
+        when(block.getX()).thenReturn(9);
+        when(block.getY()).thenReturn(70);
+        when(block.getZ()).thenReturn(-4);
+        assertTrue(manager.isStarterChest(block));
+        when(block.getY()).thenReturn(71);
+        assertFalse(manager.isStarterChest(block));
+        when(block.getY()).thenReturn(70);
+        when(block.getWorld()).thenReturn(world);
+        assertFalse(manager.isStarterChest(block));
+    }
+    @Test
+    void testAChestSavedAsAListOfNamesIsRead() throws IOException {
+        File file = new File(folder, "old-workshop.yml");
+        new Workshop(1L, "biomes.yml", null).save(file);
+        org.bukkit.configuration.file.YamlConfiguration config = org.bukkit.configuration.file.YamlConfiguration
+                .loadConfiguration(file);
+        config.set("starters.normal.at", "10,70,-4");
+        config.set("starters.normal.chest-at", "9,70,-4");
+        config.set("starters.normal.simple", true);
+        config.set("starters.normal.chest", true);
+        config.set("starters.normal.kit", List.of("book", "oak_sapling:2"));
+        config.save(file);
+        java.util.Map<Integer, org.bukkit.inventory.ItemStack> items = Workshop.load(file)
+                .getStarter(org.bukkit.World.Environment.NORMAL).items();
+        assertEquals(org.bukkit.Material.WRITTEN_BOOK, items.get(13).getType());
+        assertEquals(2, items.get(12).getAmount());
     }
 }

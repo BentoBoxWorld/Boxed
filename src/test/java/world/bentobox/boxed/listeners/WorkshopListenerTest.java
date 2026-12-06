@@ -248,4 +248,82 @@ class WorkshopListenerTest extends CommonTestSetup {
         listener.onEntitiesLoad(new EntitiesLoadEvent(chunk, List.of(brute)));
         verify(brute, never()).setAI(false);
     }
+
+    private org.bukkit.block.Block chestBlock(boolean isChest) {
+        org.bukkit.block.Block block = mock(org.bukkit.block.Block.class);
+        when(manager.isStarterChest(block)).thenReturn(isChest);
+        when(mockPlayer.getWorld()).thenReturn(workshopWorld);
+        when(mockPlayer.isOnline()).thenReturn(true);
+        return block;
+    }
+
+    private org.bukkit.event.player.PlayerInteractEvent click(org.bukkit.event.block.Action action,
+            org.bukkit.block.Block block, org.bukkit.inventory.EquipmentSlot hand) {
+        return new org.bukkit.event.player.PlayerInteractEvent(mockPlayer, action, null, block,
+                org.bukkit.block.BlockFace.UP, hand);
+    }
+
+    @Test
+    void testARightClickOnTheStartersChestOpensIt() {
+        org.bukkit.block.Block block = chestBlock(true);
+        org.bukkit.event.player.PlayerInteractEvent e = click(org.bukkit.event.block.Action.RIGHT_CLICK_BLOCK, block,
+                org.bukkit.inventory.EquipmentSlot.HAND);
+        listener.onChestClick(e);
+        assertTrue(e.isCancelled());
+        verify(manager).openChest(org.mockito.ArgumentMatchers.eq(mockPlayer), any());
+        // The click made the game take the chest away, so it is shown again
+        runScheduled();
+        verify(manager).showStarter(mockPlayer);
+    }
+
+    @Test
+    void testOtherClicksOnTheStartersChestOnlyShowItAgain() {
+        org.bukkit.block.Block block = chestBlock(true);
+        org.bukkit.event.player.PlayerInteractEvent e = click(org.bukkit.event.block.Action.LEFT_CLICK_BLOCK, block,
+                org.bukkit.inventory.EquipmentSlot.HAND);
+        listener.onChestClick(e);
+        assertTrue(e.isCancelled());
+        // The other hand clicks too, and must not open it twice
+        listener.onChestClick(click(org.bukkit.event.block.Action.RIGHT_CLICK_BLOCK, block,
+                org.bukkit.inventory.EquipmentSlot.OFF_HAND));
+        verify(manager, never()).openChest(any(), any());
+    }
+
+    @Test
+    void testClicksElsewhereAreLeftAlone() {
+        org.bukkit.event.player.PlayerInteractEvent e = click(org.bukkit.event.block.Action.RIGHT_CLICK_BLOCK,
+                chestBlock(false), org.bukkit.inventory.EquipmentSlot.HAND);
+        listener.onChestClick(e);
+        listener.onChestClick(click(org.bukkit.event.block.Action.RIGHT_CLICK_AIR, null,
+                org.bukkit.inventory.EquipmentSlot.HAND));
+        assertFalse(e.isCancelled());
+        verify(manager, never()).openChest(any(), any());
+        verify(sch, never()).runTask(any(), any(Runnable.class));
+    }
+
+    @Test
+    void testClosingTheStartersChestKeepsWhatIsInIt() {
+        world.bentobox.boxed.workshop.StarterChest chest = mock(world.bentobox.boxed.workshop.StarterChest.class);
+        org.bukkit.inventory.Inventory inventory = mock(org.bukkit.inventory.Inventory.class);
+        when(inventory.getHolder(false)).thenReturn(chest);
+        org.bukkit.inventory.InventoryView view = mock(org.bukkit.inventory.InventoryView.class);
+        when(view.getTopInventory()).thenReturn(inventory);
+        when(view.getPlayer()).thenReturn(mockPlayer);
+        when(manager.setChest(chest)).thenReturn(new world.bentobox.boxed.workshop.Workshop.Starter(10, 70, -4,
+                "WEST", true, true, 9, 70, -4,
+                java.util.Map.of(3, new org.bukkit.inventory.ItemStack(org.bukkit.Material.BREAD, 3))));
+        listener.onChestClose(new org.bukkit.event.inventory.InventoryCloseEvent(view));
+        verify(manager).setChest(chest);
+        verify(mockPlayer).sendMessage(org.mockito.ArgumentMatchers.<net.kyori.adventure.text.Component>any());
+    }
+
+    @Test
+    void testClosingAnyOtherChestDoesNothing() {
+        org.bukkit.inventory.Inventory inventory = mock(org.bukkit.inventory.Inventory.class);
+        org.bukkit.inventory.InventoryView view = mock(org.bukkit.inventory.InventoryView.class);
+        when(view.getTopInventory()).thenReturn(inventory);
+        when(view.getPlayer()).thenReturn(mockPlayer);
+        listener.onChestClose(new org.bukkit.event.inventory.InventoryCloseEvent(view));
+        verify(manager, never()).setChest(any());
+    }
 }

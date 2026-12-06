@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
@@ -14,6 +15,7 @@ import static org.mockito.Mockito.when;
 
 import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 import org.bukkit.World;
@@ -35,7 +37,7 @@ class AdminAreasStartCommandTest extends CommonTestSetup {
 
     private static final String PREFIX = "boxed.commands.boxadmin.areas.start.";
     private static final Workshop.Starter CHEST = new Workshop.Starter(10, 70, -4, "WEST", true, true, 9, 70, -4,
-            List.of("book"));
+            Map.of());
 
     private AdminAreasStartCommand cmd;
     private WorkshopManager manager;
@@ -88,10 +90,11 @@ class AdminAreasStartCommandTest extends CommonTestSetup {
 
     @Test
     void testStartHereWithAChest() {
-        when(manager.makeStart(mockPlayer, true, true, true)).thenReturn(CHEST);
+        when(manager.makeStart(mockPlayer, true, true, true)).thenReturn(CHEST.withItems(
+                Map.of(13, new org.bukkit.inventory.ItemStack(org.bukkit.Material.BREAD, 3))));
         when(manager.showBlueprint(mockPlayer)).thenReturn(2);
         assertTrue(cmd.execute(user, "start", List.of("HERE")));
-        verify(user).sendMessage(PREFIX + "made-chest", "[xyz]", "10,70,-4", "[description]", "book", "[label]",
+        verify(user).sendMessage(PREFIX + "made-chest", "[xyz]", "10,70,-4", "[description]", "bread x3", "[label]",
                 "boxadmin");
         verify(user).sendMessage(PREFIX + "shown");
     }
@@ -99,7 +102,7 @@ class AdminAreasStartCommandTest extends CommonTestSetup {
     @Test
     void testStartHereWithNothing() {
         when(manager.makeStart(mockPlayer, true, false, true))
-                .thenReturn(new Workshop.Starter(10, 70, -4, "WEST", true, false, 9, 70, -4, List.of()));
+                .thenReturn(new Workshop.Starter(10, 70, -4, "WEST", true, false, 9, 70, -4, Map.of()));
         assertTrue(cmd.execute(user, "start", List.of("here", "nochest")));
         verify(user).sendMessage(PREFIX + "made", "[xyz]", "10,70,-4", "[description]", PREFIX + "empty", "[label]",
                 "boxadmin");
@@ -140,52 +143,27 @@ class AdminAreasStartCommandTest extends CommonTestSetup {
 
     @Test
     void testTabComplete() {
-        assertEquals(List.of("here", "only", "show", "clear", "kit"),
+        assertEquals(List.of("here", "chest", "only", "show", "clear"),
                 cmd.tabComplete(user, "start", List.of("areas", "start", "")).orElseThrow());
-        assertEquals(List.of("oak_sapling"),
-                cmd.tabComplete(user, "start", List.of("areas", "start", "kit", "book", "oak_sap")).orElseThrow());
         assertEquals(List.of("nochest", "nofill"),
                 cmd.tabComplete(user, "start", List.of("areas", "start", "here", "")).orElseThrow());
     }
 
     @Test
-    void testKitShowsWhatTheChestHolds() {
-        workshop.setStarter(Environment.NORMAL, CHEST);
-        assertTrue(cmd.execute(user, "start", List.of("kit")));
-        verify(user).sendMessage(PREFIX + "kit", "[description]", "book", "[label]", "boxadmin");
-        verify(manager, never()).setKit(any(), any());
+    void testChestOpensTheStartersChest() {
+        when(manager.openChest(eq(mockPlayer), any())).thenReturn(true);
+        assertTrue(cmd.execute(user, "start", List.of("chest")));
+        verify(user, never()).sendMessage(PREFIX + "no-chest", "[label]", "boxadmin");
     }
 
     @Test
-    void testKitSetsWhatTheChestHolds() {
-        workshop.setStarter(Environment.NORMAL, CHEST);
-        List<String> kit = List.of("book", "oak_sapling:2", "bread");
-        when(manager.setKit(Environment.NORMAL, kit)).thenReturn(CHEST.withKit(kit));
-        assertTrue(cmd.execute(user, "start", List.of("kit", "BOOK", "Oak_Sapling:2", "bread")));
-        verify(user).sendMessage(PREFIX + "kit-set", "[description]", "book, oak_sapling:2, bread");
-        // An empty chest
-        when(manager.setKit(Environment.NORMAL, List.of())).thenReturn(CHEST.withKit(List.of()));
-        assertTrue(cmd.execute(user, "start", List.of("kit", "none")));
-        verify(user).sendMessage(PREFIX + "kit-set", "[description]", PREFIX + "empty");
-    }
-
-    @Test
-    void testKitRefusesWhatIsNotAnItem() {
-        workshop.setStarter(Environment.NORMAL, CHEST);
-        assertFalse(cmd.execute(user, "start", List.of("kit", "book", "sappling")));
-        verify(user).sendMessage(PREFIX + "kit-unknown", "[name]", "sappling", "[number]", "27");
-        // Water is a block but cannot be held
-        assertFalse(cmd.execute(user, "start", List.of("kit", "water")));
-        assertFalse(cmd.execute(user, "start", List.of("kit", "air")));
-        assertFalse(cmd.execute(user, "start", java.util.Collections.nCopies(29, "kit")));
-        verify(manager, never()).setKit(any(), any());
-    }
-
-    @Test
-    void testKitNeedsAStarterChest() {
-        assertFalse(cmd.execute(user, "start", List.of("kit", "bread")));
-        workshop.setStarter(Environment.NORMAL, CHEST.withBlueprint());
-        assertFalse(cmd.execute(user, "start", List.of("kit", "bread")));
-        verify(user, times(2)).sendMessage(PREFIX + "kit-no-chest", "[label]", "boxadmin");
+    void testChestNeedsAStarterChest() {
+        when(manager.openChest(eq(mockPlayer), any())).thenReturn(false);
+        assertFalse(cmd.execute(user, "start", List.of("chest")));
+        verify(user).sendMessage(PREFIX + "no-chest", "[label]", "boxadmin");
+        // The console cannot open a chest
+        when(user.isPlayer()).thenReturn(false);
+        assertFalse(cmd.execute(user, "start", List.of("chest")));
+        verify(user).sendMessage(PREFIX + "not-here");
     }
 }

@@ -12,12 +12,14 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.UUID;
 
 import org.bukkit.GameMode;
 import org.bukkit.World.Environment;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.inventory.ItemStack;
 import org.eclipse.jdt.annotation.Nullable;
 
 import com.google.common.base.Enums;
@@ -46,6 +48,7 @@ public class Workshop {
     private static final String MADE_KEY = "made";
     private static final String BLUEPRINTS_KEY = "blueprints";
     private static final String STARTERS_KEY = "starters";
+    private static final String ITEMS_KEY = "items";
 
     /**
      * A place that could be the middle of every box.
@@ -77,24 +80,24 @@ public class Workshop {
      * @param chestX block x of the chest
      * @param chestY height of the chest
      * @param chestZ block z of the chest
-     * @param kit what is in the chest: "book" or an item name and a number, like oak_sapling:2
+     * @param items what is in the chest, by its place in the chest (0 to 26)
      */
     public record Starter(int x, int y, int z, String facing, boolean simple, boolean chest, int chestX, int chestY,
-            int chestZ, List<String> kit) {
+            int chestZ, Map<Integer, ItemStack> items) {
 
         /**
-         * @param newKit what is in the chest
+         * @param newItems what is in the chest, by its place in the chest
          * @return the same start with other things in its chest
          */
-        public Starter withKit(List<String> newKit) {
-            return new Starter(x, y, z, facing, simple, chest, chestX, chestY, chestZ, newKit);
+        public Starter withItems(Map<Integer, ItemStack> newItems) {
+            return new Starter(x, y, z, facing, simple, chest, chestX, chestY, chestZ, Map.copyOf(newItems));
         }
 
         /**
          * @return the same start with a blueprint that someone built
          */
         public Starter withBlueprint() {
-            return new Starter(x, y, z, facing, false, false, chestX, chestY, chestZ, List.of());
+            return new Starter(x, y, z, facing, false, false, chestX, chestY, chestZ, Map.of());
         }
     }
 
@@ -409,7 +412,7 @@ public class Workshop {
             config.set(path + "simple", s.simple());
             config.set(path + "chest", s.chest());
             config.set(path + "chest-at", s.chestX() + "," + s.chestY() + "," + s.chestZ());
-            config.set(path + "kit", s.kit());
+            new TreeMap<>(s.items()).forEach((slot, item) -> config.set(path + ITEMS_KEY + "." + slot, item));
         });
         blueprints.forEach((env, name) -> config.set(BLUEPRINTS_KEY + "." + env.name().toLowerCase(Locale.ENGLISH), name));
         wholes.forEach((env, list) -> config.set(WHOLE_KEY + "." + env.name().toLowerCase(Locale.ENGLISH),
@@ -437,6 +440,29 @@ public class Workshop {
         }
     }
 
+    /**
+     * @return what a saved starter has in its chest
+     */
+    private static Map<Integer, ItemStack> items(ConfigurationSection starter) {
+        ConfigurationSection saved = starter.getConfigurationSection(ITEMS_KEY);
+        if (saved == null) {
+            // Until the chest could be opened its contents were a list of names
+            return Map.copyOf(StarterMaker.inventory(starter.getStringList("kit")));
+        }
+        Map<Integer, ItemStack> items = new HashMap<>();
+        for (String slot : saved.getKeys(false)) {
+            ItemStack item = saved.getItemStack(slot);
+            try {
+                if (item != null) {
+                    items.put(Integer.parseInt(slot), item);
+                }
+            } catch (NumberFormatException _) {
+                // Not a place in a chest
+            }
+        }
+        return Map.copyOf(items);
+    }
+
     private void loadStarters(@Nullable ConfigurationSection started) {
         if (started == null) {
             return;
@@ -451,8 +477,7 @@ public class Workshop {
             int[] chestAt = xyz(s.getString("chest-at"));
             if (at.length == 3 && chestAt.length == 3) {
                 setStarter(env, new Starter(at[0], at[1], at[2], s.getString("facing", "NORTH"), s.getBoolean("simple"),
-                        s.getBoolean("chest"), chestAt[0], chestAt[1], chestAt[2],
-                        List.copyOf(s.getStringList("kit"))));
+                        s.getBoolean("chest"), chestAt[0], chestAt[1], chestAt[2], items(s)));
             }
         }
     }

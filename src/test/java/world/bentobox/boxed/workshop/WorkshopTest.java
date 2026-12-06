@@ -214,8 +214,9 @@ class WorkshopTest {
     @Test
     void testStartersAreKept(@org.junit.jupiter.api.io.TempDir java.io.File dir) throws java.io.IOException {
         Workshop w = new Workshop(1L, "biomes.yml", null);
+        // Things in the chest need a server to be written down: WorkshopManagerTest has those
         Workshop.Starter starter = new Workshop.Starter(10, 70, -4, "WEST", true, true, 9, 70, -4,
-                List.of("book", "oak_sapling:2"));
+                java.util.Map.of());
         w.setStarter(org.bukkit.World.Environment.NORMAL, starter);
         w.setStarter(org.bukkit.World.Environment.THE_END, starter.withBlueprint());
         java.io.File file = new java.io.File(dir, "workshop.yml");

@@ -33,13 +33,16 @@ class StarterMakerTest extends CommonTestSetup {
 
     @Test
     void testKit() {
-        assertEquals(List.of("book"), StarterMaker.kit(true));
-        assertTrue(StarterMaker.kit(false).contains("oak_sapling:2"));
+        // The book alone, in the middle
+        assertEquals(java.util.Set.of(13), StarterMaker.kit(true).keySet());
+        assertEquals("written_book", StarterMaker.describe(StarterMaker.kit(true)));
+        assertEquals("oak_sapling x2, written_book, bone_meal x4", StarterMaker.describe(StarterMaker.kit(false)));
+        assertEquals("", StarterMaker.describe(java.util.Map.of()));
     }
 
     @Test
     void testTheSignIsWhereThePlayerStoodMeasuredFromTheOrigin() {
-        Starter starter = new Starter(110, 70, -45, "EAST", true, false, 111, 70, -45, List.of());
+        Starter starter = new Starter(110, 70, -45, "EAST", true, false, 111, 70, -45, java.util.Map.of());
         Blueprint bp = StarterMaker.build("meadow_start", starter, 100, 68, -40);
         assertEquals("meadow_start", bp.getName());
         // The place of the bedrock is named, so BentoBox adds none, but there is no block there
@@ -56,7 +59,7 @@ class StarterMakerTest extends CommonTestSetup {
 
     @Test
     void testTheChestIsInFrontAndOpensTowardsThePlayer() {
-        Starter starter = new Starter(0, 64, 0, "NORTH", true, true, 0, 65, -1, List.of());
+        Starter starter = new Starter(0, 64, 0, "NORTH", true, true, 0, 65, -1, java.util.Map.of());
         Blueprint bp = StarterMaker.build("x", starter, 0, 64, 0);
         BlueprintBlock chest = bp.getBlocks().get(new Vector(0, 1, -1));
         assertTrue(chest.getBlockData().contains("facing=south"), chest.getBlockData());
@@ -93,23 +96,34 @@ class StarterMakerTest extends CommonTestSetup {
     }
 
     @Test
-    void testWhatCanGoInTheChest() {
-        assertTrue(StarterMaker.isKitEntry("book"));
-        assertTrue(StarterMaker.isKitEntry("oak_sapling:2"));
-        assertTrue(StarterMaker.isKitEntry("bread"));
-        assertTrue(StarterMaker.isKitEntry("bread:lots"));
-        org.junit.jupiter.api.Assertions.assertFalse(StarterMaker.isKitEntry("sappling"));
-        org.junit.jupiter.api.Assertions.assertFalse(StarterMaker.isKitEntry("water"));
+    void testNamesThatAreNotItemsAreLeftOut() {
+        assertEquals(java.util.Set.of(13, 12, 14),
+                StarterMaker.inventory(List.of("book", "sappling", "oak_sapling:2", "water", "bread:lots")).keySet());
+    }
+
+    @Test
+    void testTheChestHoldsWhatWasPutInItWhereItWasPut() {
+        org.bukkit.inventory.ItemStack bread = new org.bukkit.inventory.ItemStack(org.bukkit.Material.BREAD, 3);
+        org.bukkit.inventory.ItemStack sword = new org.bukkit.inventory.ItemStack(org.bukkit.Material.IRON_SWORD);
+        java.util.Map<Integer, org.bukkit.inventory.ItemStack> items = java.util.Map.of(0, bread, 26, sword, 40, bread);
+        Blueprint bp = StarterMaker.build("s", new Workshop.Starter(0, 70, 0, "NORTH", true, true, 0, 70, -1, items),
+                0, 70, 0);
+        java.util.Map<Integer, org.bukkit.inventory.ItemStack> inventory = bp.getBlocks().values().iterator().next()
+                .getInventory();
+        // A chest has no place 40
+        assertEquals(java.util.Set.of(0, 26), inventory.keySet());
+        assertEquals(org.bukkit.Material.BREAD, inventory.get(0).getType());
+        assertEquals(3, inventory.get(0).getAmount());
+        assertEquals(org.bukkit.Material.IRON_SWORD, inventory.get(26).getType());
+        // The blueprint has its own copies
+        org.junit.jupiter.api.Assertions.assertNotSame(bread, inventory.get(0));
     }
 
     @Test
     void testALongKitFillsTheRestOfTheChest() {
         java.util.List<String> kit = new java.util.ArrayList<>(java.util.List.of("book"));
-        kit.addAll(java.util.Collections.nCopies(26, "bread:99"));
-        Blueprint bp = StarterMaker.build("s", new Workshop.Starter(0, 70, 0, "NORTH", true, true, 0, 70, -1, kit),
-                0, 70, 0);
-        java.util.Map<Integer, org.bukkit.inventory.ItemStack> inventory = bp.getBlocks().values().iterator().next()
-                .getInventory();
+        kit.addAll(java.util.Collections.nCopies(30, "bread:99"));
+        java.util.Map<Integer, org.bukkit.inventory.ItemStack> inventory = StarterMaker.inventory(kit);
         assertEquals(27, inventory.size());
         assertEquals(org.bukkit.Material.WRITTEN_BOOK, inventory.get(13).getType());
         // No more than a stack
