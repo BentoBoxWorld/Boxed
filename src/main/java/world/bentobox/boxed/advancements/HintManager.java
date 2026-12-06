@@ -142,7 +142,7 @@ public class HintManager {
         }
         CompletableFuture<Answer> result = new CompletableFuture<>();
         land.whenComplete((hints, error) -> Bukkit.getScheduler().runTask(addon.getPlugin(), () -> {
-            if (hints == null) {
+            if (error != null) {
                 addon.logError("Could not look at the land of area " + area.id() + " for a hint: " + error);
                 lands.remove(area.id());
                 result.complete(new Answer(Kind.UNKNOWN, "", List.of(), 0));

@@ -66,7 +66,7 @@ public class AdminAreasHintsCommand extends CompositeCommand {
         user.sendMessage(PREFIX + "started", TextVariables.NAME, area.id());
         int start = Math.max(1, addon.getSettings().getIslandProtectionRange());
         land.whenComplete((hints, error) -> Bukkit.getScheduler().runTask(getPlugin(), () -> {
-            if (hints == null) {
+            if (error != null) {
                 addon.logError("Could not look at the land of area " + area.id() + ": " + error);
                 user.sendMessage(PREFIX + "failed");
             } else {

@@ -85,14 +85,18 @@ public class IslandHintCommand extends CompositeCommand {
         AdvancementDisplay display = adv == null ? null : adv.getDisplay();
         // A name from the locale file goes before the advancement's own, as it does when one is earned
         String own = user.getTranslationOrNothing("boxed.advancements." + advancement);
-        if (own.isEmpty() && display == null) {
-            own = Util.prettifyText(advancement.substring(advancement.lastIndexOf('/') + 1));
+        Component title;
+        Component description = Component.empty();
+        if (display == null) {
+            title = Component.text(own.isEmpty() ? Util.prettifyText(advancement.substring(advancement.lastIndexOf('/') + 1)) : own);
+        } else {
+            title = own.isEmpty() ? display.title() : Component.text(own);
+            description = display.description();
         }
-        Component title = own.isEmpty() ? display.title() : Component.text(own);
-        Component description = display == null ? Component.empty() : display.description();
+        Component what = description;
         return user.getTranslationAsComponent(reference, variables)
                 .replaceText(b -> b.matchLiteral(TextVariables.NAME).replacement(title))
-                .replaceText(b -> b.matchLiteral(TextVariables.DESCRIPTION).replacement(description));
+                .replaceText(b -> b.matchLiteral(TextVariables.DESCRIPTION).replacement(what));
     }
 
     /**
