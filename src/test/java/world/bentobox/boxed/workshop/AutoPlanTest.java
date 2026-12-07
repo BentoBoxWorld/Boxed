@@ -43,7 +43,7 @@ class AutoPlanTest {
         List<Site> sites = new ArrayList<>();
         for (int x = -304; x < 320; x += 32) {
             for (int z = -304; z < 320; z += 32) {
-                sites.add(new Site(x, 64, z, biome, "deep_dark"));
+                sites.add(new Site(x, 64, z, biome, "deep_dark", false));
             }
         }
         return sites;
@@ -70,7 +70,7 @@ class AutoPlanTest {
     @Test
     void testAStructureGoesInItsBiomeNearTheMiddleButNotOnIt() {
         List<Site> sites = new ArrayList<>(land("plains"));
-        sites.add(new Site(176, 70, 176, "jungle", "deep_dark"));
+        sites.add(new Site(176, 70, 176, "jungle", "deep_dark", false));
         Choice choice = AutoPlan.choose(List.of(entry("jungle_pyramid", 10, false, "jungle")), sites, List.of(),
                 Set.of(), 320, true, new Random(1));
         assertNotNull(choice);
@@ -114,7 +114,7 @@ class AutoPlanTest {
     @Test
     void testAKindNotYetPlacedGoesFirst() {
         List<Site> sites = new ArrayList<>(land("plains"));
-        sites.add(new Site(-240, 64, 240, "desert", "deep_dark"));
+        sites.add(new Site(-240, 64, 240, "desert", "deep_dark", false));
         List<Entry> villages = List.of(entry("village_plains", 72, false, "plains"),
                 entry("village_desert", 72, false, "desert"));
         for (int seed = 0; seed < 10; seed++) {
@@ -161,7 +161,7 @@ class AutoPlanTest {
         List<Site> sites = new ArrayList<>();
         for (int x = -304; x < 320; x += 32) {
             for (int z = -304; z < 320; z += 32) {
-                sites.add(new Site(x, 64, z, x < 0 ? "plains" : "desert", "deep_dark"));
+                sites.add(new Site(x, 64, z, x < 0 ? "plains" : "desert", "deep_dark", false));
             }
         }
         return sites;
@@ -220,7 +220,47 @@ class AutoPlanTest {
                 .filter(e -> e.env() == Environment.NORMAL).toList();
         for (String biome : List.of("plains", "desert", "forest", "taiga", "swamp", "jungle", "savanna", "badlands",
                 "snowy_plains", "ocean", "beach", "meadow", "mushroom_fields")) {
-            assertNotNull(AutoPlan.fill(biome, entries, land(biome), List.of(), Map.of(), 320, new Random(1)), biome);
+            // The sea is under water
+            List<Site> sites = land(biome).stream()
+                    .map(s -> new Site(s.x(), s.y(), s.z(), s.surface(), s.deep(), biome.equals("ocean"))).toList();
+            assertNotNull(AutoPlan.fill(biome, entries, sites, List.of(), Map.of(), 320, new Random(1)), biome);
         }
+    }
+
+    @Test
+    void testStructuresOfTheSeaOnlyGoWhereThereIsWater() {
+        Entry wreck = entry("shipwreck", 14, false, "ocean", "deep_ocean");
+        Entry beached = entry("shipwreck_beached", 14, false, "beach");
+        Entry city = new Entry("city", "city", Environment.NORMAL, Set.of("ocean"), 14, true, 0, false);
+        assertTrue(wreck.inWater());
+        // A beach is land, and what is under the ground is not in the water
+        org.junit.jupiter.api.Assertions.assertFalse(beached.inWater());
+        org.junit.jupiter.api.Assertions.assertFalse(city.inWater());
+        org.junit.jupiter.api.Assertions.assertFalse(entry("hut", 8, false).inWater());
+
+        // An ocean biome that was put over dry land: no wreck
+        List<Site> sites = land("ocean");
+        assertNull(AutoPlan.choose(List.of(wreck), sites, new ArrayList<>(), Set.of(), 320, true, new Random(1)));
+        assertNull(AutoPlan.fill("ocean", List.of(wreck), sites, new ArrayList<>(), Map.of(), 320, new Random(1)));
+        assertEquals(AutoPlan.Failure.NO_BIOME, AutoPlan.why(List.of(wreck), sites));
+        // One place of it is under water, and that is where the wreck goes
+        sites.add(new Site(200, 62, -200, "ocean", "deep_dark", true));
+        assertEquals(200, AutoPlan.choose(List.of(wreck), sites, new ArrayList<>(), Set.of(), 320, true, new Random(1))
+                .site().x());
+        assertEquals(200, AutoPlan.fill("ocean", List.of(wreck), sites, new ArrayList<>(), Map.of(), 320, new Random(1))
+                .site().x());
+        // Anything else is as before
+        assertEquals("shipwreck_beached", AutoPlan.choose(List.of(beached), land("beach"), new ArrayList<>(), Set.of(),
+                320, true, new Random(1)).entry().id());
+    }
+
+    @Test
+    void testTheStructuresOfTheSeaThatComeWithBoxed() {
+        for (String id : List.of("shipwreck", "monument", "ocean_ruin_cold", "ocean_ruin_warm", "ruined_portal_ocean")) {
+            assertTrue(SHIPPED.getEntries(SHIPPED.groupOf(id)).stream().filter(e -> e.id().equals(id))
+                    .allMatch(Entry::inWater), id);
+        }
+        assertTrue(SHIPPED.getEntries("shipwreck").stream().filter(e -> e.id().equals("shipwreck_beached"))
+                .noneMatch(Entry::inWater));
     }
 }
