@@ -243,6 +243,9 @@ public class Boxed extends GameModeAddon {
         if (newAreaListener != null) {
             newAreaListener.saveNow();
         }
+        if (hints != null) {
+            hints.shutdown();
+        }
         if (areas != null) {
             areas.removeTemplates().forEach(this::close);
         }

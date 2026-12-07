@@ -1,11 +1,13 @@
 package world.bentobox.boxed.commands;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.UUID;
 
 import org.bukkit.Bukkit;
 import org.bukkit.NamespacedKey;
 import org.bukkit.advancement.Advancement;
-import org.bukkit.scheduler.BukkitTask;
 
 import io.papermc.paper.advancement.AdvancementDisplay;
 import net.kyori.adventure.text.Component;
@@ -28,9 +30,9 @@ public class IslandHintCommand extends CompositeCommand {
 
     private static final String PREFIX = "boxed.hint.";
     /**
-     * How often a waiting player is shown how far the look at the land has got
+     * Which of the general hints each player is given next
      */
-    private static final long PROGRESS_TICKS = 10L;
+    private final Map<UUID, Integer> turn = new HashMap<>();
 
     /**
      * @param parent the player command
@@ -55,12 +57,13 @@ public class IslandHintCommand extends CompositeCommand {
             return false;
         }
         HintManager hints = addon.getHints();
-        // The first answer for an area takes a while, so the player sees how far it has got
-        BukkitTask progress = hints.isReady(island) ? null : showProgress(user, hints, island);
+        if (!hints.isReady(island)) {
+            // The land is still being looked at, which goes on by itself
+            hints.prepare(island);
+            general(user, hints.getProgress(island));
+            return true;
+        }
         hints.ask(island).thenAccept(answer -> {
-            if (progress != null) {
-                progress.cancel();
-            }
             if (user.isOnline()) {
                 tell(user, addon, island, answer);
             }
@@ -68,14 +71,17 @@ public class IslandHintCommand extends CompositeCommand {
         return true;
     }
 
-    private BukkitTask showProgress(User user, HintManager hints, Island island) {
-        user.sendMessage(PREFIX + "looking");
-        return Bukkit.getScheduler().runTaskTimer(getPlugin(), () -> {
-            if (user.isOnline()) {
-                user.getPlayer().sendActionBar(user.getTranslationAsComponent(PREFIX + "progress",
-                        TextVariables.NUMBER, String.valueOf(hints.getProgress(island))));
-            }
-        }, 0L, PROGRESS_TICKS);
+    /**
+     * Gives a hint that is good for any box, and says how far the look at the land has got.
+     */
+    private void general(User user, int percent) {
+        List<String> tips = user.getTranslation(PREFIX + "general").lines().filter(line -> !line.isBlank()).toList();
+        if (!tips.isEmpty()) {
+            int next = turn.merge(user.getUniqueId(), 1, Integer::sum);
+            user.sendRawMessage(tips.get(next % tips.size()));
+        }
+        user.getPlayer().sendActionBar(user.getTranslationAsComponent(PREFIX + "progress", TextVariables.NUMBER,
+                String.valueOf(percent)));
     }
 
     private void tell(User user, Boxed addon, Island island, Answer answer) {

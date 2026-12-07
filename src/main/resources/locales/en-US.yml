@@ -41,8 +41,19 @@ boxed:
     message: '&a Your box has reached size &e [number]&a. You unlocked &e [name]&a! Start a box there with &b /[label] create&a. You keep this box.'
   hint:
     description: ask what your box can do next
-    looking: '&7 Looking at your land. This takes a while the first time...'
-    progress: '&7 Looking at your land: &b [number]%'
+    # Given, one line at a time, while the land of a box is still being looked at
+    general: |-
+      &a Digging reveals things.
+      &a Try to plant a tree.
+      &a Down is the way to get ahead.
+      &a Every advancement makes your box bigger.
+      &a Wood first, then stone, then iron.
+      &a Replant every tree. Saplings are precious.
+      &a Open the advancements screen to see what is waiting for you.
+      &a Water and lava are worth keeping.
+      &a A bigger box has room for more animals and monsters.
+      &a What you need next is often just under your feet.
+    progress: '&7 Hints for your own land are being worked out: &b [number]%'
     try: '&a Try this next: &e [name]&a. &7 [description] &a It grows your box by &e [number]&a.'
     wait: '&e You have done your last hint. The next one is ready in &b [number]&e.'
     stuck: '&e Nothing is within reach of your box as it is. The nearest is &b [name]&e, which still needs: &7 [needs]'

@@ -1,11 +1,16 @@
 package world.bentobox.boxed.advancements;
 
+import java.io.File;
+import java.io.IOException;
+import java.util.Base64;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.BiFunction;
 import java.util.function.LongSupplier;
@@ -15,17 +20,22 @@ import org.bukkit.NamespacedKey;
 import org.bukkit.advancement.Advancement;
 import org.bukkit.World.Environment;
 
+import world.bentobox.bentobox.database.Database;
 import world.bentobox.bentobox.database.objects.Island;
 import world.bentobox.boxed.Boxed;
 import world.bentobox.boxed.areas.Area;
+import world.bentobox.boxed.areas.BoxStart;
 import world.bentobox.boxed.generators.template.Template;
 import world.bentobox.boxed.reach.AreaCheck;
+import world.bentobox.boxed.objects.LandRecord;
 import world.bentobox.boxed.reach.Hints;
+import world.bentobox.boxed.reach.LandSurvey;
 
 /**
  * Tells the players of a box what to do next: the easiest advancement their box has
- * everything for. The land of an area is looked at once, the first time someone in it asks,
- * off the main thread. A box is told the same thing until it has done it, and is then given
+ * everything for. The land of an area is looked at once, when a box is made in it or
+ * someone in it asks, off the main thread, and what was found is kept in the database for
+ * as long as the land stays the same. A box is told the same thing until it has done it, and is then given
  * something new only once the cooldown is over, so that asking is no way to play.
  *
  * @author tastybento
@@ -72,6 +82,13 @@ public class HintManager {
     private final Map<String, CompletableFuture<Hints>> lands = new HashMap<>();
     private final Map<String, Given> given = new HashMap<>();
     private final Map<String, AtomicInteger> looked = new HashMap<>();
+    private final ExecutorService worker = Executors.newSingleThreadExecutor(task -> {
+        Thread thread = new Thread(task, "Boxed land survey");
+        thread.setDaemon(true);
+        thread.setPriority(Thread.MIN_PRIORITY);
+        return thread;
+    });
+    private Database<LandRecord> store;
 
     /**
      * @param addon Boxed
@@ -169,23 +186,112 @@ public class HintManager {
         return result;
     }
 
+    /**
+     * Has the land of a box looked at, if that has not been done, so that the answer is
+     * there when a player asks. Call on the main thread.
+     * @param island a box
+     */
+    public void prepare(Island island) {
+        Area area = areaOf(island);
+        if (area != null) {
+            of(area);
+        }
+    }
+
+    /**
+     * Stops looking at land. Call when the addon is disabled.
+     */
+    public void shutdown() {
+        worker.shutdownNow();
+    }
+
     private CompletableFuture<Hints> look(Area area, Template normal) {
         // Everything is read on the main thread. Only the survey of the land runs off it.
+        boolean hasNether = addon.getAreas().getTemplate(area, Environment.NETHER) != null;
         AreaCheck check = new AreaCheck(addon, normal, addon.getAreas().getTemplate(area, Environment.NETHER),
                 area.structures(), area);
         Map<String, Integer> depths = new HashMap<>();
         check.scored().forEach(id -> depths.put(id, depth(id)));
         AtomicInteger percent = new AtomicInteger();
         looked.put(area.id(), percent);
+        File normalFile = addon.getTemplateFile(area, Environment.NORMAL);
+        File netherFile = hasNether ? addon.getTemplateFile(area, Environment.NETHER) : null;
+        BoxStart start = addon.getAreas().getStart(area.id());
+        String stamp = stamp(normalFile) + ";" + (netherFile == null ? "" : stamp(netherFile)) + ";"
+                + normal.getSize() + ";" + (start == null ? "" : start.dx() + "," + start.dz());
+        byte[] kept = kept(area.id(), stamp);
         CompletableFuture<Hints> future = new CompletableFuture<>();
-        Bukkit.getScheduler().runTaskAsynchronously(addon.getPlugin(), () -> {
+        // One area at a time, on a thread that gives way to everything else
+        worker.execute(() -> {
             try {
-                future.complete(check.hints(depths, percent::set));
-            } catch (RuntimeException e) {
+                LandSurvey land = unpack(kept);
+                if (land == null) {
+                    land = survey(check, normalFile, netherFile, percent);
+                    byte[] packed = land.toBytes();
+                    Bukkit.getScheduler().runTask(addon.getPlugin(), () -> keep(area.id(), stamp, packed));
+                }
+                future.complete(check.hints(depths, land));
+            } catch (IOException | RuntimeException e) {
                 future.completeExceptionally(e);
             }
         });
         return future;
+    }
+
+    /**
+     * The land is the same for as long as its files are.
+     */
+    private static String stamp(File file) {
+        return file.length() + "@" + file.lastModified();
+    }
+
+    /**
+     * Reads the land through files of its own. The game's own would lose the chunks it
+     * keeps ready for making boxes.
+     */
+    private LandSurvey survey(AreaCheck check, File normalFile, File netherFile, AtomicInteger percent)
+            throws IOException {
+        try (Template normal = addon.readTemplate(normalFile);
+                Template nether = netherFile == null ? null : addon.readTemplate(netherFile)) {
+            return check.survey(normal, nether, percent::set);
+        }
+    }
+
+    private static LandSurvey unpack(byte[] kept) {
+        try {
+            return kept == null ? null : LandSurvey.fromBytes(kept);
+        } catch (IOException _) {
+            // It is looked at again
+            return null;
+        }
+    }
+
+    private Database<LandRecord> store() {
+        if (store == null) {
+            store = new Database<>(addon, LandRecord.class);
+        }
+        return store;
+    }
+
+    /**
+     * @return the land of an area as it was kept, or null if it was not or is another land now
+     */
+    private byte[] kept(String id, String stamp) {
+        try {
+            LandRecord rec = store().objectExists(id) ? store().loadObject(id) : null;
+            return rec == null || !stamp.equals(rec.getStamp()) ? null : Base64.getDecoder().decode(rec.getLand());
+        } catch (RuntimeException e) {
+            addon.logWarning("Could not read what was kept of the land of area " + id + ": " + e);
+            return null;
+        }
+    }
+
+    private void keep(String id, String stamp, byte[] packed) {
+        LandRecord rec = new LandRecord(id);
+        rec.setStamp(stamp);
+        rec.setLand(Base64.getEncoder().encodeToString(packed));
+        store().saveObjectAsync(rec);
+        addon.log("Looked at the land of area " + id + " for hints (" + (packed.length + 1023) / 1024 + " KB kept).");
     }
 
     /**

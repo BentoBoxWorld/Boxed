@@ -139,15 +139,32 @@ public class AreaCheck {
         return survey;
     }
 
-    private LandSurvey land(IntConsumer progress) {
+    /**
+     * Looks at the land alone: the blocks, biomes and mobs of the templates. This is what
+     * takes the time, and it is the same for as long as the land is. Can be called from any
+     * thread.
+     * @param normalLand the overworld land
+     * @param netherLand the Nether land, or null if there is none
+     * @param progress told the percentage of the land looked at as it goes up
+     * @return what the land holds
+     */
+    public LandSurvey survey(Template normalLand, @Nullable Template netherLand, IntConsumer progress) {
         LandSurvey survey = newSurvey();
-        // Reading the templates is what takes the time. Each dimension is half of it.
-        if (nether == null) {
-            survey.addTemplate(normal, false, progress);
+        // Each dimension is half of the work
+        if (netherLand == null) {
+            survey.addTemplate(normalLand, false, progress);
         } else {
-            survey.addTemplate(normal, false, percent -> progress.accept(percent / 2));
-            survey.addTemplate(nether, true, percent -> progress.accept(50 + percent / 2));
+            survey.addTemplate(normalLand, false, percent -> progress.accept(percent / 2));
+            survey.addTemplate(netherLand, true, percent -> progress.accept(50 + percent / 2));
         }
+        return survey;
+    }
+
+    /**
+     * Adds what a box has besides its land: the starter blueprint, the structures and
+     * what the requirements say comes with those.
+     */
+    private LandSurvey complete(LandSurvey survey) {
         starter.addTo(survey);
         survey.addStructures(structures.getConfigurationSection("normal"), false);
         survey.addStructures(structures.getConfigurationSection("nether"), true);
@@ -161,11 +178,11 @@ public class AreaCheck {
      * Looks at the land once, to answer later what a box of it can earn at any size. Can be
      * called from any thread.
      * @param depths how many steps each advancement is from the start of its tab
-     * @param progress told the percentage of the land looked at as it goes up
+     * @param land what {@link #survey} found. It is added to.
      * @return what knows the next thing to do
      */
-    public Hints hints(Map<String, Integer> depths, IntConsumer progress) {
-        return new Hints(land(progress), requirements, scores(), depths);
+    public Hints hints(Map<String, Integer> depths, LandSurvey land) {
+        return new Hints(complete(land), requirements, scores(), depths);
     }
 
     /**
@@ -180,7 +197,7 @@ public class AreaCheck {
      * @return what was found
      */
     public Outcome run() {
-        LandSurvey survey = land(percent -> { });
+        LandSurvey survey = complete(survey(normal, nether, percent -> { }));
         Map<String, Integer> growth = scores();
         GrowthSimulator.Result result = new GrowthSimulator(survey, requirements, growth, startSize).run();
         return new Outcome(survey, result, ReachReport.summary(result), starter, fromBounty(),

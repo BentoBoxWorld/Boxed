@@ -103,38 +103,33 @@ class HintCommandsTest extends CommonTestSetup {
     @Test
     void testAHintNamesTheAdvancement() {
         answer(Kind.HINT, List.of(), 0);
+        when(hints.isReady(island)).thenReturn(true);
         mockedBukkit.when(() -> org.bukkit.Bukkit.getAdvancement(any())).thenReturn(null);
         assertTrue(new IslandHintCommand(parent).execute(user, "hint", List.of()));
-        // The land had not been looked at, so the player is told that it takes a moment
-        verify(user).sendMessage(PREFIX + "looking");
         // With nothing to show for the advancement, its name is made readable
         assertEquals(PREFIX + "try Get Log ", told());
         verify(user).getTranslationAsComponent(PREFIX + "try", "[number]", "3");
     }
 
     @Test
-    void testAPlayerWhoWaitsSeesHowFarTheLookHasGot() {
-        CompletableFuture<Answer> later = new CompletableFuture<>();
-        when(hints.ask(island)).thenReturn(later);
+    void testAGeneralHintIsGivenWhileTheLandIsLookedAt() {
         when(hints.getProgress(island)).thenReturn(40);
-        org.bukkit.scheduler.BukkitTask task = mock(org.bukkit.scheduler.BukkitTask.class);
-        when(sch.runTaskTimer(any(), any(Runnable.class), org.mockito.ArgumentMatchers.anyLong(),
-                org.mockito.ArgumentMatchers.anyLong())).thenReturn(task);
-        when(user.isOnline()).thenReturn(true);
-        when(user.getPlayer()).thenReturn(mockPlayer);
-        mockedBukkit.when(() -> org.bukkit.Bukkit.getAdvancement(any())).thenReturn(null);
-        assertTrue(new IslandHintCommand(parent).execute(user, "hint", List.of()));
-        org.mockito.ArgumentCaptor<Runnable> shown = org.mockito.ArgumentCaptor.forClass(Runnable.class);
-        verify(sch).runTaskTimer(any(), shown.capture(), org.mockito.ArgumentMatchers.anyLong(),
-                org.mockito.ArgumentMatchers.anyLong());
-        shown.getValue().run();
-        verify(user).getTranslationAsComponent(PREFIX + "progress", "[number]", "40");
-        verify(mockPlayer).sendActionBar(any(Component.class));
-        verify(task, never()).cancel();
-        // It stops when the answer comes
-        later.complete(new Answer(Kind.DONE, "", List.of(), 0));
-        verify(task).cancel();
-        verify(user).sendMessage(PREFIX + "done");
+        when(user.getUniqueId()).thenReturn(java.util.UUID.randomUUID());
+        when(user.getTranslation(PREFIX + "general")).thenReturn("Dig down.\n\nPlant a tree.\n");
+        IslandHintCommand cmd = new IslandHintCommand(parent);
+        assertTrue(cmd.execute(user, "hint", List.of()));
+        assertTrue(cmd.execute(user, "hint", List.of()));
+        assertTrue(cmd.execute(user, "hint", List.of()));
+        // The hints take turns
+        org.mockito.InOrder order = org.mockito.Mockito.inOrder(user);
+        order.verify(user).sendRawMessage("Plant a tree.");
+        order.verify(user).sendRawMessage("Dig down.");
+        order.verify(user).sendRawMessage("Plant a tree.");
+        // The land is looked at meanwhile, and the player sees how far that has got
+        verify(hints, org.mockito.Mockito.times(3)).prepare(island);
+        verify(hints, never()).ask(island);
+        verify(user, org.mockito.Mockito.times(3)).getTranslationAsComponent(PREFIX + "progress", "[number]", "40");
+        verify(mockPlayer, org.mockito.Mockito.times(3)).sendActionBar(any(Component.class));
     }
 
     @Test
@@ -150,7 +145,6 @@ class HintCommandsTest extends CommonTestSetup {
         mockedBukkit.when(() -> org.bukkit.Bukkit.getAdvancement(any())).thenReturn(adv);
         assertTrue(new IslandHintCommand(parent).execute(user, "hint", List.of()));
         assertEquals(PREFIX + "try Getting Wood Punch a tree", told());
-        verify(user, never()).sendMessage(PREFIX + "looking");
     }
 
     @Test
