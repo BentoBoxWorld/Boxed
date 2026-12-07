@@ -131,6 +131,11 @@ class HintCommandsTest extends CommonTestSetup {
         verify(hints, never()).ask(island);
         verify(user, times(3)).getTranslationAsComponent(PREFIX + "progress", "[number]", "40");
         verify(mockPlayer, times(3)).sendActionBar(any(Component.class));
+        // The line is sent again for a few seconds so that it stays
+        org.mockito.ArgumentCaptor<Runnable> again = org.mockito.ArgumentCaptor.forClass(Runnable.class);
+        verify(sch, times(9)).runTaskLater(any(), again.capture(), org.mockito.ArgumentMatchers.anyLong());
+        again.getValue().run();
+        verify(mockPlayer, times(4)).sendActionBar(any(Component.class));
     }
 
     @Test

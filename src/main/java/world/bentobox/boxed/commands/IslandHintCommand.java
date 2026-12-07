@@ -30,6 +30,11 @@ public class IslandHintCommand extends CompositeCommand {
 
     private static final String PREFIX = "boxed.hint.";
     /**
+     * The progress line is sent again this often, and this many more times
+     */
+    private static final long PROGRESS_TICKS = 20L;
+    private static final int PROGRESS_REPEATS = 3;
+    /**
      * Which of the general hints each player is given next
      */
     private final Map<UUID, Integer> turn = new HashMap<>();
@@ -60,7 +65,12 @@ public class IslandHintCommand extends CompositeCommand {
         if (!hints.isReady(island)) {
             // The land is still being looked at, which goes on by itself
             hints.prepare(island);
-            general(user, hints.getProgress(island));
+            general(user);
+            // The game shows a line above the hotbar for about three seconds, so it is sent again to stay
+            showProgress(user, hints, island);
+            for (long delay = PROGRESS_TICKS; delay <= PROGRESS_TICKS * PROGRESS_REPEATS; delay += PROGRESS_TICKS) {
+                Bukkit.getScheduler().runTaskLater(getPlugin(), () -> showProgress(user, hints, island), delay);
+            }
             return true;
         }
         hints.ask(island).thenAccept(answer -> {
@@ -72,16 +82,24 @@ public class IslandHintCommand extends CompositeCommand {
     }
 
     /**
-     * Gives a hint that is good for any box, and says how far the look at the land has got.
+     * Gives a hint that is good for any box.
      */
-    private void general(User user, int percent) {
+    private void general(User user) {
         List<String> tips = user.getTranslation(PREFIX + "general").lines().filter(line -> !line.isBlank()).toList();
         if (!tips.isEmpty()) {
             int next = turn.merge(user.getUniqueId(), 1, Integer::sum);
             user.sendRawMessage(tips.get(next % tips.size()));
         }
-        user.getPlayer().sendActionBar(user.getTranslationAsComponent(PREFIX + "progress", TextVariables.NUMBER,
-                String.valueOf(percent)));
+    }
+
+    /**
+     * Says above the hotbar how far the look at the land has got.
+     */
+    private void showProgress(User user, HintManager hints, Island island) {
+        if (user.isOnline()) {
+            user.getPlayer().sendActionBar(user.getTranslationAsComponent(PREFIX + "progress", TextVariables.NUMBER,
+                    String.valueOf(hints.getProgress(island))));
+        }
     }
 
     private void tell(User user, Boxed addon, Island island, Answer answer) {
