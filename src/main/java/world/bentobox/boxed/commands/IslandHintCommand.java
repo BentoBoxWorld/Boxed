@@ -5,6 +5,7 @@ import java.util.List;
 import org.bukkit.Bukkit;
 import org.bukkit.NamespacedKey;
 import org.bukkit.advancement.Advancement;
+import org.bukkit.scheduler.BukkitTask;
 
 import io.papermc.paper.advancement.AdvancementDisplay;
 import net.kyori.adventure.text.Component;
@@ -26,6 +27,10 @@ import world.bentobox.boxed.advancements.HintManager.Answer;
 public class IslandHintCommand extends CompositeCommand {
 
     private static final String PREFIX = "boxed.hint.";
+    /**
+     * How often a waiting player is shown how far the look at the land has got
+     */
+    private static final long PROGRESS_TICKS = 10L;
 
     /**
      * @param parent the player command
@@ -50,16 +55,27 @@ public class IslandHintCommand extends CompositeCommand {
             return false;
         }
         HintManager hints = addon.getHints();
-        if (!hints.isReady(island)) {
-            // The first answer for an area takes a few seconds
-            user.sendMessage(PREFIX + "looking");
-        }
+        // The first answer for an area takes a while, so the player sees how far it has got
+        BukkitTask progress = hints.isReady(island) ? null : showProgress(user, hints, island);
         hints.ask(island).thenAccept(answer -> {
+            if (progress != null) {
+                progress.cancel();
+            }
             if (user.isOnline()) {
                 tell(user, addon, island, answer);
             }
         });
         return true;
+    }
+
+    private BukkitTask showProgress(User user, HintManager hints, Island island) {
+        user.sendMessage(PREFIX + "looking");
+        return Bukkit.getScheduler().runTaskTimer(getPlugin(), () -> {
+            if (user.isOnline()) {
+                user.getPlayer().sendActionBar(user.getTranslationAsComponent(PREFIX + "progress",
+                        TextVariables.NUMBER, String.valueOf(hints.getProgress(island))));
+            }
+        }, 0L, PROGRESS_TICKS);
     }
 
     private void tell(User user, Boxed addon, Island island, Answer answer) {

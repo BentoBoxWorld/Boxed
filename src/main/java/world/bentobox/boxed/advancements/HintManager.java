@@ -6,6 +6,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.BiFunction;
 import java.util.function.LongSupplier;
 
@@ -70,6 +71,7 @@ public class HintManager {
     private final BiFunction<Area, Template, CompletableFuture<Hints>> looker;
     private final Map<String, CompletableFuture<Hints>> lands = new HashMap<>();
     private final Map<String, Given> given = new HashMap<>();
+    private final Map<String, AtomicInteger> looked = new HashMap<>();
 
     /**
      * @param addon Boxed
@@ -104,6 +106,20 @@ public class HintManager {
      */
     public void clear() {
         lands.clear();
+        looked.clear();
+    }
+
+    /**
+     * @param island a box
+     * @return how much of the land of the box has been looked at, as a percentage
+     */
+    public int getProgress(Island island) {
+        if (isReady(island)) {
+            return 100;
+        }
+        Area area = areaOf(island);
+        AtomicInteger percent = area == null ? null : looked.get(area.id());
+        return percent == null ? 0 : percent.get();
     }
 
     /**
@@ -159,10 +175,12 @@ public class HintManager {
                 area.structures(), area);
         Map<String, Integer> depths = new HashMap<>();
         check.scored().forEach(id -> depths.put(id, depth(id)));
+        AtomicInteger percent = new AtomicInteger();
+        looked.put(area.id(), percent);
         CompletableFuture<Hints> future = new CompletableFuture<>();
         Bukkit.getScheduler().runTaskAsynchronously(addon.getPlugin(), () -> {
             try {
-                future.complete(check.hints(depths));
+                future.complete(check.hints(depths, percent::set));
             } catch (RuntimeException e) {
                 future.completeExceptionally(e);
             }

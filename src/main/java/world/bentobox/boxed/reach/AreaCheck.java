@@ -5,6 +5,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.IntConsumer;
 
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -138,11 +139,14 @@ public class AreaCheck {
         return survey;
     }
 
-    private LandSurvey land() {
+    private LandSurvey land(IntConsumer progress) {
         LandSurvey survey = newSurvey();
-        survey.addTemplate(normal, false);
-        if (nether != null) {
-            survey.addTemplate(nether, true);
+        // Reading the templates is what takes the time. Each dimension is half of it.
+        if (nether == null) {
+            survey.addTemplate(normal, false, progress);
+        } else {
+            survey.addTemplate(normal, false, percent -> progress.accept(percent / 2));
+            survey.addTemplate(nether, true, percent -> progress.accept(50 + percent / 2));
         }
         starter.addTo(survey);
         survey.addStructures(structures.getConfigurationSection("normal"), false);
@@ -157,10 +161,11 @@ public class AreaCheck {
      * Looks at the land once, to answer later what a box of it can earn at any size. Can be
      * called from any thread.
      * @param depths how many steps each advancement is from the start of its tab
+     * @param progress told the percentage of the land looked at as it goes up
      * @return what knows the next thing to do
      */
-    public Hints hints(Map<String, Integer> depths) {
-        return new Hints(land(), requirements, scores(), depths);
+    public Hints hints(Map<String, Integer> depths, IntConsumer progress) {
+        return new Hints(land(progress), requirements, scores(), depths);
     }
 
     /**
@@ -175,7 +180,7 @@ public class AreaCheck {
      * @return what was found
      */
     public Outcome run() {
-        LandSurvey survey = land();
+        LandSurvey survey = land(percent -> { });
         Map<String, Integer> growth = scores();
         GrowthSimulator.Result result = new GrowthSimulator(survey, requirements, growth, startSize).run();
         return new Outcome(survey, result, ReachReport.summary(result), starter, fromBounty(),

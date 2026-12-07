@@ -6,6 +6,7 @@ import java.util.IdentityHashMap;
 import java.util.Locale;
 import java.util.List;
 import java.util.Map;
+import java.util.function.IntConsumer;
 import java.util.regex.Pattern;
 
 import org.bukkit.block.Biome;
@@ -203,6 +204,16 @@ public class LandSurvey {
      * @param nether true if the template is the nether
      */
     public void addTemplate(Template template, boolean nether) {
+        addTemplate(template, nether, percent -> { });
+    }
+
+    /**
+     * Records the blocks, biomes and mobs of a template.
+     * @param template the land of an area in one dimension
+     * @param nether true if the template is the nether
+     * @param progress told the percentage done as it goes up
+     */
+    public void addTemplate(Template template, boolean nether, IntConsumer progress) {
         // Block data and biome objects are shared within a template, so they can be looked up by identity
         Map<BlockData, int[]> blockCounters = new IdentityHashMap<>();
         Map<Biome, int[]> biomeCounters = new IdentityHashMap<>();
@@ -217,6 +228,7 @@ public class LandSurvey {
                     addSpawners(chunk, chunkX << 4, chunkZ << 4, nether);
                 }
             }
+            progress.accept((chunkX + chunks + 1) * 100 / (chunks * 2));
         }
     }
 

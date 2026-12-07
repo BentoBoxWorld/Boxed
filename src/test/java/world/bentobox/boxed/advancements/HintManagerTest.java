@@ -123,8 +123,10 @@ class HintManagerTest extends CommonTestSetup {
     @Test
     void testTheSameHintIsGivenUntilItIsDone() {
         assertFalse(manager.isReady(island));
+        assertEquals(0, manager.getProgress(island));
         assertEquals(new Answer(Kind.HINT, LOG, List.of(), 0), ask());
         assertTrue(manager.isReady(island));
+        assertEquals(100, manager.getProgress(island));
         now.addAndGet(5_000L);
         assertEquals(LOG, ask().advancement());
         // The land is only looked at once

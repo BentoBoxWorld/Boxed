@@ -41,7 +41,8 @@ boxed:
     message: '&a Your box has reached size &e [number]&a. You unlocked &e [name]&a! Start a box there with &b /[label] create&a. You keep this box.'
   hint:
     description: ask what your box can do next
-    looking: '&7 Looking at your land...'
+    looking: '&7 Looking at your land. This takes a while the first time...'
+    progress: '&7 Looking at your land: &b [number]%'
     try: '&a Try this next: &e [name]&a. &7 [description] &a It grows your box by &e [number]&a.'
     wait: '&e You have done your last hint. The next one is ready in &b [number]&e.'
     stuck: '&e Nothing is within reach of your box as it is. The nearest is &b [name]&e, which still needs: &7 [needs]'

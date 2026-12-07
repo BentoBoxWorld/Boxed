@@ -113,6 +113,31 @@ class HintCommandsTest extends CommonTestSetup {
     }
 
     @Test
+    void testAPlayerWhoWaitsSeesHowFarTheLookHasGot() {
+        CompletableFuture<Answer> later = new CompletableFuture<>();
+        when(hints.ask(island)).thenReturn(later);
+        when(hints.getProgress(island)).thenReturn(40);
+        org.bukkit.scheduler.BukkitTask task = mock(org.bukkit.scheduler.BukkitTask.class);
+        when(sch.runTaskTimer(any(), any(Runnable.class), org.mockito.ArgumentMatchers.anyLong(),
+                org.mockito.ArgumentMatchers.anyLong())).thenReturn(task);
+        when(user.isOnline()).thenReturn(true);
+        when(user.getPlayer()).thenReturn(mockPlayer);
+        mockedBukkit.when(() -> org.bukkit.Bukkit.getAdvancement(any())).thenReturn(null);
+        assertTrue(new IslandHintCommand(parent).execute(user, "hint", List.of()));
+        org.mockito.ArgumentCaptor<Runnable> shown = org.mockito.ArgumentCaptor.forClass(Runnable.class);
+        verify(sch).runTaskTimer(any(), shown.capture(), org.mockito.ArgumentMatchers.anyLong(),
+                org.mockito.ArgumentMatchers.anyLong());
+        shown.getValue().run();
+        verify(user).getTranslationAsComponent(PREFIX + "progress", "[number]", "40");
+        verify(mockPlayer).sendActionBar(any(Component.class));
+        verify(task, never()).cancel();
+        // It stops when the answer comes
+        later.complete(new Answer(Kind.DONE, "", List.of(), 0));
+        verify(task).cancel();
+        verify(user).sendMessage(PREFIX + "done");
+    }
+
+    @Test
     void testTheTitleAndDescriptionOfTheAdvancementAreUsed() {
         answer(Kind.HINT, List.of(), 0);
         when(hints.isReady(island)).thenReturn(true);
