@@ -8,6 +8,7 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.atLeastOnce;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -126,10 +127,10 @@ class HintCommandsTest extends CommonTestSetup {
         order.verify(user).sendRawMessage("Dig down.");
         order.verify(user).sendRawMessage("Plant a tree.");
         // The land is looked at meanwhile, and the player sees how far that has got
-        verify(hints, org.mockito.Mockito.times(3)).prepare(island);
+        verify(hints, times(3)).prepare(island);
         verify(hints, never()).ask(island);
-        verify(user, org.mockito.Mockito.times(3)).getTranslationAsComponent(PREFIX + "progress", "[number]", "40");
-        verify(mockPlayer, org.mockito.Mockito.times(3)).sendActionBar(any(Component.class));
+        verify(user, times(3)).getTranslationAsComponent(PREFIX + "progress", "[number]", "40");
+        verify(mockPlayer, times(3)).sendActionBar(any(Component.class));
     }
 
     @Test

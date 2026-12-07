@@ -75,6 +75,7 @@ public class HintManager {
      * No tab is deeper than this. Guards against a tab that leads back to itself.
      */
     private static final int DEEPEST = 64;
+    private static final byte[] NOTHING = new byte[0];
 
     private final Boxed addon;
     private final LongSupplier clock;
@@ -259,7 +260,7 @@ public class HintManager {
 
     private static LandSurvey unpack(byte[] kept) {
         try {
-            return kept == null ? null : LandSurvey.fromBytes(kept);
+            return kept.length == 0 ? null : LandSurvey.fromBytes(kept);
         } catch (IOException _) {
             // It is looked at again
             return null;
@@ -274,15 +275,15 @@ public class HintManager {
     }
 
     /**
-     * @return the land of an area as it was kept, or null if it was not or is another land now
+     * @return the land of an area as it was kept, or nothing if it was not or is another land now
      */
     private byte[] kept(String id, String stamp) {
         try {
             LandRecord rec = store().objectExists(id) ? store().loadObject(id) : null;
-            return rec == null || !stamp.equals(rec.getStamp()) ? null : Base64.getDecoder().decode(rec.getLand());
+            return rec == null || !stamp.equals(rec.getStamp()) ? NOTHING : Base64.getDecoder().decode(rec.getLand());
         } catch (RuntimeException e) {
             addon.logWarning("Could not read what was kept of the land of area " + id + ": " + e);
-            return null;
+            return NOTHING;
         }
     }
 
