@@ -5,6 +5,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.IntConsumer;
 
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -139,21 +140,64 @@ public class AreaCheck {
     }
 
     /**
-     * Runs the check. Can be called from any thread.
-     * @return what was found
+     * Looks at the land alone: the blocks, biomes and mobs of the templates. This is what
+     * takes the time, and it is the same for as long as the land is. Can be called from any
+     * thread.
+     * @param normalLand the overworld land
+     * @param netherLand the Nether land, or null if there is none
+     * @param progress told the percentage of the land looked at as it goes up
+     * @return what the land holds
      */
-    public Outcome run() {
+    public LandSurvey survey(Template normalLand, @Nullable Template netherLand, IntConsumer progress) {
         LandSurvey survey = newSurvey();
-        survey.addTemplate(normal, false);
-        if (nether != null) {
-            survey.addTemplate(nether, true);
+        // Each dimension is half of the work
+        if (netherLand == null) {
+            survey.addTemplate(normalLand, false, progress);
+        } else {
+            survey.addTemplate(normalLand, false, percent -> progress.accept(percent / 2));
+            survey.addTemplate(netherLand, true, percent -> progress.accept(50 + percent / 2));
         }
+        return survey;
+    }
+
+    /**
+     * Adds what a box has besides its land: the starter blueprint, the structures and
+     * what the requirements say comes with those.
+     */
+    private LandSurvey complete(LandSurvey survey) {
         starter.addTo(survey);
         survey.addStructures(structures.getConfigurationSection("normal"), false);
         survey.addStructures(structures.getConfigurationSection("nether"), true);
         survey.addWholeStructures(structures.getStringList("whole.normal"), false);
         survey.addWholeStructures(structures.getStringList("whole.nether"), true);
         requirements.applyTo(survey);
+        return survey;
+    }
+
+    /**
+     * Looks at the land once, to answer later what a box of it can earn at any size. Can be
+     * called from any thread.
+     * @param depths how many steps each advancement is from the start of its tab
+     * @param land what {@link #survey} found. It is added to.
+     * @return what knows the next thing to do
+     */
+    public Hints hints(Map<String, Integer> depths, LandSurvey land) {
+        return new Hints(complete(land), requirements, scores(), depths);
+    }
+
+    /**
+     * @return the advancements that grow a box of this land
+     */
+    public Set<String> scored() {
+        return scores.keySet();
+    }
+
+    /**
+     * Runs the check. Can be called from any thread.
+     * @return what was found
+     */
+    public Outcome run() {
+        LandSurvey survey = complete(survey(normal, nether, percent -> { }));
         Map<String, Integer> growth = scores();
         GrowthSimulator.Result result = new GrowthSimulator(survey, requirements, growth, startSize).run();
         return new Outcome(survey, result, ReachReport.summary(result), starter, fromBounty(),

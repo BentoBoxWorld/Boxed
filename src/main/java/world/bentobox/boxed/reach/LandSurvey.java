@@ -1,12 +1,21 @@
 package world.bentobox.boxed.reach;
 
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.DataInputStream;
+import java.io.DataOutputStream;
+import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.IdentityHashMap;
 import java.util.Locale;
 import java.util.List;
 import java.util.Map;
+import java.util.function.IntConsumer;
 import java.util.regex.Pattern;
+import java.util.zip.GZIPInputStream;
+import java.util.zip.GZIPOutputStream;
 
 import org.bukkit.block.Biome;
 import org.bukkit.block.data.BlockData;
@@ -30,6 +39,11 @@ import world.bentobox.boxed.generators.template.TemplateChunk;
 public class LandSurvey {
 
     private static final String WHOLE = "whole";
+    private static final int FORMAT = 1;
+    /**
+     * No land is wider than this. Guards against a damaged survey.
+     */
+    private static final int LARGEST = 60000;
 
     /**
      * The kinds of thing a survey records. The nether has its own kinds because a resource
@@ -186,6 +200,84 @@ public class LandSurvey {
         return result;
     }
 
+    /**
+     * Packs the survey, so that it can be kept.
+     * @return the survey as bytes
+     */
+    public byte[] toBytes() {
+        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+        try (DataOutputStream out = new DataOutputStream(new GZIPOutputStream(bytes))) {
+            out.writeInt(FORMAT);
+            out.writeInt(radius);
+            out.writeInt(startX);
+            out.writeInt(startZ);
+            out.writeInt(counts.size());
+            for (Map.Entry<Kind, Map<String, int[]>> kind : counts.entrySet()) {
+                out.writeUTF(kind.getKey().name());
+                out.writeInt(kind.getValue().size());
+                for (Map.Entry<String, int[]> en : kind.getValue().entrySet()) {
+                    out.writeUTF(en.getKey());
+                    write(out, en.getValue());
+                }
+            }
+        } catch (IOException e) {
+            // Nothing is written to but memory
+            throw new UncheckedIOException(e);
+        }
+        return bytes.toByteArray();
+    }
+
+    /**
+     * Most sizes have none of a thing, so only the ones that do are written.
+     */
+    private static void write(DataOutputStream out, int[] counter) throws IOException {
+        int filled = 0;
+        for (int count : counter) {
+            if (count != 0) {
+                filled++;
+            }
+        }
+        out.writeInt(filled);
+        for (int size = 0; size < counter.length; size++) {
+            if (counter[size] != 0) {
+                out.writeShort(size);
+                out.writeInt(counter[size]);
+            }
+        }
+    }
+
+    /**
+     * Unpacks a survey.
+     * @param bytes what {@link #toBytes()} gave
+     * @return the survey
+     * @throws IOException if the bytes are not a survey
+     */
+    public static LandSurvey fromBytes(byte[] bytes) throws IOException {
+        try (DataInputStream in = new DataInputStream(new GZIPInputStream(new ByteArrayInputStream(bytes)))) {
+            if (in.readInt() != FORMAT) {
+                throw new IOException("Not a land survey of this version");
+            }
+            int radius = in.readInt();
+            if (radius < 0 || radius > LARGEST) {
+                throw new IOException("The land survey is damaged");
+            }
+            LandSurvey survey = new LandSurvey(radius);
+            survey.setStart(in.readInt(), in.readInt());
+            for (int kinds = in.readInt(); kinds > 0; kinds--) {
+                Kind kind = Kind.valueOf(in.readUTF());
+                for (int names = in.readInt(); names > 0; names--) {
+                    int[] counter = survey.counter(kind, in.readUTF());
+                    for (int filled = in.readInt(); filled > 0; filled--) {
+                        counter[in.readUnsignedShort()] = in.readInt();
+                    }
+                }
+            }
+            return survey;
+        } catch (IllegalArgumentException | ArrayIndexOutOfBoundsException e) {
+            throw new IOException("The land survey is damaged", e);
+        }
+    }
+
     static Pattern pattern(String names) {
         StringBuilder sb = new StringBuilder();
         for (String name : names.toLowerCase(Locale.ENGLISH).split("\\|")) {
@@ -203,6 +295,16 @@ public class LandSurvey {
      * @param nether true if the template is the nether
      */
     public void addTemplate(Template template, boolean nether) {
+        addTemplate(template, nether, percent -> { });
+    }
+
+    /**
+     * Records the blocks, biomes and mobs of a template.
+     * @param template the land of an area in one dimension
+     * @param nether true if the template is the nether
+     * @param progress told the percentage done as it goes up
+     */
+    public void addTemplate(Template template, boolean nether, IntConsumer progress) {
         // Block data and biome objects are shared within a template, so they can be looked up by identity
         Map<BlockData, int[]> blockCounters = new IdentityHashMap<>();
         Map<Biome, int[]> biomeCounters = new IdentityHashMap<>();
@@ -217,6 +319,7 @@ public class LandSurvey {
                     addSpawners(chunk, chunkX << 4, chunkZ << 4, nether);
                 }
             }
+            progress.accept((chunkX + chunks + 1) * 100 / (chunks * 2));
         }
     }
 

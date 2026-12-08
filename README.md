@@ -219,6 +219,20 @@ What each advancement needs is set in `requirements.yml`, which is written to th
 
 An advancement that scores points but can never be earned is worth either removing from `advancements.yml` or making possible, for example by placing a structure with `/boxadmin place`.
 
+### Hints
+
+A player who does not know what to do next can run `/box hint`. They are told the easiest advancement their box has everything for, with its description and how much it grows the box. Easiest means the one that grows the box least (the scores in `advancements.yml` are your measure of what an advancement is worth), and of those the one nearest the start of its tab on the advancements screen; the game's own story tab comes first among equals. Only advancements that the land in the box can really give are named, worked out the same way as the area check.
+
+A box is told the same thing until it has done it. Then it has to wait before it is told something new: `hint-cooldown` in `config.yml`, in seconds (300 by default, 0 for no wait). The wait is per box, so a team shares it.
+
+The hints come from a survey of the area's whole land, which takes about half a minute. It is made once, in the background, shortly after the first box of the area is made (or when someone first asks), and kept in the database for as long as the land stays the same. Only one area is surveyed at a time. A player who asks before it is ready is given a general hint instead ("Digging reveals things."), and sees above the hotbar how far the survey has got. The general hints are the lines of `boxed.hint.general` in the locale file, so you can change them or add your own.
+
+If nothing is within reach, the player is told so, with the advancement that comes within reach at the smallest box size and what it still lacks. If the land has nothing more to give, they are told that.
+
+`/boxadmin areas hints <area>` lists the hints a new box of an area would be given if its players did each one and asked again, and where they run out. It is the path players are led along, so it shows where a box gets stuck.
+
+The permission is `boxed.island.hint`, which players have by default.
+
 ### Finding a good place to start
 
 **The easy way is [the area workshop](#the-area-workshop)**, which searches by itself and lets you go and look at each place. The command described here does the same search from the console and only writes a report.

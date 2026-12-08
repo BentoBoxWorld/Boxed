@@ -39,6 +39,26 @@ boxed:
     title: '&6 Congratulations!'
     subtitle: '&a You unlocked [name]'
     message: '&a Your box has reached size &e [number]&a. You unlocked &e [name]&a! Start a box there with &b /[label] create&a. You keep this box.'
+  hint:
+    description: ask what your box can do next
+    # Given, one line at a time, while the land of a box is still being looked at
+    general: |-
+      &a Digging reveals things.
+      &a Try to plant a tree.
+      &a Down is the way to get ahead.
+      &a Every advancement makes your box bigger.
+      &a Wood first, then stone, then iron.
+      &a Replant every tree. Saplings are precious.
+      &a Open the advancements screen to see what is waiting for you.
+      &a Water and lava are worth keeping.
+      &a A bigger box has room for more animals and monsters.
+      &a What you need next is often just under your feet.
+    progress: '&7 Hints for your own land are being worked out: &b [number]%'
+    try: '&a Try this next: &e [name]&a. &7 [description] &a It grows your box by &e [number]&a.'
+    wait: '&e You have done your last hint. The next one is ready in &b [number]&e.'
+    stuck: '&e Nothing is within reach of your box as it is. The nearest is &b [name]&e, which still needs: &7 [needs]'
+    done: '&a There is nothing left for your box to earn here. Well done!'
+    unknown: '&c No hint could be worked out for this box.'
   size-decreased: '&c Box size decreased by [number]!'
   user-completed: '&a [name] completed [description]!'
   adv-disallowed: '&c You can only complete advancements in your own box. Revoking
@@ -644,6 +664,16 @@ boxed:
           parameters: '[x z]'
           in-use: '&c There is a box in use there. Delete the box first.'
           success: '&a The land of the box position at [xyz] is being put back. See the console for when it is done.'
+        hints:
+          description: list the hints a new box of an area is given, in order, and where they run out
+          parameters: '<area>'
+          unknown-area: '&c There is no area with that name. Areas: &e [areas]'
+          started: '&a Looking at the land of [name]...'
+          step: '&7 [number]. &a at size &e [size]&a: &b [name] &a(+[score])'
+          more: '&7 ... and [number] more.'
+          stuck: '&e After [number] hints the box is size &b [size] &e and nothing is within reach. The nearest is &b [name]&e, which still needs: &7 [needs]'
+          done: '&a After [number] hints the box is size &e [size] &a and has earned everything the land offers.'
+          failed: '&c The land could not be looked at. See the console.'
         check:
           description: play out how a box grows and report what is missing. With no name it checks the area being worked on, where you picked
           parameters: '[area]'

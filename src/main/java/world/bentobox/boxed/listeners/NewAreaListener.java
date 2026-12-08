@@ -128,6 +128,10 @@ public class NewAreaListener implements Listener {
     private static final String SYNTAX_ERROR = "Structure file syntax error: ";
     private static final String COULD_NOT_LOAD = "Could not load ";
     // Database handler for structure data
+    /**
+     * Ticks between a box being made and its land being looked at for hints
+     */
+    private static final long HINTS_DELAY = 200L;
     private final Database<IslandStructures> handler;
     private final Database<ToBePlacedStructures> toPlace;
 
@@ -600,6 +604,19 @@ public class NewAreaListener implements Listener {
     @EventHandler(priority = EventPriority.NORMAL, ignoreCancelled = true)
     public void onIslandCreated(IslandCreatedEvent event) {
         setUpIsland(event.getIsland());
+        prepareHints(event.getIsland());
+    }
+
+    /**
+     * Has the land looked at for hints once the box has been made, so the two do not
+     * come at the same time.
+     */
+    private void prepareHints(Island island) {
+        if (island != null && island.getWorld() != null && addon.inWorld(island.getWorld())
+                && addon.getHints() != null) {
+            Bukkit.getScheduler().runTaskLater(addon.getPlugin(), () -> addon.getHints().prepare(island),
+                    HINTS_DELAY);
+        }
     }
 
     /**

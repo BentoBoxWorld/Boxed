@@ -74,6 +74,7 @@ public class AdminAreasCommand extends CompositeCommand {
         new AdminAreasStartCommand(this);
         new AdminAreasChainCommand(this);
         new AdminAreasExportCommand(this);
+        new AdminAreasHintsCommand(this);
     }
 
     @Override

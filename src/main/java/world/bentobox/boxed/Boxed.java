@@ -54,7 +54,9 @@ import world.bentobox.boxed.areas.AreaPacks;
 import world.bentobox.boxed.areas.AreaRules;
 import world.bentobox.bentobox.managers.RanksManager;
 import world.bentobox.boxed.workshop.StarterMaker;
+import world.bentobox.boxed.advancements.HintManager;
 import world.bentobox.boxed.commands.AdminAreasCommand;
+import world.bentobox.boxed.commands.IslandHintCommand;
 import world.bentobox.boxed.commands.AdminPlaceStructureCommand;
 import world.bentobox.boxed.generators.biomes.BoxedBiomeGenerator;
 import world.bentobox.boxed.generators.biomes.NetherSeedBiomeGenerator;
@@ -110,6 +112,7 @@ public class Boxed extends GameModeAddon {
 
     private final Config<Settings> configObject = new Config<>(this, Settings.class);
     private AdvancementsManager advManager;
+    private HintManager hints;
     private final Map<World, ChunkGenerator> generatorMap = new HashMap<>();
     private final Map<String, ChunkGenerator> generatorMaps = new HashMap<>();
     private BiomeProvider boxedBiomeProvider;
@@ -126,7 +129,13 @@ public class Boxed extends GameModeAddon {
         }
 
         // Register commands
-        playerCommand = new DefaultPlayerCommand(this) {};
+        playerCommand = new DefaultPlayerCommand(this) {
+            @Override
+            public void setup() {
+                super.setup();
+                new IslandHintCommand(this);
+            }
+        };
 
         adminCommand = new DefaultAdminCommand(this) {
             @Override
@@ -190,6 +199,7 @@ public class Boxed extends GameModeAddon {
         }
         // Advancements manager
         advManager = new AdvancementsManager(this);
+        hints = new HintManager(this);
         // Make flags only applicable to this game mode
         MOVE_BOX.setGameModes(Collections.singleton(this));
         ALLOW_MOVE_BOX.setGameModes(Collections.singleton(this));
@@ -232,6 +242,9 @@ public class Boxed extends GameModeAddon {
         // Save the structures that have not been placed yet
         if (newAreaListener != null) {
             newAreaListener.saveNow();
+        }
+        if (hints != null) {
+            hints.shutdown();
         }
         if (areas != null) {
             areas.removeTemplates().forEach(this::close);
@@ -430,6 +443,9 @@ public class Boxed extends GameModeAddon {
         // The biome boxes start in may be another one now
         if (advManager != null) {
             advManager.getStartBiome().clear();
+        }
+        if (hints != null) {
+            hints.clear();
         }
     }
 
@@ -827,6 +843,13 @@ public class Boxed extends GameModeAddon {
                         + bundle.getUniqueId());
             }
         });
+    }
+
+    /**
+     * @return what tells players the next thing their box can do
+     */
+    public HintManager getHints() {
+        return hints;
     }
 
     /**
