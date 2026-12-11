@@ -205,8 +205,16 @@ class AdvancementListenerTest extends CommonTestSetup {
     void testOnAdvancementMemberGrantsAndSchedulesTellTeam() {
         listener.onAdvancement(advancementDoneEvent());
         verify(advManager).addAdvancement(player, advancement);
-        // tellTeam is scheduled one tick later
-        verify(sch).runTask(eq(plugin), any(Runnable.class));
+        // tellTeam is scheduled one tick later, and then the trader is called if the box is stuck
+        org.mockito.ArgumentCaptor<Runnable> later = org.mockito.ArgumentCaptor.forClass(Runnable.class);
+        verify(sch, org.mockito.Mockito.times(2)).runTask(eq(plugin), later.capture());
+        world.bentobox.boxed.advancements.TraderManager traders = mock(
+                world.bentobox.boxed.advancements.TraderManager.class);
+        when(addon.getTraders()).thenReturn(traders);
+        when(addon.getHints()).thenReturn(mock(world.bentobox.boxed.advancements.HintManager.class));
+        when(player.isOnline()).thenReturn(true);
+        later.getValue().run();
+        verify(traders).check(player);
     }
 
     @Test

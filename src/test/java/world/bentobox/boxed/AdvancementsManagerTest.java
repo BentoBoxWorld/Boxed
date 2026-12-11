@@ -389,6 +389,26 @@ class AdvancementsManagerTest extends CommonTestSetup {
      * Positive diff case: one scoring advancement grows a size-1 island to size 2.
      */
     @Test
+    void testALandDeedMakesTheBoxLargerAndTheSizeStands() {
+        when(island.getProtectionRange()).thenReturn(1);
+        when(island.getRange()).thenReturn(320);
+        assertTrue(am.addDeed(player, island));
+        verify(island).setProtectionRange(2);
+        assertEquals(1, am.getIsland(island).getDeeds());
+        // Worked out again from what the box has, the size is the same
+        when(island.getProtectionRange()).thenReturn(2);
+        assertEquals(0, am.checkIslandSize(island));
+    }
+
+    @Test
+    void testALandDeedIsRefusedWhenTheBoxHasAllItsLand() {
+        when(island.getProtectionRange()).thenReturn(320);
+        when(island.getRange()).thenReturn(320);
+        org.junit.jupiter.api.Assertions.assertFalse(am.addDeed(player, island));
+        assertEquals(0, am.getIsland(island).getDeeds());
+    }
+
+    @Test
     void testCheckIslandSizePositiveDiff() {
         when(island.getProtectionRange()).thenReturn(1);
         am.addAdvancement(island, "adventure/honey_block_slide");

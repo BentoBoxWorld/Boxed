@@ -34,6 +34,16 @@ public final class Hints {
     public record Step(String advancement, int size, int score) {
     }
 
+    /**
+     * A box that can do nothing as it is.
+     * @param advancement the advancement it is nearest to
+     * @param missing what that one lacks, in words
+     * @param lacks the things that are not in the box, any of which would help
+     * @param size the size at which the box has everything for the advancement
+     */
+    public record Stuck(String advancement, List<String> missing, List<Requirements.Alternative> lacks, int size) {
+    }
+
     private static final String STORY = "minecraft:story/";
     private final LandSurvey survey;
     private final Map<String, Integer> scores;
@@ -87,6 +97,31 @@ public final class Hints {
         Comparator<String> order = Comparator.<String>comparingInt(sizes::sizeOf).thenComparing(easiestFirst());
         return blocked.stream().filter(b -> !b.impossible())
                 .min((a, b) -> order.compare(a.advancement(), b.advancement()));
+    }
+
+    /**
+     * Says what would get a box that can do nothing going again.
+     * @param size the size of a box
+     * @param earned the advancements the box has
+     * @return what the box is nearest to, or empty if the box is not stuck: it can do
+     *         something, or the land has nothing more to give
+     */
+    public Optional<Stuck> stuck(int size, Set<String> earned) {
+        if (easiest(size, earned).isPresent()) {
+            return Optional.empty();
+        }
+        return nearest(size, earned).map(b -> new Stuck(b.advancement(), b.missing(),
+                simulator.lacking(b.advancement(), size, earned), sizes.sizeOf(b.advancement())));
+    }
+
+    /**
+     * @param kind kind of thing
+     * @param names names separated by |, each of which may use * as a wildcard
+     * @param size the size of a box
+     * @return how many there are in a box of that size
+     */
+    public long count(LandSurvey.Kind kind, String names, int size) {
+        return survey.count(kind, names, size);
     }
 
     /**

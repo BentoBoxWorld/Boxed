@@ -59,6 +59,16 @@ boxed:
     stuck: '&e Nothing is within reach of your box as it is. The nearest is &b [name]&e, which still needs: &7 [needs]'
     done: '&a There is nothing left for your box to earn here. Well done!'
     unknown: '&c No hint could be worked out for this box.'
+  trader:
+    came: '&a A wandering trader has come to your box. It may have what you need.'
+    here: '&e The wandering trader is still in your box.'
+    wait: '&e The wandering trader will be back in &b [number]&e.'
+    away: '&e Stand in your box and ask again, and a wandering trader may come.'
+    deed-name: '&6 Land deed'
+    deed-lore: '&7 Use it in your box to make the box larger by one.'
+    deed-used: '&a The deed is yours. Your box is now size &b [number]&a.'
+    deed-away: '&c A land deed can only be used in your own box.'
+    deed-full: '&c Your box has all of its land already.'
   size-decreased: '&c Box size decreased by [number]!'
   user-completed: '&a [name] completed [description]!'
   adv-disallowed: '&c You can only complete advancements in your own box. Revoking

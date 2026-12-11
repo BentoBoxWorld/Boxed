@@ -55,6 +55,7 @@ import world.bentobox.boxed.areas.AreaRules;
 import world.bentobox.bentobox.managers.RanksManager;
 import world.bentobox.boxed.workshop.StarterMaker;
 import world.bentobox.boxed.advancements.HintManager;
+import world.bentobox.boxed.advancements.TraderManager;
 import world.bentobox.boxed.commands.AdminAreasCommand;
 import world.bentobox.boxed.commands.IslandHintCommand;
 import world.bentobox.boxed.commands.AdminPlaceStructureCommand;
@@ -72,6 +73,7 @@ import world.bentobox.boxed.listeners.BoxCleaner;
 import world.bentobox.boxed.listeners.EnderPearlListener;
 import world.bentobox.boxed.listeners.FortressMobsListener;
 import world.bentobox.boxed.listeners.NewAreaListener;
+import world.bentobox.boxed.listeners.TraderListener;
 import world.bentobox.boxed.listeners.WorkshopListener;
 import world.bentobox.boxed.workshop.BiomeStyles;
 import world.bentobox.boxed.workshop.WorkshopManager;
@@ -113,6 +115,7 @@ public class Boxed extends GameModeAddon {
     private final Config<Settings> configObject = new Config<>(this, Settings.class);
     private AdvancementsManager advManager;
     private HintManager hints;
+    private TraderManager traders;
     private final Map<World, ChunkGenerator> generatorMap = new HashMap<>();
     private final Map<String, ChunkGenerator> generatorMaps = new HashMap<>();
     private BiomeProvider boxedBiomeProvider;
@@ -200,6 +203,7 @@ public class Boxed extends GameModeAddon {
         // Advancements manager
         advManager = new AdvancementsManager(this);
         hints = new HintManager(this);
+        traders = new TraderManager(this);
         // Make flags only applicable to this game mode
         MOVE_BOX.setGameModes(Collections.singleton(this));
         ALLOW_MOVE_BOX.setGameModes(Collections.singleton(this));
@@ -214,6 +218,7 @@ public class Boxed extends GameModeAddon {
         // Register listeners
         this.registerListener(new AdvancementListener(this));
         this.registerListener(new EnderPearlListener(this));
+        this.registerListener(new TraderListener(this));
         this.registerListener(new FortressMobsListener(this));
         newAreaListener = new NewAreaListener(this);
         this.registerListener(newAreaListener);
@@ -850,6 +855,13 @@ public class Boxed extends GameModeAddon {
      */
     public HintManager getHints() {
         return hints;
+    }
+
+    /**
+     * @return what sends a trader to a box that is stuck
+     */
+    public TraderManager getTraders() {
+        return traders;
     }
 
     /**

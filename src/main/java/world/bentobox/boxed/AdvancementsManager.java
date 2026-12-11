@@ -156,7 +156,8 @@ public class AdvancementsManager {
      */
     public int checkIslandSize(Island island) {
         // Island is always a minimum of 1 for free.
-        int shouldSize = getIsland(island).getAdvancements().stream().mapToInt(key -> getScore(island, key)).sum() + 1;
+        int shouldSize = getIsland(island).getAdvancements().stream().mapToInt(key -> getScore(island, key)).sum() + 1
+                + getIsland(island).getDeeds();
         if (shouldSize < 1) {
             // Boxes can never be less than 1 in protection size
             return 0;
@@ -199,6 +200,24 @@ public class AdvancementsManager {
         }
         return 0;
 
+    }
+
+    /**
+     * Makes a box larger by one for a land deed, and remembers it so that the size stands
+     * when it is worked out again from the advancements.
+     * @param p the player who used the deed
+     * @param island the box
+     * @return false if the box has all its land and cannot grow
+     */
+    public boolean addDeed(Player p, Island island) {
+        if (island.getProtectionRange() >= island.getRange()) {
+            return false;
+        }
+        IslandAdvancements record = getIsland(island);
+        record.setDeeds(record.getDeeds() + 1);
+        saveIsland(island);
+        setProtectionSize(island, island.getProtectionRange() + 1, p.getUniqueId());
+        return true;
     }
 
     /**

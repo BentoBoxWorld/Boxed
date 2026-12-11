@@ -69,6 +69,23 @@ public class Settings implements WorldSettings {
     @ConfigEntry(path = "boxed.hint-cooldown", since = "4.0.0")
     private int hintCooldown = 300;
 
+    @ConfigComment("The trader. A box is stuck when nothing its players could do next is within reach.")
+    @ConfigComment("A wandering trader then comes to a player in the box. It sells what the box lacks, if that")
+    @ConfigComment("is a block or an animal, and land deeds, each of which makes the box larger by one.")
+    @ConfigComment("It is paid in a common block that the box has plenty of.")
+    @ConfigEntry(path = "boxed.trader.enabled", since = "4.0.0")
+    private boolean traderEnabled = true;
+
+    @ConfigComment("How many seconds must pass before the trader comes to the same box again.")
+    @ConfigComment("1200 is one Minecraft day.")
+    @ConfigEntry(path = "boxed.trader.cooldown", since = "4.0.0")
+    private int traderCooldown = 1200;
+
+    @ConfigComment("The most land deeds the trader sells on one visit. It sells as many as the box needs")
+    @ConfigComment("to reach what it lacks, up to this number.")
+    @ConfigEntry(path = "boxed.trader.deeds", since = "4.0.0")
+    private int traderDeeds = 5;
+
     @ConfigComment("Deny advancements for visitors.")
     @ConfigComment("Visitors cannot get an advancement. Note visitors will still get the reward, e.g., experience")
     @ConfigEntry(path = "boxed.deny-visitor-advancements")
@@ -1842,6 +1859,48 @@ public class Settings implements WorldSettings {
      */
     public int getHintCooldown() {
         return hintCooldown;
+    }
+
+    /**
+     * @return true if a wandering trader comes to a box that is stuck
+     */
+    public boolean isTraderEnabled() {
+        return traderEnabled;
+    }
+
+    /**
+     * @param traderEnabled true if a wandering trader comes to a box that is stuck
+     */
+    public void setTraderEnabled(boolean traderEnabled) {
+        this.traderEnabled = traderEnabled;
+    }
+
+    /**
+     * @return how many seconds pass before the trader comes to the same box again
+     */
+    public int getTraderCooldown() {
+        return traderCooldown;
+    }
+
+    /**
+     * @param traderCooldown how many seconds pass before the trader comes to the same box again
+     */
+    public void setTraderCooldown(int traderCooldown) {
+        this.traderCooldown = traderCooldown;
+    }
+
+    /**
+     * @return the most land deeds the trader sells on one visit
+     */
+    public int getTraderDeeds() {
+        return traderDeeds;
+    }
+
+    /**
+     * @param traderDeeds the most land deeds the trader sells on one visit
+     */
+    public void setTraderDeeds(int traderDeeds) {
+        this.traderDeeds = traderDeeds;
     }
 
     /**

@@ -26,6 +26,21 @@ boxed:
   # This is how many seconds must then pass before it is told something new. 0 is no wait.
   # Added since 4.0.0.
   hint-cooldown: 300
+  trader:
+    # The trader. A box is stuck when nothing its players could do next is within reach.
+    # A wandering trader then comes to a player in the box. It sells what the box lacks, if that
+    # is a block or an animal, and land deeds, each of which makes the box larger by one.
+    # It is paid in a common block that the box has plenty of.
+    # Added since 4.0.0.
+    enabled: true
+    # How many seconds must pass before the trader comes to the same box again.
+    # 1200 is one Minecraft day.
+    # Added since 4.0.0.
+    cooldown: 1200
+    # The most land deeds the trader sells on one visit. It sells as many as the box needs
+    # to reach what it lacks, up to this number.
+    # Added since 4.0.0.
+    deeds: 5
   # Deny advancements for visitors.
   # Visitors cannot get an advancement. Note visitors will still get the reward, e.g., experience
   deny-visitor-advancements: true

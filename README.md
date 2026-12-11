@@ -233,6 +233,19 @@ If nothing is within reach, the player is told so, with the advancement that com
 
 The permission is `boxed.island.hint`, which players have by default.
 
+### The trader for a stuck box
+
+A box is stuck when nothing its players could do next is within reach, but the land has more further out. A wandering trader then comes to the player, either when they ask for a hint or right after the advancement that left the box stuck. The player has to be standing in their box. The trader stays for five minutes.
+
+It sells:
+
+* **What the box lacks**, when that can be carried: the block itself, a pair of saplings when it is wood, a bucket of water or lava, or a pair of spawn eggs for an animal. Monsters, biomes and structures cannot be bought.
+* **Land deeds.** Using a deed (right click) in your own box makes the box larger by one, for good. The trader brings as many as the box needs to reach what it lacks, up to `trader.deeds` (5).
+
+It is paid in whichever of cobblestone, dirt, sand, gravel or cobbled deepslate the box has most of: 16 for goods, 32 for a deed.
+
+The trader does not come to the same box again for `trader.cooldown` seconds (1200, one Minecraft day), and `trader.enabled: false` turns it off. All three are in `config.yml`. A box that is stuck by a long way, say 90 blocks short of the next structure, needs many visits; that is a gap in the area, which `/boxadmin areas check` and `/boxadmin areas hints` show before players find it.
+
 ### Finding a good place to start
 
 **The easy way is [the area workshop](#the-area-workshop)**, which searches by itself and lets you go and look at each place. The command described here does the same search from the console and only writes a report.

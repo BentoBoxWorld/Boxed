@@ -135,4 +135,38 @@ class HintsTest {
         assertEquals(Set.of(LOG, STONE, SEED), earned);
         assertEquals(IRON, hints.nearest(4, earned).orElseThrow().advancement());
     }
+
+    @Test
+    void testABoxThatCanDoSomethingIsNotStuck() {
+        assertTrue(hints.stuck(1, Set.of()).isEmpty());
+    }
+
+    @Test
+    void testAStuckBoxIsToldWhatItLacksAsThings() {
+        // Everything at size 2 is done. Grass comes at 3 and iron ore at 6.
+        Hints.Stuck stuck = hints.stuck(2, Set.of(LOG, STONE)).orElseThrow();
+        assertEquals(SEED, stuck.advancement());
+        assertEquals(3, stuck.size());
+        assertEquals(List.of("short_grass"), stuck.lacks().stream().map(Requirements.Alternative::names).toList());
+        assertEquals(50, hints.count(Kind.BLOCK, "stone|cobblestone", 2));
+    }
+
+    @Test
+    void testWhatWaitsForAnotherLacksWhatThatOneLacks() {
+        // With no wood, iron waits for stone, which waits for a log
+        LandSurvey bare = new LandSurvey(100);
+        bare.add(Kind.BLOCK, "stone", 1, 50);
+        bare.add(Kind.BLOCK, "iron_ore", 1, 2);
+        bare.add(Kind.BLOCK, "oak_log", 40, 2);
+        Map<String, Integer> two = Map.of(IRON, 1, STONE, 0, LOG, 0);
+        Hints.Stuck stuck = new Hints(bare, requirements, two, depths).stuck(5, Set.of()).orElseThrow();
+        assertEquals(IRON, stuck.advancement());
+        assertEquals(40, stuck.size());
+        assertEquals(List.of("*_log"), stuck.lacks().stream().map(Requirements.Alternative::names).toList());
+    }
+
+    @Test
+    void testABoxWithNothingLeftIsNotStuck() {
+        assertTrue(hints.stuck(100, Set.of(LOG, STONE, IRON, SEED)).isEmpty());
+    }
 }
