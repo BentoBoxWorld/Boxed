@@ -50,7 +50,8 @@ class TraderManagerTest extends CommonTestSetup {
         settings = new Settings();
         when(addon.getSettings()).thenReturn(settings);
         when(addon.getPlugin()).thenReturn(plugin);
-        when(addon.getHints()).thenReturn(mock(HintManager.class));
+        HintManager hints = mock(HintManager.class);
+        when(addon.getHints()).thenReturn(hints);
         when(island.getUniqueId()).thenReturn("box");
         when(island.getProtectionRange()).thenReturn(4);
         when(island.onIsland(any())).thenReturn(true);

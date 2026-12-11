@@ -9,6 +9,7 @@ import java.util.UUID;
 import java.util.function.LongSupplier;
 
 import org.bukkit.Bukkit;
+import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Entity;
@@ -151,7 +152,8 @@ public class TraderManager {
         if (!addon.getSettings().isTraderEnabled()) {
             return Visit.OFF;
         }
-        if (!island.onIsland(player.getLocation())) {
+        Location where = player.getLocation();
+        if (where == null || !island.onIsland(where)) {
             return Visit.AWAY;
         }
         String id = island.getUniqueId();
@@ -195,7 +197,11 @@ public class TraderManager {
             trades.add(trade(new ItemStack(good.item(), good.amount()), 1, payment, PRICE_OF_GOODS));
         }
         trades.add(trade(deed(User.getInstance(player)), deeds, payment, PRICE_OF_A_DEED));
-        WanderingTrader trader = player.getWorld().spawn(player.getLocation(), WanderingTrader.class, t -> {
+        Location where = player.getLocation();
+        if (where == null) {
+            return null;
+        }
+        WanderingTrader trader = player.getWorld().spawn(where, WanderingTrader.class, t -> {
             t.setRecipes(trades);
             t.setDespawnDelay(STAY);
         });

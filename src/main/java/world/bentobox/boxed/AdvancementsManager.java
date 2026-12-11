@@ -213,8 +213,8 @@ public class AdvancementsManager {
         if (island.getProtectionRange() >= island.getRange()) {
             return false;
         }
-        IslandAdvancements record = getIsland(island);
-        record.setDeeds(record.getDeeds() + 1);
+        IslandAdvancements has = getIsland(island);
+        has.setDeeds(has.getDeeds() + 1);
         saveIsland(island);
         setProtectionSize(island, island.getProtectionRange() + 1, p.getUniqueId());
         return true;

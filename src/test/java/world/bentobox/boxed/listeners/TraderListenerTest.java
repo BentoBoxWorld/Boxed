@@ -1,7 +1,7 @@
 package world.bentobox.boxed.listeners;
 
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -88,7 +88,7 @@ class TraderListenerTest extends CommonTestSetup {
         verify(advancements).addDeed(mockPlayer, island);
         verify(deed).setAmount(2);
         verify(user).sendMessage(PREFIX + "deed-used", "[number]", "8");
-        assertTrue(e.useItemInHand() == org.bukkit.event.Event.Result.DENY);
+        assertSame(org.bukkit.event.Event.Result.DENY, e.useItemInHand());
     }
 
     @Test
@@ -116,6 +116,6 @@ class TraderListenerTest extends CommonTestSetup {
         listener.onUse(use(Action.LEFT_CLICK_AIR, deed, EquipmentSlot.HAND));
         listener.onUse(use(Action.RIGHT_CLICK_AIR, deed, EquipmentSlot.OFF_HAND));
         verify(advancements, never()).addDeed(any(), any());
-        assertFalse(other.useItemInHand() == org.bukkit.event.Event.Result.DENY);
+        assertNotSame(org.bukkit.event.Event.Result.DENY, other.useItemInHand());
     }
 }
