@@ -1,7 +1,7 @@
 name: Boxed
 main: world.bentobox.boxed.Boxed
 version: ${version}${build.number}
-api-version: 3.23.0
+api-version: 3.25.0
 metrics: true
 icon: "COMPOSTER"
 repository: "BentoBoxWorld/Boxed"
@@ -29,6 +29,9 @@ permissions:
     default: true
   boxed.island.renamehome:
     description: Allow use of '/box renamehome' command - rename a home location
+    default: true
+  boxed.island.hint:
+    description: Let the player ask what their box can do next
     default: true
   boxed.island.info:
     description: Let the player check other players info

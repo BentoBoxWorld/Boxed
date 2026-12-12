@@ -21,6 +21,26 @@ boxed:
   # Announce advancements. We recommend you set the game rule `/gamerule announceAdvancements false`
   # but that blocks all new advancement announcements. This setting tells Boxed to broadcast new advancements.
   broadcast-advancements: false
+  # Hints. A player can ask what to do next with the hint command, and is told the easiest
+  # advancement their box can earn as it is. A box is told the same thing until it has done it.
+  # This is how many seconds must then pass before it is told something new. 0 is no wait.
+  # Added since 4.0.0.
+  hint-cooldown: 300
+  trader:
+    # The trader. A box is stuck when nothing its players could do next is within reach.
+    # A wandering trader then comes to a player in the box. It sells what the box lacks, if that
+    # is a block or an animal, and land deeds, each of which makes the box larger by one.
+    # It is paid in a common block that the box has plenty of.
+    # Added since 4.0.0.
+    enabled: true
+    # How many seconds must pass before the trader comes to the same box again.
+    # 1200 is one Minecraft day.
+    # Added since 4.0.0.
+    cooldown: 1200
+    # The most land deeds the trader sells on one visit. It sells as many as the box needs
+    # to reach what it lacks, up to this number.
+    # Added since 4.0.0.
+    deeds: 5
   # Deny advancements for visitors.
   # Visitors cannot get an advancement. Note visitors will still get the reward, e.g., experience
   deny-visitor-advancements: true
@@ -76,6 +96,9 @@ world:
   # Maximum number of player areas in the world. Set to -1 or 0 for unlimited.
   # If the number of areas is greater than this number, it will stop players from joining the world.
   max-areas: -1
+  # The number of boxes a player can have at the same time, one in each area.
+  # A value of 0 will use the BentoBox config.yml default
+  concurrent-area: 3
   # The maximum number of players a player can ban at any one time in this game mode.
   # The permission boxed.ban.maxlimit.X where X is a number can also be used per player
   # -1 = unlimited
@@ -87,6 +110,12 @@ world:
     # Note that with a standard nether all players arrive at the same portal and entering a
     # portal will return them back to their areas.
     generate: true
+    # Spawn fortress mobs in the Nether. The Nether of a box is copied block by block, so the
+    # game does not know where its fortress is and would never spawn wither skeletons there.
+    # With this on, some of the mobs that spawn on nether bricks become wither skeletons,
+    # blazes and skeletons, as often as they would in a real fortress.
+    # Added since 3.5.0.
+    fortress-mobs: true
     # This option indicates if nether portals should be linked via dimensions.
     # Option will simulate vanilla portal mechanics that links portals together
     # or creates a new portal, if there is not a portal in that dimension.
@@ -95,7 +124,7 @@ world:
   end:
     # End World - if this is false, the end world will not be made and access to
     # the end will not occur. Other plugins may still enable portal usage.
-    generate: false
+    generate: true
   # Mob white list - these mobs will NOT be removed when logging in or doing /boxed
   remove-mobs-whitelist: []
   # World flags. These are boolean settings for various flags for this world

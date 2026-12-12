@@ -1,5 +1,17 @@
 package world.bentobox.boxed.commands;
 
+import world.bentobox.boxed.workshop.WorkshopManager;
+import world.bentobox.boxed.workshop.PlacedStructure;
+import org.bukkit.World.Environment;
+import org.bukkit.block.structure.StructureRotation;
+import org.bukkit.block.structure.Mirror;
+import java.util.concurrent.CompletableFuture;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.times;
+import org.bukkit.Location;
+import org.bukkit.World;
+import org.bukkit.Material;
+import org.bukkit.HeightMap;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -84,7 +96,7 @@ class AdminPlaceStructureCommandTest extends CommonTestSetup {
 
     @Test
     void testUnknownStructure() {
-        assertFalse(cmd.canExecute(user, "place", List.of("mansion")));
+        assertFalse(cmd.canExecute(user, "place", List.of("castle")));
         verify(user).sendMessage("boxed.commands.boxadmin.place.unknown-structure");
     }
 
@@ -102,6 +114,48 @@ class AdminPlaceStructureCommandTest extends CommonTestSetup {
     @Test
     void testTildeCoordinates() {
         assertTrue(cmd.canExecute(user, "place", List.of("igloo", "~", "~", "~")));
+    }
+
+    @Test
+    void testGroundLevelHeights() {
+        assertTrue(cmd.canExecute(user, "place", List.of("igloo", "~", "ground", "~")));
+        assertTrue(cmd.canExecute(user, "place", List.of("igloo", "10", "surface", "20")));
+        assertTrue(cmd.canExecute(user, "place", List.of("igloo", "~", "GROUND-1", "~")));
+        assertTrue(cmd.canExecute(user, "place", List.of("igloo", "~", "ground+12", "~")));
+        // Only the height can be ground level
+        assertFalse(cmd.canExecute(user, "place", List.of("igloo", "ground", "~", "~")));
+        assertFalse(cmd.canExecute(user, "place", List.of("igloo", "~", "ground-", "~")));
+        assertFalse(cmd.canExecute(user, "place", List.of("igloo", "~", "floor", "~")));
+    }
+
+    @Test
+    void testGroundLevelIgnoresWaterAndTrees() {
+        World w = mock(World.class);
+        when(w.getMinHeight()).thenReturn(-64);
+        // Sea bed at 40 under water that reaches 62
+        when(w.getHighestBlockYAt(5, 5, HeightMap.OCEAN_FLOOR)).thenReturn(40);
+        when(w.getHighestBlockYAt(5, 5, HeightMap.MOTION_BLOCKING)).thenReturn(62);
+        org.bukkit.block.Block bed = mock(org.bukkit.block.Block.class);
+        when(bed.getType()).thenReturn(Material.SAND);
+        when(w.getBlockAt(5, 40, 5)).thenReturn(bed);
+        assertEquals(41, AdminPlaceStructureCommand.groundLevel(w, 5, 5, "ground"));
+        assertEquals(40, AdminPlaceStructureCommand.groundLevel(w, 5, 5, "ground-1"));
+        assertEquals(63, AdminPlaceStructureCommand.groundLevel(w, 5, 5, "surface"));
+        assertEquals(66, AdminPlaceStructureCommand.groundLevel(w, 5, 5, "Surface+3"));
+
+        // A tree: leaves at 72, trunk down to 70, soil at 69
+        when(w.getHighestBlockYAt(9, 9, HeightMap.OCEAN_FLOOR)).thenReturn(72);
+        org.bukkit.block.Block leaves = mock(org.bukkit.block.Block.class);
+        when(leaves.getType()).thenReturn(Material.OAK_LEAVES);
+        org.bukkit.block.Block log = mock(org.bukkit.block.Block.class);
+        when(log.getType()).thenReturn(Material.OAK_LOG);
+        org.bukkit.block.Block soil = mock(org.bukkit.block.Block.class);
+        when(soil.getType()).thenReturn(Material.DIRT);
+        when(w.getBlockAt(9, 72, 9)).thenReturn(leaves);
+        when(w.getBlockAt(9, 71, 9)).thenReturn(log);
+        when(w.getBlockAt(9, 70, 9)).thenReturn(log);
+        when(w.getBlockAt(9, 69, 9)).thenReturn(soil);
+        assertEquals(70, AdminPlaceStructureCommand.groundLevel(w, 9, 9, "ground"));
     }
 
     @Test
@@ -182,5 +236,125 @@ class AdminPlaceStructureCommandTest extends CommonTestSetup {
     void testNeverMessagesWhenValid() {
         cmd.canExecute(user, "place", List.of("igloo"));
         verify(user, never()).sendMessage(anyString());
+    }
+
+    private WorkshopManager inWorkshop() {
+        WorkshopManager manager = mock(WorkshopManager.class);
+        when(addon.getWorkshop()).thenReturn(manager);
+        when(manager.isWorkshopWorld(world)).thenReturn(true);
+        when(manager.getWorld(Environment.NORMAL)).thenReturn(world);
+        when(world.getEnvironment()).thenReturn(Environment.NORMAL);
+        when(user.isPlayer()).thenReturn(true);
+        when(user.getWorld()).thenReturn(world);
+        when(user.getLocation()).thenReturn(new Location(world, 10.5, 70, -20.5));
+        when(manager.placeStructure(any(), any()))
+                .thenReturn(true);
+        return manager;
+    }
+
+    @Test
+    void testInTheWorkshopTheStructureIsListedWithTheArea() {
+        var manager = inWorkshop();
+        assertTrue(cmd.canExecute(user, "place", List.of("igloo", "~", "64", "5", "CLOCKWISE_90", "NONE", "NO_MOBS")));
+        assertTrue(cmd.execute(user, "place", List.of("igloo", "~", "64", "5", "CLOCKWISE_90", "NONE", "NO_MOBS")));
+        verify(manager).placeStructure(Environment.NORMAL,
+                new PlacedStructure(10, 64, 5, "igloo",
+                        StructureRotation.CLOCKWISE_90,
+                        Mirror.NONE, true));
+        verify(user).sendMessage("boxed.commands.boxadmin.place.saved-workshop", "[label]", "boxadmin");
+    }
+
+    @Test
+    void testInTheWorkshopWhereThePlayerStands() {
+        var manager = inWorkshop();
+        assertTrue(cmd.canExecute(user, "place", List.of("igloo")));
+        assertTrue(cmd.execute(user, "place", List.of("igloo")));
+        verify(manager).placeStructure(Environment.NORMAL,
+                new PlacedStructure(10, 70, -21, "igloo",
+                        StructureRotation.NONE, Mirror.NONE,
+                        false));
+    }
+
+    @Test
+    void testInTheWorkshopThatCannotBeChanged() {
+        var manager = inWorkshop();
+        when(manager.placeStructure(any(), any()))
+                .thenReturn(false);
+        assertTrue(cmd.canExecute(user, "place", List.of("igloo")));
+        assertFalse(cmd.execute(user, "place", List.of("igloo")));
+        verify(user).sendMessage("boxed.commands.boxadmin.place.failed");
+        when(manager.isBusy()).thenReturn(true);
+        assertFalse(cmd.execute(user, "place", List.of("igloo")));
+        verify(user).sendMessage("boxed.commands.boxadmin.areas.biome.busy");
+    }
+
+    @Test
+    void testUndoInTheWorkshopTakesAwayTheLastStructure() {
+        var manager = inWorkshop();
+        assertFalse(cmd.execute(user, "place", List.of("undo")));
+        verify(user).sendMessage("boxed.commands.boxadmin.place.no-undo");
+        var igloo = new PlacedStructure(1, 2, 3, "igloo",
+                StructureRotation.NONE, Mirror.NONE, false);
+        when(manager.getStructures(Environment.NORMAL)).thenReturn(List.of(igloo, igloo));
+        when(manager.removeStructure(Environment.NORMAL, 1))
+                .thenReturn(CompletableFuture.completedFuture(5));
+        assertTrue(cmd.execute(user, "place", List.of("undo")));
+        verify(manager).removeStructure(Environment.NORMAL, 1);
+        verify(user).sendMessage("boxed.commands.boxadmin.areas.structures.removed");
+    }
+
+    @Test
+    void testTheConsoleWorksOnTheWorkshopAndMustSayWhere() {
+        var manager = inWorkshop();
+        when(user.isPlayer()).thenReturn(false);
+        assertTrue(cmd.canExecute(user, "place", List.of("igloo", "1", "2", "3")));
+        assertTrue(cmd.execute(user, "place", List.of("igloo", "1", "2", "3")));
+        verify(manager).placeStructure(Environment.NORMAL,
+                new PlacedStructure(1, 2, 3, "igloo",
+                        StructureRotation.NONE, Mirror.NONE,
+                        false));
+        assertFalse(cmd.execute(user, "place", List.of("igloo")));
+        assertFalse(cmd.execute(user, "place", List.of("igloo", "~", "2", "3")));
+        // With no workshop there is nowhere for the console to place anything
+        when(manager.getWorld(Environment.NORMAL)).thenReturn(null);
+        assertFalse(cmd.execute(user, "place", List.of("igloo", "1", "2", "3")));
+        verify(user, times(3)).sendMessage("boxed.commands.boxadmin.place.console");
+    }
+
+    @Test
+    void testAWholeStructureIsKnownButCannotBeTurned() {
+        // A mansion is one of the game's whole structures, not a piece
+        assertTrue(cmd.canExecute(user, "place", List.of("mansion")));
+        assertTrue(cmd.canExecute(user, "place", List.of("mansion", "10", "70", "~")));
+        assertFalse(cmd.canExecute(user, "place", List.of("mansion", "x", "70", "1")));
+        assertFalse(cmd.canExecute(user, "place", List.of("mansion", "10", "70", "20", "CLOCKWISE_90")));
+        verify(user).sendMessage("boxed.commands.boxadmin.place.whole-no-turning");
+    }
+
+    @Test
+    void testAWholeStructureIsOnlyBuiltInTheWorkshop() {
+        when(user.isPlayer()).thenReturn(true);
+        when(user.getWorld()).thenReturn(world);
+        assertFalse(cmd.execute(user, "place", List.of("mansion")));
+        verify(user).sendMessage("boxed.commands.boxadmin.place.whole-workshop-only", "[label]", "boxadmin");
+    }
+
+    @Test
+    void testAWholeStructureIsBuiltByTheGameInTheWorkshop() {
+        WorkshopManager manager = inWorkshop();
+        world.bentobox.boxed.workshop.WholeStructure mansion = new world.bentobox.boxed.workshop.WholeStructure(
+                "mansion", 0, 60, -40, 78, 92, 20, List.of());
+        when(manager.placeWhole(Environment.NORMAL, "mansion", 10, 70, -21))
+                .thenReturn(CompletableFuture.completedFuture(mansion));
+        assertTrue(cmd.execute(user, "place", List.of("mansion")));
+        verify(manager).placeWhole(Environment.NORMAL, "mansion", 10, 70, -21);
+        verify(manager, never()).placeStructure(any(), any());
+        verify(user).sendMessage("boxed.commands.boxadmin.place.whole-placed", "[name]", "mansion", "[xyz]", "39,-10",
+                "[number]", "80", "[mobs]", "0", "[label]", "boxadmin");
+        // The game may refuse
+        when(manager.placeWhole(Environment.NORMAL, "mansion", 5, 64, 6))
+                .thenReturn(CompletableFuture.failedFuture(new IllegalStateException("no")));
+        assertTrue(cmd.execute(user, "place", List.of("mansion", "5", "64", "6")));
+        verify(user).sendMessage("boxed.commands.boxadmin.place.whole-failed", "[name]", "mansion");
     }
 }

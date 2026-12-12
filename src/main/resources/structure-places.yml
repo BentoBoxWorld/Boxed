@@ -1,0 +1,314 @@
+# Where the game's structures belong, for /boxadmin areas structures auto.
+# It puts each structure in a place that has one of its biomes, away from other structures.
+#   group   - structures of one group are offered as one thing, e.g. village. The kind is
+#             chosen by the biomes the land has, and kinds not yet placed are tried first.
+#   world   - overworld, nether or end
+#   biomes  - the biomes it can stand in, taken from the game. Leave out for anywhere.
+#   reach   - about how far it spreads from its middle, in blocks. Used to keep structures
+#             apart and inside the box before they are built. The game decides the real size.
+#   depth   - for a structure under the ground, the height its biome is looked for at.
+#             Structures under the ground can share a place with ones on top.
+#   piece   - true for one of Boxed's own small structures (structures/*.nbt), which are
+#             placed as single pieces with their mobs.
+structures:
+  abandoned_camp_bamboo_jungle:
+    group: abandoned_camp
+    world: overworld
+    biomes: [bamboo_jungle]
+    reach: 12
+  abandoned_camp_birch_forest:
+    group: abandoned_camp
+    world: overworld
+    biomes: [birch_forest]
+    reach: 12
+  abandoned_camp_cherry_grove:
+    group: abandoned_camp
+    world: overworld
+    biomes: [cherry_grove]
+    reach: 12
+  abandoned_camp_dappled_forest:
+    group: abandoned_camp
+    world: overworld
+    biomes: [dappled_forest]
+    reach: 12
+  abandoned_camp_flower_forest:
+    group: abandoned_camp
+    world: overworld
+    biomes: [flower_forest]
+    reach: 12
+  abandoned_camp_forest:
+    group: abandoned_camp
+    world: overworld
+    biomes: [forest]
+    reach: 12
+  abandoned_camp_meadow:
+    group: abandoned_camp
+    world: overworld
+    biomes: [meadow]
+    reach: 12
+  abandoned_camp_old_growth_birch_forest:
+    group: abandoned_camp
+    world: overworld
+    biomes: [old_growth_birch_forest]
+    reach: 12
+  abandoned_camp_old_growth_pine_taiga:
+    group: abandoned_camp
+    world: overworld
+    biomes: [old_growth_pine_taiga]
+    reach: 12
+  abandoned_camp_old_growth_spruce_taiga:
+    group: abandoned_camp
+    world: overworld
+    biomes: [old_growth_spruce_taiga]
+    reach: 12
+  abandoned_camp_pale_garden:
+    group: abandoned_camp
+    world: overworld
+    biomes: [pale_garden]
+    reach: 12
+  abandoned_camp_savanna:
+    group: abandoned_camp
+    world: overworld
+    biomes: [savanna]
+    reach: 12
+  abandoned_camp_snowy_taiga:
+    group: abandoned_camp
+    world: overworld
+    biomes: [snowy_taiga]
+    reach: 12
+  abandoned_camp_sparse_jungle:
+    group: abandoned_camp
+    world: overworld
+    biomes: [sparse_jungle]
+    reach: 12
+  abandoned_camp_swamp:
+    group: abandoned_camp
+    world: overworld
+    biomes: [swamp]
+    reach: 12
+  abandoned_camp_taiga:
+    group: abandoned_camp
+    world: overworld
+    biomes: [taiga]
+    reach: 12
+  abandoned_camp_windswept_forest:
+    group: abandoned_camp
+    world: overworld
+    biomes: [windswept_forest]
+    reach: 12
+  abandoned_camp_wooded_badlands:
+    group: abandoned_camp
+    world: overworld
+    biomes: [wooded_badlands]
+    reach: 12
+  ancient_city:
+    group: ancient_city
+    world: overworld
+    biomes: [deep_dark]
+    reach: 115
+    depth: -27
+  bastion_remnant:
+    group: bastion_remnant
+    world: nether
+    biomes: [crimson_forest, nether_wastes, soul_sand_valley, warped_forest]
+    reach: 48
+  buried_treasure:
+    group: buried_treasure
+    world: overworld
+    biomes: [beach, snowy_beach]
+    reach: 4
+  desert_pyramid:
+    group: desert_pyramid
+    world: overworld
+    biomes: [desert]
+    reach: 14
+  end_city:
+    group: end_city
+    world: end
+    biomes: [end_highlands, end_midlands]
+    reach: 48
+  fortress:
+    group: fortress
+    world: nether
+    biomes: [basalt_deltas, crimson_forest, nether_wastes, soul_sand_valley, warped_forest]
+    reach: 90
+  igloo:
+    group: igloo
+    world: overworld
+    biomes: [snowy_plains, snowy_slopes, snowy_taiga]
+    reach: 8
+  jungle_pyramid:
+    group: jungle_pyramid
+    world: overworld
+    biomes: [bamboo_jungle, jungle]
+    reach: 10
+  mansion:
+    group: mansion
+    world: overworld
+    biomes: [dark_forest, pale_garden]
+    reach: 45
+  mineshaft:
+    group: mineshaft
+    world: overworld
+    reach: 80
+    depth: 20
+  mineshaft_mesa:
+    group: mineshaft
+    world: overworld
+    biomes: [badlands, eroded_badlands, wooded_badlands]
+    reach: 80
+    depth: 20
+  monument:
+    group: monument
+    world: overworld
+    biomes: [deep_cold_ocean, deep_frozen_ocean, deep_lukewarm_ocean, deep_ocean]
+    reach: 34
+  nether_fossil:
+    group: nether_fossil
+    world: nether
+    biomes: [soul_sand_valley]
+    reach: 6
+  ocean_ruin_cold:
+    group: ocean_ruin
+    world: overworld
+    biomes: [cold_ocean, deep_cold_ocean, deep_frozen_ocean, deep_ocean, frozen_ocean, ocean]
+    reach: 12
+  ocean_ruin_warm:
+    group: ocean_ruin
+    world: overworld
+    biomes: [deep_lukewarm_ocean, lukewarm_ocean, warm_ocean]
+    reach: 12
+  pillager_outpost:
+    group: pillager_outpost
+    world: overworld
+    biomes: [cherry_grove, desert, frozen_peaks, grove, jagged_peaks, meadow, plains, savanna, snowy_plains, snowy_slopes, stony_peaks, taiga]
+    reach: 36
+  ruined_portal:
+    group: ruined_portal
+    world: overworld
+    biomes: [beach, birch_forest, dappled_forest, dark_forest, dripstone_caves, flower_forest, forest, frozen_river, grove, ice_spikes, lush_caves, mushroom_fields, old_growth_birch_forest, old_growth_pine_taiga, old_growth_spruce_taiga, pale_garden, plains, river, savanna, snowy_beach, snowy_plains, snowy_taiga, sulfur_caves, sunflower_plains, taiga]
+    reach: 10
+  ruined_portal_desert:
+    group: ruined_portal
+    world: overworld
+    biomes: [desert]
+    reach: 10
+  ruined_portal_jungle:
+    group: ruined_portal
+    world: overworld
+    biomes: [bamboo_jungle, jungle, sparse_jungle]
+    reach: 10
+  ruined_portal_mountain:
+    group: ruined_portal
+    world: overworld
+    biomes: [badlands, cherry_grove, eroded_badlands, frozen_peaks, jagged_peaks, meadow, savanna_plateau, snowy_slopes, stony_peaks, stony_shore, windswept_forest, windswept_gravelly_hills, windswept_hills, windswept_savanna, wooded_badlands]
+    reach: 10
+  ruined_portal_nether:
+    group: ruined_portal_nether
+    world: nether
+    biomes: [basalt_deltas, crimson_forest, nether_wastes, soul_sand_valley, warped_forest]
+    reach: 10
+  ruined_portal_ocean:
+    group: ruined_portal
+    world: overworld
+    biomes: [cold_ocean, deep_cold_ocean, deep_frozen_ocean, deep_lukewarm_ocean, deep_ocean, frozen_ocean, lukewarm_ocean, ocean, warm_ocean]
+    reach: 10
+  ruined_portal_swamp:
+    group: ruined_portal
+    world: overworld
+    biomes: [mangrove_swamp, swamp]
+    reach: 10
+  shipwreck:
+    group: shipwreck
+    world: overworld
+    biomes: [cold_ocean, deep_cold_ocean, deep_frozen_ocean, deep_lukewarm_ocean, deep_ocean, frozen_ocean, lukewarm_ocean, ocean, warm_ocean]
+    reach: 14
+  shipwreck_beached:
+    group: shipwreck
+    world: overworld
+    biomes: [beach, snowy_beach]
+    reach: 14
+  stronghold:
+    group: stronghold
+    world: overworld
+    reach: 72
+    depth: 10
+  swamp_hut:
+    group: swamp_hut
+    world: overworld
+    biomes: [swamp]
+    reach: 8
+  trail_ruins:
+    group: trail_ruins
+    world: overworld
+    biomes: [jungle, old_growth_birch_forest, old_growth_pine_taiga, old_growth_spruce_taiga, snowy_taiga, taiga]
+    reach: 36
+  trial_chambers:
+    group: trial_chambers
+    world: overworld
+    reach: 60
+    depth: -20
+  village_desert:
+    group: village
+    world: overworld
+    biomes: [desert]
+    reach: 72
+  village_plains:
+    group: village
+    world: overworld
+    biomes: [meadow, plains]
+    reach: 72
+  village_savanna:
+    group: village
+    world: overworld
+    biomes: [savanna]
+    reach: 72
+  village_snowy:
+    group: village
+    world: overworld
+    biomes: [snowy_plains]
+    reach: 72
+  village_taiga:
+    group: village
+    world: overworld
+    biomes: [taiga]
+    reach: 72
+  boxed/bee:
+    group: bee
+    world: overworld
+    biomes: [plains, sunflower_plains, meadow, forest, flower_forest, birch_forest, cherry_grove]
+    reach: 6
+    piece: true
+  boxed/polar_bear:
+    group: polar_bear
+    world: overworld
+    biomes: [snowy_plains, ice_spikes, snowy_slopes, frozen_river, frozen_ocean, snowy_taiga, grove]
+    reach: 6
+    piece: true
+  boxed/parrot:
+    group: parrot
+    world: overworld
+    biomes: [jungle, bamboo_jungle, sparse_jungle]
+    reach: 6
+    piece: true
+  boxed/frog:
+    group: frog
+    world: overworld
+    biomes: [swamp, mangrove_swamp]
+    reach: 6
+    piece: true
+  boxed/axolotl:
+    group: axolotl
+    world: overworld
+    reach: 6
+    piece: true
+  boxed/allay:
+    group: allay
+    world: overworld
+    reach: 6
+    piece: true
+  boxed/pillager:
+    group: pillager
+    world: overworld
+    reach: 6
+    piece: true
