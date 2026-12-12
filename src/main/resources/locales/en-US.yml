@@ -9,6 +9,12 @@ boxed:
     Islands: Boxes
     an-island: a box
     islands: boxes
+    your-island: your box
+    Your-island: Your box
+    the-island: "the box"
+    The-island: "The box"
+    their-island: their box
+    Their-island: Their box
   # Books in blueprints. A book whose first page is only a tag, such as [welcome], is given
   # the text here when a box is made. [name] is the player's name and a line that is only
   # [page] starts a new page. Add signed: false to leave a book and quill that can be edited.
