@@ -107,8 +107,13 @@ public class IslandHintCommand extends CompositeCommand {
         case HINT -> user.sendMessage(named(user, PREFIX + "try", answer.advancement(), TextVariables.NUMBER,
                 String.valueOf(addon.getAdvManager().getScore(island, answer.advancement()))));
         case WAIT -> user.sendMessage(PREFIX + "wait", TextVariables.NUMBER, time(answer.seconds()));
-        case STUCK -> user.sendMessage(named(user, PREFIX + "stuck", answer.advancement(), "[needs]",
-                String.join("; ", answer.missing())));
+        case STUCK -> {
+            user.sendMessage(named(user, PREFIX + "stuck", answer.advancement(), "[needs]",
+                    String.join("; ", answer.missing())));
+            // A trader may have what the box lacks
+            addon.getHints().stuck(island)
+                    .ifPresent(stuck -> addon.getTraders().ask(user.getPlayer(), island, stuck));
+        }
         case DONE -> user.sendMessage(PREFIX + "done");
         default -> user.sendMessage(PREFIX + "unknown");
         }

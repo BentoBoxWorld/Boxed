@@ -126,7 +126,15 @@ public class AdvancementListener implements Listener {
             if (score != 0) {
                 User user = User.getInstance(e.getPlayer());
                 Bukkit.getScheduler().runTask(addon.getPlugin(), () -> tellTeam(user, e.getAdvancement().getKey(), score));
+                // That may have been the last thing the box could do as it is
+                Bukkit.getScheduler().runTask(addon.getPlugin(), () -> callTrader(e.getPlayer()));
             }
+        }
+    }
+
+    private void callTrader(Player player) {
+        if (player.isOnline() && addon.getTraders() != null && addon.getHints() != null) {
+            addon.getTraders().check(player);
         }
     }
 

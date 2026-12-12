@@ -278,6 +278,10 @@ public class LandSurvey {
         }
     }
 
+    /**
+     * @param names names separated by |, each of which may use * as a wildcard
+     * @return a pattern that matches any of them
+     */
     static Pattern pattern(String names) {
         StringBuilder sb = new StringBuilder();
         for (String name : names.toLowerCase(Locale.ENGLISH).split("\\|")) {

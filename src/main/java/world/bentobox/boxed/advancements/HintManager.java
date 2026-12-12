@@ -310,6 +310,30 @@ public class HintManager {
         return depth;
     }
 
+    /**
+     * Says whether a box can do nothing as it is. Asks nothing of the land that is not
+     * known already, and gives no hint. Call on the main thread.
+     * @param island a box
+     * @return what the box is nearest to, or empty if it is not stuck or its land has not been looked at
+     */
+    public Optional<Hints.Stuck> stuck(Island island) {
+        if (!isReady(island)) {
+            return Optional.empty();
+        }
+        Hints hints = lands.get(areaOf(island).id()).getNow(null);
+        return hints == null ? Optional.empty()
+                : hints.stuck(island.getProtectionRange(),
+                        Set.copyOf(addon.getAdvManager().getIsland(island).getAdvancements()));
+    }
+
+    /**
+     * @param island a box whose land has been looked at
+     * @return what knows the land of the box, or null if it has not been looked at
+     */
+    public Hints landOf(Island island) {
+        return isReady(island) ? lands.get(areaOf(island).id()).getNow(null) : null;
+    }
+
     private Answer answer(Hints hints, Island island) {
         Set<String> earned = Set.copyOf(addon.getAdvManager().getIsland(island).getAdvancements());
         int size = island.getProtectionRange();

@@ -194,6 +194,37 @@ public class GrowthSimulator {
         };
     }
 
+    /**
+     * Lists the things a box lacks for an advancement: the blocks, mobs, biomes and
+     * structures that are not in it. An advancement that waits for another one lacks what
+     * that one lacks.
+     * @param advancement an advancement
+     * @param size the size of the box
+     * @param earned advancements the box has
+     * @return every way of meeting each need that is not met, as far as it is a thing
+     */
+    public List<Alternative> lacking(String advancement, int size, Set<String> earned) {
+        List<Alternative> lacks = new ArrayList<>();
+        lacking(advancement, Math.min(size, survey.getRadius()), earned, new LinkedHashSet<>(), lacks);
+        return lacks;
+    }
+
+    private void lacking(String advancement, int size, Set<String> earned, Set<String> trail,
+            List<Alternative> lacks) {
+        List<Need> needs = requirements.getNeeds(advancement);
+        if (needs == null || !trail.add(advancement)) {
+            return;
+        }
+        needs.stream().filter(need -> !isMet(need, size, earned)).flatMap(need -> need.alternatives().stream())
+                .forEach(a -> {
+                    if (a.type() == Requirements.Type.RESOURCE && !lacks.contains(a)) {
+                        lacks.add(a);
+                    } else if (a.type() == Requirements.Type.AFTER) {
+                        lacking(a.names(), size, earned, trail, lacks);
+                    }
+                });
+    }
+
     private Blocked blocked(String advancement, int size, Set<String> earned) {
         List<String> missing = new ArrayList<>();
         boolean impossible = false;
