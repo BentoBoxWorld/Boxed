@@ -40,8 +40,14 @@ public class BoxedChunkGenerator extends AbstractBoxedChunkGenerator {
         return world.getPopulators();
     }
 
+    /**
+     * Copies the template chunk into the world.
+     * <p>
+     * This must not be done in {@code generateNoise}. From Minecraft 26.4 the noise stage only
+     * keeps air, fluids and "solid", so every solid block placed there turns into stone.
+     */
     @Override
-    public void generateNoise(WorldInfo worldInfo, Random r, int chunkX, int chunkZ, ChunkData cd) {
+    public void generateSurface(WorldInfo worldInfo, Random r, int chunkX, int chunkZ, ChunkData cd) {
         TemplateChunk chunk = addon.getTemplateChunk(worldInfo.getEnvironment(), chunkX, chunkZ);
         if (chunk != null) {
             chunk.copyTo(cd);
