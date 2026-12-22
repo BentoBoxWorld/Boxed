@@ -100,7 +100,7 @@ Because advancements are per-world in vanilla but Boxed runs multiple worlds on 
 
 ### Resources packaged at build time
 
-`pom.xml` filters `src/main/resources` but copies `structures/*.nbt`, `locales/*.yml`, `blueprints/*.blu|*.json` and everything in `areas/` unfiltered into the jar at specific targetPaths. New resource types need a matching `<resource>` block or they won't ship.
+`pom.xml` filters `src/main/resources` but copies `structures/*.nbt`, `locales/*.yml`, `blueprints/*.blueprint|*.json` and everything in `areas/` unfiltered into the jar at specific targetPaths. New resource types need a matching `<resource>` block or they won't ship.
 
 ## Testing notes
 
