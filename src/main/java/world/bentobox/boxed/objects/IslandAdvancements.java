@@ -20,6 +20,8 @@ public class IslandAdvancements implements DataObject {
     String uniqueId;
     @Expose
     List<String> advancements = new ArrayList<>();
+    @Expose
+    int deeds;
 
     /**
      * @param uniqueId unique ID
@@ -43,6 +45,20 @@ public class IslandAdvancements implements DataObject {
      */
     public List<String> getAdvancements() {
         return advancements;
+    }
+
+    /**
+     * @return how many land deeds the box has used. Each made it larger by one.
+     */
+    public int getDeeds() {
+        return deeds;
+    }
+
+    /**
+     * @param deeds how many land deeds the box has used
+     */
+    public void setDeeds(int deeds) {
+        this.deeds = deeds;
     }
 
     /**
