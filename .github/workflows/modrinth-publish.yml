@@ -27,7 +27,7 @@ jobs:
         run: mvn -B clean package -DskipTests -DgenerateBackupPoms=false -Pmaster --file pom.xml
 
       - name: Upload to Modrinth
-        uses: cloudnode-pro/modrinth-publish@v2
+        uses: cloudnode-pro/modrinth-publish@b9509165154967230d3a8f4fab4dd56fc533a30d # v2.5.3
         with:
           token: ${{ secrets.MODRINTH_TOKEN }}
           project: F4I5miJX
