@@ -1,0 +1,2163 @@
+#
+# Ceci est un fichier YML. Fais attention en le modifiant. Vérifie tes modifications avec #
+# un validateur YAML comme celui de http://yaml-online-parser.appspot.com                #
+boxed:
+  # Mots que BentoBox utilise dans ses propres messages quand il parle d'une île
+  prefixes:
+    island: boîte
+    Island: Boîte
+    Islands: Boîtes
+    an-island: une boîte
+    islands: boîtes
+    # Utilisés par les messages en français du cœur de BentoBox
+    your-island: ta boîte
+    Your-island: Ta boîte
+    the-island: "la boîte"
+    The-island: "La boîte"
+    their-island: sa boîte
+    Their-island: Sa boîte
+  # Livres dans les blueprints. Un livre dont la première page ne contient qu'un tag, comme [welcome],
+  # reçoit le texte ci-dessous quand une boîte est créée. [name] est le nom du joueur, et une ligne
+  # qui ne contient que [page] commence une nouvelle page. Ajoute signed: false pour laisser un livre
+  # et une plume modifiable. Une zone qui a son propre blueprint peut avoir son propre livre : donne
+  # un autre tag au livre.
+  books:
+    welcome:
+      title: Boxed
+      author: tastybento
+      text: |
+        Bienvenue dans Boxed !
+
+        Accomplis des progrès pour agrandir ta boîte !
+
+        Joue seul ou en équipe.
+
+        Utilise des perles de l'Ender pour déplacer ta boîte, mais fais gaffe !
+  areas:
+    errors:
+      not-ready: '&c Cette zone est nouvelle, elle sera prête après le redémarrage du serveur.'
+      closed: '&c On ne peut plus créer de nouvelles boîtes dans cette zone.'
+      locked: '&c Tu n''as pas encore débloqué cette zone.'
+      requires: '&c Atteins d''abord la taille [number] dans la zone [name].'
+      requires-box: '&c Commence d''abord une boîte dans la zone [name].'
+      already-have: '&c Tu as déjà une boîte dans cette zone.'
+  completed: '&a [name] accompli !'
+  size-changed: '&a Taille de la boîte augmentée de [number] !'
+  unlocked:
+    title: '&6 Félicitations !'
+    subtitle: '&a Tu as débloqué [name]'
+    message: '&a Ta boîte a atteint la taille &e [number]&a. Tu as débloqué &e [name]&a ! Commence une boîte là-bas avec &b /[label] create&a. Tu gardes cette boîte.'
+  hint:
+    description: demander ce que ta boîte peut faire ensuite
+    # Affichés une ligne à la fois, pendant que le terrain d'une boîte est encore en cours d'analyse
+    general: |-
+      &a Creuser révèle des choses.
+      &a Essaie de planter un arbre.
+      &a Pour avancer, il faut descendre.
+      &a Chaque progrès agrandit ta boîte.
+      &a D'abord le bois, puis la roche, puis le fer.
+      &a Replante chaque arbre. Les pousses sont précieuses.
+      &a Ouvre l'écran des progrès pour voir ce qui t'attend.
+      &a L'eau et la lave, ça vaut le coup de les garder.
+      &a Une boîte plus grande a de la place pour plus d'animaux et de monstres.
+      &a Ce qu'il te faut ensuite est souvent juste sous tes pieds.
+    progress: '&7 Calcul des indices pour ton terrain : &b [number]%'
+    try: '&a Essaie ça ensuite : &e [name]&a. &7 [description] &a Ça agrandit ta boîte de &e [number]&a.'
+    wait: '&e Tu as fait ton dernier indice. Le prochain sera prêt dans &b [number]&e.'
+    stuck: '&e Rien n''est à portée de ta boîte pour l''instant. Le plus proche est &b [name]&e, qui demande encore : &7 [needs]'
+    done: '&a Ta boîte n''a plus rien à gagner ici. Bien joué !'
+    unknown: '&c Impossible de trouver un indice pour cette boîte.'
+  trader:
+    came: '&a Un marchand ambulant est venu dans ta boîte. Il a peut-être ce qu''il te faut.'
+    here: '&e Le marchand ambulant est toujours dans ta boîte.'
+    wait: '&e Le marchand ambulant reviendra dans &b [number]&e.'
+    away: '&e Mets-toi dans ta boîte et redemande : un marchand ambulant viendra peut-être.'
+    deed-name: '&6 Titre de propriété'
+    deed-lore: '&7 Utilise-le dans ta boîte pour l''agrandir de un.'
+    deed-used: '&a Le titre est à toi. Ta boîte fait maintenant la taille &b [number]&a.'
+    deed-away: '&c Un titre de propriété ne peut être utilisé que dans ta propre boîte.'
+    deed-full: '&c Ta boîte a déjà tout son terrain.'
+  size-decreased: '&c Taille de la boîte réduite de [number] !'
+  user-completed: '&a [name] a accompli [description] !'
+  adv-disallowed: '&c Tu ne peux accomplir des progrès que dans ta propre boîte. Annulation de [description].'
+  general:
+    errors:
+      no-box: '&c Tu n''as pas de boîte !'
+      player-has-box: '&c Ce joueur a déjà une boîte !'
+      player-has-no-box: '&c Ce joueur n''a pas de boîte !'
+      already-have-box: '&c Tu as déjà une boîte !'
+      no-safe-location-found: '&c Impossible de trouver un endroit sûr dans la boîte pour te téléporter.'
+      not-owner: '&c Tu n''es pas le propriétaire de la boîte !'
+      player-is-not-owner: '&b [name] &c n''est propriétaire d''aucune boîte !'
+      not-on-box: '&c Tu n''es pas dans une boîte !'
+      no-island: '&c Tu n''as pas de boîte !'
+      player-has-island: '&c Ce joueur a déjà une boîte !'
+      player-has-no-island: '&c Ce joueur n''a pas de boîte !'
+      already-have-island: '&c Tu as déjà une boîte !'
+      no-safe-location: '&c Aucun endroit sûr trouvé dans la boîte !'
+      no-teleport-outside: '&c Tu ne peux pas te téléporter en dehors de ta boîte'
+
+  commands:
+    admin:
+      maxhomes:
+        description: changer le nombre de maisons autorisées sur cette boîte ou sur la boîte d'un joueur
+        parameters: <nombre / joueur> <nombre> [nom de la boîte]
+        max-homes-set: '&a [name] : nombre max de maisons de la boîte réglé sur [number]'
+        errors:
+          unknown-box: Boîte inconnue ! [name]
+      resethome:
+        description: remettre la maison du joueur à sa position par défaut
+        parameters: <joueur> [nom de la boîte]
+        cleared: '&b Maison réinitialisée. [name]'
+      resets:
+        description: modifier le compteur de réinitialisations des joueurs
+        set:
+          description: définit combien de fois ce joueur a réinitialisé sa boîte
+          parameters: <joueur> <réinitialisations>
+          success: '&b [name]&a : le compteur de réinitialisations de sa boîte est maintenant de &b [number]&a.'
+        reset:
+          description: remet à 0 le compteur de réinitialisations de la boîte du joueur
+          parameters: <joueur>
+          success-everyone: '&a Compteur de réinitialisations remis à &b 0&a pour &b tout le monde&a.'
+          success: '&a Compteur de réinitialisations de &b [name]&a remis à &b 0&a.'
+        add:
+          description: augmente le compteur de réinitialisations de la boîte du joueur
+          parameters: <joueur> <réinitialisations>
+          success: '&a Ajout de &b [number] &a réinitialisations à &b [name], ce qui porte le total à &b [total]&a réinitialisations.'
+        remove:
+          description: diminue le compteur de réinitialisations de la boîte du joueur
+          parameters: <joueur> <réinitialisations>
+          success: '&a Retrait de &b [number] &a réinitialisations à la boîte de &b [name]&a, ce qui ramène le total à &b[total]&a réinitialisations.'
+      purge:
+        parameters: '[jours]'
+        description: purge les boîtes abandonnées depuis plus de [jours] jours
+        days-one-or-more: Indique au moins 1 jour.
+        purgable-boxes: '&a &b [number] &a boîtes à purger trouvées.'
+        too-many: |
+          &b Ça fait beaucoup, et la suppression peut prendre très longtemps.
+          &b Pense à utiliser le plugin Regionerator pour supprimer les chunks du monde
+          &b et à régler keep-previous-box-on-reset: true dans le config.yml de BentoBox.
+          &b Lance ensuite une purge.
+        purge-in-progress: '&c Purge en cours. Utilise &b /[label] purge stop &c pour l''annuler.'
+        scanning: '&a Analyse des boîtes dans la base de données. Ça peut prendre un moment selon leur nombre...'
+        scanning-in-progress: '&c Analyse en cours, patiente'
+        none-found: '&c Aucune boîte à purger.'
+        total-boxes: '&a Tu as [number] boîtes dans ta base de données, tous mondes confondus.'
+        number-error: '&c L''argument doit être un nombre de jours'
+        confirm: '&d Tape &b /[label] purge confirm &d pour commencer la purge'
+        completed: '&a Purge arrêtée.'
+        see-console-for-status: '&a Purge lancée. Regarde la console pour suivre son avancement, ou utilise &b /[label] purge status&a.'
+        no-purge-in-progress: '&c Aucune purge en cours pour le moment.'
+        protect:
+          description: active/désactive la protection contre la purge de la boîte
+          move-to-box: '&c Va d''abord dans une boîte !'
+          protecting: '&a Cette boîte est maintenant protégée de la purge.'
+          unprotecting: '&a Protection contre la purge retirée.'
+        stop:
+          description: arrête une purge en cours
+          stopping: Arrêt de la purge
+        unowned:
+          description: purge les boîtes sans propriétaire
+          unowned-boxes: '&a &b [number] &a boîtes sans propriétaire trouvées.'
+        status:
+          description: affiche l'avancement de la purge
+          status: '&b [purged] &a boîtes purgées sur &b [purgeable] &7(&b[percentage] %&7)&a.'
+      team:
+        description: gérer les équipes
+        add:
+          parameters: <propriétaire> <joueur>
+          description: ajouter un joueur à l'équipe du propriétaire
+          name-not-owner: '&c [name] n''est pas le propriétaire.'
+          name-has-box: '&c [name] a déjà une boîte. Désinscris-le ou supprime-la d''abord !'
+          success: '&b [name]&a a été ajouté à la boîte de &b [owner]&a.'
+          name-has-island: '&c [name] a déjà une boîte. Désinscris-le ou supprime-la d''abord !'
+        disband:
+          parameters: <propriétaire>
+          description: dissoudre l'équipe du propriétaire
+          use-disband-owner: '&c Ce n''est pas le propriétaire ! Utilise disband [owner].'
+          disbanded: '&c Un admin a dissous ton équipe !'
+          success: '&b [name]&a : son équipe a été dissoute.'
+        fix:
+          description: analyse et corrige les joueurs membres de plus d'une boîte dans la base de données
+          scanning: Analyse de la base de données en cours...
+          duplicate-owner: '&c Ce joueur possède plus d''une boîte dans la base de données : [name]'
+          player-has: '&c Le joueur [name] a [number] boîtes'
+          duplicate-member: '&c Le joueur [name] est membre de plus d''une boîte dans la base de données'
+          rank-on-box: '&c [rank] sur la boîte en [xyz]'
+          fixed: '&a Corrigé'
+          done: '&a Analyse terminée'
+        kick:
+          parameters: <joueur de l'équipe>
+          description: exclure un joueur d'une équipe
+          cannot-kick-owner: '&c Tu ne peux pas exclure le propriétaire. Exclus d''abord les membres.'
+          not-in-team: '&c Ce joueur ne fait pas partie d''une équipe.'
+          admin-kicked: '&c Un admin t''a exclu de l''équipe.'
+          success: '&b [name] &a a été exclu de la boîte de &b [owner]&a.'
+        setowner:
+          parameters: <joueur>
+          description: transfère la propriété de la boîte au joueur
+          already-owner: '&c [name] est déjà propriétaire de cette boîte !'
+          must-be-on-box: '&c Tu dois être sur la boîte pour définir le propriétaire'
+          confirmation: '&a Tu es sûr de vouloir faire de [name] le propriétaire de la boîte en [xyz] ?'
+          success: '&b [name]&a est maintenant propriétaire de cette boîte.'
+          extra-boxes: '&c Attention : ce joueur possède maintenant [number] boîtes. C''est plus que ce qu''autorisent la config ou les permissions : [max].'
+      range:
+        description: gérer le rayon de protection d'une boîte
+        invalid-value:
+          too-low: '&c Le rayon de protection doit être supérieur à &b 1&c !'
+          too-high: '&c Le rayon de protection doit être inférieur ou égal à &b [number]&c !'
+          same-as-before: '&c Le rayon de protection est déjà réglé sur &b [number]&c !'
+        display:
+          already-off: '&c Les indicateurs sont déjà masqués'
+          already-on: '&c Les indicateurs sont déjà affichés'
+          description: affiche/masque les indicateurs du rayon de la boîte
+          hiding: '&2 Indicateurs de rayon masqués'
+          hint: |-
+            &c Les icônes de barrière rouges &f montrent la limite actuelle de la zone protégée de la boîte.
+            &7 Les particules grises &f montrent la limite max de la boîte.
+            &a Les particules vertes &f montrent le rayon protégé par défaut si le rayon de protection de la boîte est différent.
+          showing: '&2 Indicateurs de rayon affichés'
+        set:
+          parameters: <joueur> <rayon> [position de la boîte]
+          description: définit le rayon de protection de la boîte
+          success: '&a Rayon de protection de la boîte réglé sur &b [number]&a.'
+        reset:
+          parameters: <joueur>
+          description: remet le rayon de protection de la boîte à la valeur par défaut du monde
+          success: '&a Rayon de protection de la boîte remis à &b [number]&a.'
+        add:
+          description: augmente le rayon de protection de la boîte
+          parameters: <joueur> <rayon> [position de la boîte]
+          success: '&a Rayon de protection de la boîte de &b [name]&a augmenté à &b [total] &7 (&b +[number]&7 )&a.'
+        remove:
+          description: diminue le rayon de protection de la boîte
+          parameters: <joueur> <rayon> [position de la boîte]
+          success: '&a Rayon de protection de la boîte de &b [name]&a réduit à &b [total] &7 (&b -[number]&7 )&a.'
+      register:
+        parameters: <joueur>
+        description: attribue au joueur la boîte sans propriétaire sur laquelle tu te trouves
+        registered-box: '&a [name] est maintenant enregistré sur la boîte en [xyz].'
+        reserved-box: '&a La boîte en [xyz] est réservée pour [name].'
+        already-owned: '&c Cette boîte appartient déjà à un autre joueur !'
+        no-box-here: '&c Il n''y a aucune boîte ici. Confirme pour en créer une.'
+        in-deletion: '&c Cet emplacement de boîte est en cours de suppression. Réessaie plus tard.'
+        cannot-make-box: '&c Impossible de placer une boîte ici, désolé. Regarde la console pour les erreurs éventuelles.'
+        box-is-spawn: '&6 Cette boîte est le spawn. Tu es sûr ? Retape la commande pour confirmer.'
+        registered-island: '&a Joueur enregistré sur la boîte en [xyz].'
+        no-island-here: '&c Il n''y a aucune boîte de joueur ici. Confirme pour en créer une.'
+      unregister:
+        parameters: <propriétaire> [x,y,z]
+        description: retire le propriétaire de la boîte mais garde les blocs de la boîte
+        unregistered-box: '&a [name] n''est plus propriétaire de la boîte en [xyz].'
+        errors:
+          unknown-box-location: '&c Position de la boîte inconnue'
+          specify-box-location: '&c Indique la position de la boîte au format x,y,z'
+          player-has-more-than-one-box: '&c Ce joueur a plus d''une boîte. Précise laquelle.'
+        unregistered-island: '&a Le joueur n''est plus propriétaire de la boîte en [xyz].'
+      info:
+        parameters: <joueur>
+        description: affiche les infos de l'endroit où tu es ou de la boîte d'un joueur
+        no-box: '&c Tu n''es pas sur une boîte en ce moment...'
+        title: ========== Infos boîte ============
+        box-uuid: 'UUID : [uuid]'
+        owner: 'Propriétaire : [owner] ([uuid])'
+        last-login: 'Dernière connexion : [date]'
+        last-login-date-time-format: EEE dd MMM yyyy HH:mm:ss zzz
+        deaths: 'Morts : [number]'
+        resets-left: 'Réinitialisations : [number] (max : [total])'
+        max-homes: 'Maisons max : [number]'
+        team-members-title: 'Membres de l''équipe :'
+        team-owner-format: '&a [name] [rank]'
+        team-member-format: '&b [name] [rank]'
+        box-protection-center: 'Centre de la zone de protection : [xyz]'
+        box-center: 'Centre de la boîte : [xyz]'
+        box-coords: 'Coordonnées de la boîte : de [xz1] à [xz2]'
+        boxes-in-trash: '&d Ce joueur a des boîtes dans la corbeille.'
+        protection-range: 'Rayon de protection : [range]'
+        protection-range-bonus-title: '&b Comprend ces bonus :'
+        protection-range-bonus: 'Bonus : [number]'
+        purge-protected: Boîte protégée contre la purge
+        max-protection-range: 'Plus grand rayon de protection atteint : [range]'
+        protection-coords: 'Coordonnées de la protection : de [xz1] à [xz2]'
+        is-spawn: Cette boîte est une boîte de spawn
+        banned-players: 'Joueurs bannis :'
+        banned-format: '&c [name]'
+        unowned: '&c Sans propriétaire'
+        bundle: '&a Pack de blueprints utilisé pour créer la boîte : &b [name]'
+        no-island: '&c Tu n''es pas dans une boîte enregistrée en ce moment...'
+        island-location: 'Position de la zone : [xyz]'
+        island-coords: 'Coordonnées de la zone : de [xz1] à [xz2]'
+      switch:
+        description: active/désactive le contournement des protections
+        op: '&c Les OP contournent toujours les protections. Retire-toi l''OP pour utiliser cette commande.'
+        removing: '&a Contournement des protections désactivé...'
+        adding: '&a Contournement des protections activé...'
+      switchto:
+        parameters: <joueur> <numéro>
+        description: remplace la boîte du joueur par celle de la corbeille portant ce numéro
+        out-of-range: '&c Le nombre doit être entre 1 et [number]. Utilise &l [label] trash [player] &r &c pour voir le numéro de chaque boîte'
+        cannot-switch: '&c Échec du changement. Regarde le journal de la console pour l''erreur.'
+        success: '&a La boîte du joueur a bien été remplacée par celle choisie.'
+      trash:
+        no-unowned-in-trash: '&c Aucune boîte sans propriétaire dans la corbeille'
+        no-boxes-in-trash: '&c Ce joueur n''a aucune boîte dans la corbeille'
+        parameters: '[joueur]'
+        description: affiche les boîtes sans propriétaire ou les boîtes du joueur dans la corbeille
+        title: '&d =========== Boîtes dans la corbeille ==========='
+        count: '&l &d Boîte [number] :'
+        use-switch: '&a Utilise &l [label] switchto <joueur> <numéro>&r &a pour basculer le joueur sur la boîte de la corbeille'
+        use-emptytrash: '&a Utilise &l [label] emptytrash [player]&r &a pour supprimer définitivement le contenu de la corbeille'
+      emptytrash:
+        parameters: '[joueur]'
+        description: Vide la corbeille d'un joueur, ou toutes les boîtes sans propriétaire de la corbeille
+        success: '&a Corbeille vidée.'
+      version:
+        description: affiche la version de BentoBox et des addons
+      setrange:
+        parameters: <joueur> <rayon>
+        description: définit le rayon de la boîte du joueur
+        range-updated: '&a Rayon de la boîte mis à jour à &b [number]&a.'
+      reload:
+        description: recharger
+      tp:
+        parameters: <joueur> [boîte du joueur]
+        description: te téléporte sur la boîte d'un joueur
+        manual: '&c Aucun point de téléportation sûr trouvé ! Téléporte-toi à la main près de &b [location] &c et va voir'
+      tpuser:
+        parameters: <joueur à téléporter> <joueur de la boîte> [boîte du joueur]
+        description: téléporter un joueur vers la boîte d'un autre joueur
+      getrank:
+        parameters: <joueur> [propriétaire de la boîte]
+        description: affiche le rang d'un joueur sur sa boîte ou sur la boîte du propriétaire
+        rank-is: '&a Son rang est &b [rank] &a sur la boîte de &b [name]&a.'
+      setrank:
+        parameters: <joueur> <rang> [propriétaire de la boîte]
+        description: définit le rang d'un joueur sur sa boîte ou sur la boîte du propriétaire
+        unknown-rank: '&c Rang inconnu !'
+        not-possible: '&c Le rang doit être supérieur à visiteur.'
+        rank-set: '&a Rang changé de &b [from] &a à &b [to] &a sur la boîte de &b [name]&a.'
+      setprotectionlocation:
+        parameters: '[coordonnées x y z]'
+        description: définit ta position actuelle ou [x y z] comme centre de la zone de protection de la boîte
+        box: '&c Ça va affecter la boîte en [xyz] appartenant à « [name] ».'
+        confirmation: '&c Tu es sûr de vouloir définir [xyz] comme centre de la protection ?'
+        success: '&a [xyz] est maintenant le centre de la protection.'
+        fail: '&c Impossible de définir [xyz] comme centre de la protection.'
+        box-location-changed: '&a [user] a déplacé le centre de protection de la boîte en [xyz].'
+        xyz-error: '&c Indique trois coordonnées entières, par exemple : 100 120 100'
+      setspawn:
+        description: définit une boîte comme spawn de ce mode de jeu
+        already-spawn: '&c Cette boîte est déjà un spawn !'
+        no-box-here: '&c Il n''y a aucune boîte ici.'
+        confirmation: '&c Tu es sûr de vouloir faire de cette boîte le spawn de ce monde ?'
+        success: '&a Cette boîte est maintenant le spawn de ce monde.'
+        no-island-here: '&c Il n''y a aucune boîte enregistrée ici.'
+      setspawnpoint:
+        description: définit ta position actuelle comme point de spawn de cette boîte
+        no-box-here: '&c Il n''y a aucune boîte ici.'
+        confirmation: '&c Tu es sûr de vouloir définir cette position comme point de spawn de cette boîte ?'
+        success: '&a Cette position est maintenant le point de spawn de cette boîte.'
+        box-spawnpoint-changed: '&a [user] a changé le point de spawn de la boîte.'
+      settings:
+        parameters: '[joueur]/[flag du monde]/spawn-box [flag/active/disable] [rang/active/disable]'
+        description: ouvre le menu des paramètres ou modifie un paramètre
+        unknown-setting: '&c Paramètre inconnu'
+      blueprint:
+        parameters: <load/copy/paste/pos1/pos2/save>
+        description: gérer les blueprints
+        bedrock-required: '&c Un blueprint doit contenir au moins un bloc de bedrock !'
+        copy-first: '&c Copie d''abord !'
+        file-exists: '&c Le fichier existe déjà, l''écraser ?'
+        no-such-file: '&c Ce fichier n''existe pas !'
+        could-not-load: '&c Impossible de charger ce fichier !'
+        could-not-save: '&c Hmm, un problème est survenu en enregistrant ce fichier : [message]'
+        set-pos1: '&a Position 1 définie en [vector]'
+        set-pos2: '&a Position 2 définie en [vector]'
+        set-different-pos: '&c Choisis un autre emplacement, cette position est déjà définie !'
+        need-pos1-pos2: '&c Définis d''abord pos1 et pos2 !'
+        copying: '&b Copie des blocs...'
+        copied-blocks: '&b [number] blocs copiés dans le presse-papiers'
+        look-at-a-block: '&c Regarde un bloc à 20 blocs maximum pour le définir'
+        mid-copy: '&c Une copie est en cours. Attends qu''elle soit terminée.'
+        copied-percent: '&6 Copie : [number]%'
+        copy:
+          parameters: '[air]'
+          description: copie la zone définie par pos1 et pos2 dans le presse-papiers, et en option les blocs d'air
+        delete:
+          parameters: <nom>
+          description: supprime le blueprint
+          no-blueprint: '&b [name] &c n''existe pas.'
+          confirmation: |
+            &c Tu es sûr de vouloir supprimer ce blueprint ?
+            &c Une fois effacé, il n'y a aucun moyen de le récupérer.
+          success: '&a Blueprint &b [name]&a supprimé.'
+        load:
+          parameters: <nom>
+          description: charge un blueprint dans le presse-papiers
+        list:
+          description: affiche les blueprints disponibles
+          no-blueprints: '&c Aucun blueprint dans le dossier des blueprints !'
+          available-blueprints: '&a Blueprints disponibles au chargement :'
+        origin:
+          description: place l'origine du blueprint à ta position
+        paste:
+          description: colle le contenu du presse-papiers à ta position
+          pasting: '&a Collage en cours...'
+        pos1:
+          description: définit le 1er coin du cuboïde à copier
+        pos2:
+          description: définit le 2e coin du cuboïde à copier
+        save:
+          parameters: <nom du blueprint>
+          description: enregistre le contenu copié dans le presse-papiers
+        rename:
+          parameters: <nom du blueprint> <nouveau nom>
+          description: renommer un blueprint
+          success: '&a Le blueprint &b [old] &a a été renommé en &b [display]&a. Son nom de fichier est maintenant &b [name]&a.'
+          pick-different-name: '&c Indique un nom différent du nom actuel du blueprint.'
+        management:
+          back: Retour
+          instruction: Clique sur un blueprint puis clique ici
+          title: Gestion des packs de blueprints
+          edit: Clique pour modifier
+          rename: Clic droit pour renommer
+          edit-description: Clique pour modifier la description
+          world-name-syntax: 'Monde [name]'
+          world-instructions: |
+            Place un blueprint
+            à droite pour le définir
+          trash: Corbeille
+          no-trash: Suppression impossible
+          trash-instructions: Clic droit ici pour supprimer
+          no-trash-instructions: Impossible de supprimer le pack par défaut
+          permission: Permission
+          no-permission: Aucune permission
+          perm-required: Obligatoire
+          no-perm-required: Impossible de définir une permission pour le pack par défaut
+          perm-not-required: Non obligatoire
+          perm-format: '&e '
+          remove: Clic droit pour supprimer
+          blueprint-instruction: |
+            Clique pour sélectionner,
+            puis ajoute au pack.
+            Clic droit pour renommer.
+          select-first: Sélectionne d'abord un blueprint
+          new-bundle: Nouveau pack
+          new-bundle-instructions: Clique pour créer un nouveau pack
+          name:
+            quit: quitter
+            prompt: Saisis un nom, ou « quitter » pour quitter
+            too-long: '&c Nom trop long : 32 caractères maximum.'
+            pick-a-unique-name: Choisis un nom qui n'est pas déjà pris
+            stripped-char-in-unique-name: '&c Certains caractères non autorisés ont été retirés. &a Le nouvel ID sera &b [name]&a.'
+            success: Succès !
+            conversation-prefix: '>'
+          description:
+            quit: quitter
+            instructions: |
+              Saisis une description sur plusieurs lignes pour [name],
+              puis « quitter » seul sur une ligne pour terminer.
+            default-color: ''
+            success: Succès !
+            cancelling: Annulation
+          slot: '&f Emplacement préféré [number]'
+          slot-instructions: |
+            &a Clic gauche pour augmenter
+            &a Clic droit pour diminuer
+          times: |
+            &a Utilisations simultanées max par joueur
+            &a Clic gauche pour augmenter
+            &a Clic droit pour diminuer
+          unlimited-times: Illimité
+          maximum-times: Max [number] fois
+      resetflags:
+        parameters: '[flag]'
+        description: Remet les flags de toutes les boîtes aux valeurs par défaut du config.yml
+        confirm: '&4 Ça va remettre le ou les flags à leur valeur par défaut sur toutes les boîtes !'
+        success: '&a Les flags de toutes les boîtes ont été remis aux valeurs par défaut.'
+        success-one: '&a Flag [name] remis à sa valeur par défaut sur toutes les boîtes.'
+      world:
+        description: Gérer les paramètres du monde
+      delete:
+        parameters: <joueur>
+        description: supprime la boîte d'un joueur
+        cannot-delete-owner: '&c Tous les membres de la boîte doivent en être exclus avant de pouvoir la supprimer.'
+        deleted-box: '&a La boîte en &e [xyz] &a a été supprimée.'
+        deleted-island: '&a La zone en &e [xyz] &a a été régénérée.'
+      deletehomes:
+        parameters: <joueur>
+        description: supprime toutes les maisons nommées d'une boîte
+        warning: '&c Toutes les maisons nommées de la boîte vont être supprimées !'
+      why:
+        parameters: <joueur>
+        description: active/désactive le rapport de débogage des protections dans la console
+        turning-on: '&a Débogage console activé pour &b [name].'
+        turning-off: '&a Débogage console désactivé pour &b [name].'
+      deaths:
+        description: modifier le nombre de morts des joueurs
+        reset:
+          description: remet à 0 le nombre de morts du joueur
+          parameters: <joueur>
+          success: '&a Nombre de morts de &b [name]&a remis à &b 0&a.'
+        set:
+          description: définit le nombre de morts du joueur
+          parameters: <joueur> <morts>
+          success: '&a Nombre de morts de &b [name]&a réglé sur &b [number]&a.'
+        add:
+          description: ajoute des morts au joueur
+          parameters: <joueur> <morts>
+          success: '&a Ajout de &b [number] &a morts à &b [name], ce qui porte le total à &b [total]&a morts.'
+        remove:
+          description: retire des morts au joueur
+          parameters: <joueur> <morts>
+          success: '&a Retrait de &b [number] &a morts à &b [name], ce qui ramène le total à &b [total]&a morts.'
+      resetname:
+        description: réinitialise le nom de la boîte du joueur
+        success: '&a Nom de la boîte de [name] réinitialisé.'
+    bentobox:
+      description: commande d'administration de BentoBox
+      perms:
+        description: affiche les permissions effectives de BentoBox et des addons au
+          format YAML
+      about:
+        description: affiche les informations de copyright et de licence
+      reload:
+        description: recharge BentoBox et tous les addons, les paramètres et les traductions
+        locales-reloaded: '[prefix_bentobox]&2 Langues rechargées.'
+        addons-reloaded: '[prefix_bentobox]&2 Addons rechargés.'
+        settings-reloaded: '[prefix_bentobox]&2 Paramètres rechargés.'
+        addon: '[prefix_bentobox]&6 Rechargement de &b [name]&2 .'
+        addon-reloaded: '[prefix_bentobox]&b [name] &2 rechargé.'
+        warning: '[prefix_bentobox]&c Attention : un rechargement peut rendre le serveur
+          instable. Si tu vois des erreurs ensuite, redémarre le serveur.'
+        unknown-addon: '[prefix_bentobox]&c Addon inconnu !'
+        locales:
+          description: recharge les traductions
+      version:
+        plugin-version: '&2 Version de BentoBox : &3 [version]'
+        description: affiche les versions de BentoBox et des addons
+        loaded-addons: 'Addons chargés :'
+        loaded-game-worlds: 'Mondes de jeu chargés :'
+        addon-syntax: '&2 [name] &3 [version] &7 (&3 [state]&7 )'
+        game-world: '&2 [name] &7 (&3 [addon]&7 ) : &3 [worlds]'
+        server: '&2 Serveur : &3 [name] [version]&2 .'
+        database: '&2 Base de données : &3 [database]'
+      manage:
+        description: affiche le menu de gestion
+      catalog:
+        description: affiche le catalogue
+      locale:
+        description: effectue l'analyse des fichiers de traduction
+        see-console: |-
+          [prefix_bentobox]&a Regarde la console pour voir le résultat.
+          [prefix_bentobox]&a Cette commande est tellement bavarde que le résultat est illisible dans le chat...
+      migrate:
+        description: migre les données d'une base de données à une autre
+        players: '[prefix_bentobox]&6 Migration des joueurs'
+        names: '[prefix_bentobox]&6 Migration des pseudos'
+        addons: '[prefix_bentobox]&6 Migration des données des addons'
+        class: '[prefix_bentobox]&6 Migration de [description]'
+        migrated: '[prefix_bentobox]&a Migration terminée'
+        completed: '[prefix_bentobox]&a Terminé'
+      rank:
+        description: affiche, ajoute ou retire des rangs
+        parameters: '&a [list | add | remove] [référence du rang] [valeur du rang]'
+        add:
+          success: '&a [rank] ajouté avec la valeur [number]'
+          failure: '&c Impossible d''ajouter [rank] avec la valeur [number]. Un doublon, peut-être ?'
+        remove:
+          success: '&a [rank] retiré'
+          failure: '&c Impossible de retirer [rank] : rang inconnu.'
+        list: '&a Rangs enregistrés :'
+    confirmation:
+      confirm: '&c Retape la commande dans les &b [seconds] s&c  pour confirmer.'
+      previous-request-cancelled: '&6 Demande de confirmation précédente annulée.'
+      request-cancelled: '&c Délai de confirmation dépassé : &b demande annulée.'
+    delay:
+      previous-command-cancelled: '&c Commande précédente annulée'
+      stand-still: '&6 Ne bouge pas ! Téléportation dans [seconds] secondes.'
+      moved-so-command-cancelled: '&c Tu as bougé. Téléportation annulée !'
+    boxed:
+      help:
+        description: Lance une partie de Boxed ou téléporte-toi dans ta boîte
+      go:
+        parameters: '[numéro de maison]'
+      sethome:
+        parameters: '[numéro de maison]'
+    boxadmin:
+      place:
+        description: Place une structure de zone
+        parameters: <structure> [x y z] [rotation] [miroir] [NO_MOBS] - y peut valoir ground ou surface, avec un décalage comme ground-1
+        use-integers: '&c Les coordonnées doivent être des nombres entiers ou ~. La hauteur peut aussi valoir ground ou surface.'
+        wrong-world: '&c Cette commande ne marche que dans un monde Boxed'
+        unknown-structure: '&c Impossible de placer : structure inconnue'
+        unknown-rotation: '&c Impossible de placer : type de rotation inconnu'
+        unknown-mirror: '&c Impossible de placer : type de miroir inconnu'
+        saved: '&a Placée et enregistrée dans le fichier des structures de cette zone'
+        whole-placing: '&a Construction de &e [name]&a. Le terrain autour est chargé d''abord, ça prend quelques secondes...'
+        whole-placed: '&a Construction terminée : &e [name] &a autour de [xyz], environ [number] blocs de large, avec [mobs] monstres qui seront mis dans chaque boîte. &b /[label] areas structures &a affiche ce qui est placé.'
+        whole-failed: '&c Le jeu n''a pas voulu construire [name] ici. Certaines structures ne vont que sur certains terrains : essaie un autre endroit, ou regarde la console.'
+        whole-workshop-only: '&c Les structures entières ne se construisent que dans l''atelier. Utilise &b /[label] areas edit &c pour y aller.'
+        whole-no-turning: '&c Une structure entière ne peut être ni tournée ni mise en miroir. Le jeu l''adapte lui-même au terrain. Donne son nom, et x y z si elle ne doit pas aller là où tu es.'
+        saved-workshop: '&a Placée. Chaque boîte de la zone l''aura une fois la zone créée. &b /[label] areas structures &a affiche ce qui est placé.'
+        no-undo: '&c Il n''y a rien à annuler.'
+        console: '&c Depuis la console, les structures ne se placent que dans l''atelier, et il faut donner x, y et z.'
+        undo-failed: '&c Impossible d''annuler : la structure n''est plus connue.'
+        failed: '&c Impossible d''enregistrer dans le fichier des structures de cette zone. Regarde l''erreur dans la console'
+        unknown: '&c Paramètre inconnu : [label]'
+        undo-success: '&a Annulé. Certains changements ne peuvent pas être annulés.'
+      areas:
+        description: affiche les zones dans lesquelles on peut créer des boîtes
+        header: '&a Zones :'
+        entry: '&e [name] &7 - rangée [row], seed [seed], [number] boîtes'
+        entry-closed: '&7     fermée aux nouvelles boîtes'
+        entry-requires: '&7     débloquée par une boîte de taille [number] ou plus dans [name]'
+        unknown-area: '&c Aucune zone ne porte ce nom'
+        chain:
+          description: oblige les joueurs à agrandir une boîte dans une zone avant de pouvoir en commencer une autre
+          parameters: '[<zone> <première zone> <taille> | <zone> none]'
+          header: '&a Comment les zones se débloquent :'
+          entry-free: '&e [name] &7 - tout le monde peut commencer ici'
+          entry: '&e [name] &7 - demande une boîte de taille [number] ou plus dans [area]'
+          how: '&7 Enchaîne deux zones avec &b /[label] areas chain <zone> <première zone> <taille>&7 . Libère-en une avec &b /[label] areas chain <zone> none'
+          set: '&a Les joueurs doivent maintenant avoir une boîte de taille &e [number] &a ou plus dans &e [area] &a avant de pouvoir commencer une boîte dans &e [name]&a . Ils sont prévenus quand ils y arrivent.'
+          free: '&a Tout le monde peut maintenant commencer une boîte dans &e [name]&a .'
+          loop: '&c Ça ferait une boucle : &e [area] &c est elle-même débloquée par &e [name]&c .'
+          failed: '&c Impossible d''écrire areas.yml. Regarde la console.'
+        export:
+          description: exporte une zone sous forme de pack que d'autres serveurs peuvent ajouter
+          parameters: '<zone> [noblueprints]'
+          started: '&a Empaquetage de la zone &e [name]&a . Ça prend quelques minutes et le serveur continue de tourner.'
+          progress: '&a Empaquetage du terrain : &e [number] %'
+          done: '&a La zone &e [name] &a est empaquetée dans &e [file] &a ([size] Mo).'
+          how: '&7 Mets ce dossier dans le dossier &b import &7 de Boxed sur un autre serveur, et il aura la zone à son prochain démarrage. Pour qu''elle soit livrée avec Boxed, mets-la dans &b src/main/resources/areas &7 avant de compiler.'
+          busy: '&c Une zone est déjà en cours d''empaquetage. Attends qu''elle soit finie.'
+          failed: '&c Impossible d''empaqueter la zone. Regarde la console.'
+        tp:
+          description: va sur le terrain où sera la prochaine boîte d'une zone
+          parameters: <zone>
+          teleporting: '&a Téléportation vers la zone [name]...'
+          spectator: '&a Tu es maintenant en mode spectateur, car seuls les opérateurs peuvent se balader hors d''une boîte. Utilise /gamemode pour revenir en arrière quand tu retournes dans une boîte.'
+        rebuild:
+          description: reconstruit le terrain d'une zone au prochain redémarrage
+          parameters: <zone> [regenerate]
+          failed: '&c Impossible d''enregistrer la demande. Regarde l''erreur dans la console'
+          success: '&a Le terrain de [name] sera reconstruit à partir de ses mondes de seed au prochain redémarrage. Les boîtes déjà explorées ne changent pas.'
+          success-regenerate: '&a Les mondes de seed et le terrain de [name] seront regénérés au prochain redémarrage. Les boîtes déjà explorées ne changent pas.'
+        clean:
+          description: remet le terrain d'un emplacement de boîte inutilisé dans son état d'origine
+          parameters: '[x z]'
+          in-use: '&c Une boîte est utilisée à cet endroit. Supprime d''abord la boîte.'
+          success: '&a Le terrain de l''emplacement de boîte en [xyz] est en train d''être remis en état. Regarde la console pour savoir quand c''est fini.'
+        hints:
+          description: affiche, dans l'ordre, les indices donnés à une nouvelle boîte d'une zone, et où ils s'arrêtent
+          parameters: '<zone>'
+          unknown-area: '&c Aucune zone ne porte ce nom. Zones : &e [areas]'
+          started: '&a Analyse du terrain de [name]...'
+          step: '&7 [number]. &a à la taille &e [size]&a : &b [name] &a(+[score])'
+          more: '&7 ... et [number] de plus.'
+          stuck: '&e Après [number] indices, la boîte fait la taille &b [size] &e et plus rien n''est à portée. Le plus proche est &b [name]&e, qui demande encore : &7 [needs]'
+          done: '&a Après [number] indices, la boîte fait la taille &e [size] &a et a obtenu tout ce que le terrain peut offrir.'
+          failed: '&c Impossible d''analyser le terrain. Regarde la console.'
+        check:
+          description: simule la croissance d'une boîte et indique ce qui manque. Sans nom, vérifie la zone en cours de travail, à l'endroit choisi
+          parameters: '[zone]'
+          unknown-area: '&c Aucune zone ne porte ce nom. Zones : &e [areas]&c. Pour vérifier la zone sur laquelle tu travailles, utilise &b /[label] areas check &c sans nom.'
+          no-workshop: '&c Aucune zone n''est en cours de travail. Donne le nom d''une zone, ou commence avec &b /[label] areas edit'
+          started: '&a Analyse du terrain de [name]. Ça prend quelques secondes...'
+          started-here: '&a Copie du terrain autour de l''endroit choisi et simulation d''une boîte dessus. Ça prend environ une minute...'
+          points: '&a Points à portée : &e [earned] sur [total] &a([number] %).'
+          fills: '&a La boîte peut grandir jusqu''à remplir son terrain (taille [max]).'
+          stops: '&c La boîte arrête de grandir à la taille [size] sur [max] : il n''y a plus rien à obtenir.'
+          lack:
+            biome: '&7 [number] progrès demandent un biome que le terrain n''a pas. Voir &b /[label] areas biome auto'
+            structure: '&7 [number] progrès demandent une structure qui n''est pas là. Voir &b /[label] areas structures auto'
+            mob: '&7 [number] progrès demandent une créature que rien n''amène ici. Les biomes et les structures amènent des créatures.'
+            block: '&7 [number] progrès demandent un bloc que le terrain n''a pas.'
+            other: '&7 [number] progrès ne peuvent pas être obtenus pour d''autres raisons. Le rapport dit pourquoi.'
+          ore: '&a Minerai de fer sous la boîte aux tailles 1, 2, 4 et 8 : &e [iron]&a. Charbon à la taille [size] : &e [coal]&a.'
+          ore-short: '&c Peu de minerai de fer sous la boîte tant qu''elle est petite. Aux tailles 1, 2, 4 et 8 : &e [iron]&c. Charbon à la taille [size] : &e [coal]&c. Les joueurs ont besoin de fer pour les outils, un seau et une cisaille, et risquent d''être bloqués tôt. Essaie un autre endroit pour le départ, ou mets du fer dans le coffre de départ.'
+          ore-added: '&a Une petite boîte avait trop peu de minerai dessous, alors &e [iron] &a minerais de fer et &e [coal] &a minerais de charbon ont été placés dans la roche sous le départ.'
+          report: '&a Le rapport complet est dans &e [file]'
+          next: '&a Ajoute des biomes et des structures, puis vérifie à nouveau. Quand ça te va, enregistre avec &b /[label] areas make'
+        edit:
+          description: ouvre l'atelier de zones, où l'on crée et modifie les zones. Indique quoi faire ensuite
+          parameters: '[start <seed|random|same> [style de biomes] [zone] | go [nether|end] | discard confirm]'
+          invalid-seed: '&c La seed doit être un nombre entier'
+          none: '&c Aucune zone n''est en cours de travail. Commence-en une avec &b /[label] areas edit'
+          exists: '&c L''atelier est déjà ouvert. Ferme-le d''abord avec &b discard confirm&c.'
+          unknown-style: '&c Aucun style de biomes ne porte ce nom. Styles : &e [styles]'
+          started: '&a Travail commencé sur une zone avec la seed &e [seed] &a et le style de biomes &e [style]&a.'
+          status: '&a L''atelier est ouvert. Seed &e [seed]&a, style de biomes &e [style]&a, à partir de la zone &e [area]'
+          steps: '&7 1. &b /[label] areas spots &7 choisis un endroit. 2. &b areas check &7 vois ce qui manque. 3. &b areas biome auto &7 et &b areas structures auto &7 ajoute-le. 4. &b areas make <nom> &7 enregistre-le comme zone. L''atelier reste ouvert pour un autre endroit.'
+          ready: '&a Le monde est prêt.'
+          welcome: '&a Tu es dans l''atelier de zones, en mode créatif. On cherche des endroits où commencer une boîte. Appuie sur &b F &a(changer de main) pour ouvrir le menu de l''atelier à tout moment.'
+          failed: '&c Ça n''a pas marché. Regarde la console pour savoir pourquoi.'
+          discard-confirm: '&c Ça ferme l''atelier et supprime ses mondes. Les zones que tu as enregistrées sont gardées. Tape &b discard confirm &c pour le faire.'
+          discarded: '&a L''atelier est fermé.'
+          discard-failed: '&c L''atelier est fermé, mais un monde n''a pas pu être déchargé. Regarde la console.'
+          dialog:
+            start-title: Travailler sur une zone
+            start-body: Choisis une zone à modifier, ou crée-en une nouvelle. Laisse la seed vide pour une seed aléatoire, ou pour garder la seed de la zone choisie.
+            area: Zone
+            new-area: Une nouvelle zone
+            seed: Seed
+            style: Style de biomes
+            same-style: Comme la zone (les biomes de la seed pour une nouvelle zone)
+            go: Y aller
+            cancel: Annuler
+            status-title: Atelier de zones
+            status-body: 'Seed : [seed]. Endroit choisi : [xyz]. Zones enregistrées depuis ici : [areas]'
+            status-here-normal: 'Tu travailles sur le monde normal. Endroits, Biomes et Structures agissent sur le monde normal.'
+            status-here-nether: 'Tu travailles sur le Nether. Endroits, Biomes et Structures agissent sur le Nether.'
+            status-here-the_end: 'Tu travailles sur l''End. Il commence sur son île principale et garde ses propres biomes, donc seul Structures s''applique ici.'
+            status-steps: '1. Endroits : choisis où chaque boîte commence. 2. Vérifier : vois jusqu''où une boîte peut grandir et ce qui manque. 3. Biomes et Structures : ajoute ce qui manque, puis vérifie à nouveau. 4. Enregistrer comme zone : donne-lui un nom et les joueurs pourront l''utiliser. L''atelier reste ouvert : tu peux choisir un autre endroit dans cette seed et l''enregistrer aussi.'
+            go-overworld: Aller dans le monde normal
+            go-nether: Aller dans le Nether
+            go-end: Aller dans l'End
+            places: 1. Endroits de départ
+            check: 2. Vérifier cet endroit
+            biomes: 3. Biomes
+            structures: 3. Structures
+            start: 3. Commencer ici
+            blueprint: 3. Blueprint de départ
+            save: 4. Enregistrer comme zone
+            discard: Fermer l'atelier
+            save-for-later: Retour au travail
+            discard-title: Fermer l'atelier ?
+            discard-body: 'Les mondes temporaires sont supprimés, avec tout ce qu''ils contiennent qui n''a pas été enregistré comme zone. Les zones enregistrées depuis ici sont gardées : [areas]'
+        spots:
+          description: montre les endroits trouvés pour le centre de la boîte, ou en choisit un
+          parameters: '[nether] [numéro | here | <x> <z> | border]'
+          not-here: '&c Place-toi dans l''atelier, là où doit être le centre de la boîte, ou donne x et z.'
+          moved: '&a Le centre de la boîte est maintenant en &e [xyz]&a. Lance &b /[label] areas check &a pour voir ce qu''une boîte peut faire ici.'
+          moved-nether: '&a Le centre de la boîte dans le Nether est maintenant en &e [xyz]&a. Lance &b /[label] areas check &a pour voir ce qu''une boîte peut faire ici.'
+          no-nether: '&c L''atelier n''a pas de Nether.'
+          end: '&c L''End n''a qu''un seul endroit de départ, son île principale, donc il n''y a rien à choisir ici. Va dans le monde normal ou le Nether pour y choisir un endroit.'
+          looking-nether: '&a Toujours à la recherche de forteresses dans le Nether. Tu seras prévenu quand la recherche sera finie.'
+          nether-finished: '&a La recherche dans le Nether est finie : [number] endroits. Clique ici pour les voir, ou appuie sur &b F &a(changer de main) pour le menu de l''atelier.[run_command: /[label] areas spots nether][hover: Afficher les endroits trouvés dans le Nether]'
+          selected-nether: '&a L''endroit [number] en &e [xyz] &a est maintenant le centre de la boîte dans le Nether. &7 [description]'
+          looking: '&a Toujours à la recherche d''endroits où commencer une boîte. Tu seras prévenu dès qu''on en trouve un.'
+          found: '&a Le premier endroit de départ est prêt. Clique ici pour voir les endroits au fur et à mesure qu''ils sont trouvés, ou appuie sur &b F &a(changer de main) pour le menu de l''atelier.[run_command: /[label] areas spots][hover: Afficher les endroits trouvés]'
+          finished: '&a La recherche est finie : [number] endroits. Clique ici pour les voir, ou appuie sur &b F &a(changer de main) pour le menu de l''atelier.[run_command: /[label] areas spots][hover: Afficher les endroits trouvés]'
+          progress: '&a Endroits de départ : [number] sur [total] prêts. Appuie sur F pour le menu de l''atelier.'
+          entry: '&e [number] : &a [xyz] &7 [rating], [biome]. [description]'
+          entry-picked: '&e [number] : &a [xyz] &7 [rating], [biome]. [description] &b (choisi)'
+          rating:
+            strong: très bon départ
+            promising: départ prometteur
+            possible: départ possible
+            unlikely: départ peu probable
+          more-coming: '&7 [number] autres sont encore en cours d''analyse.'
+          unknown: '&c Il n''y a pas encore d''endroit avec ce numéro.'
+          selected: '&a L''endroit [number] en &e [xyz] &a est maintenant le centre de la boîte. Ensuite : &b /[label] areas check &a montre jusqu''où une boîte peut grandir ici et ce qui manque.[run_command: /[label] areas check][hover: Vérifier cet endroit]'
+          no-centre: '&c Choisis d''abord un endroit.'
+          border-on: '&a La bordure est affichée.'
+          border-off: '&a La bordure est masquée.'
+          dialog:
+            title: Endroits où commencer une boîte
+            title-nether: Endroits pour le centre du Nether
+            body-nether: Une forteresse ne se place pas comme les autres structures, elle doit venir avec le terrain. Clique sur un endroit pour y aller et en faire le centre du Nether de chaque boîte. Le premier endroit est celui où le Nether a commencé.
+            body: Clique sur un endroit pour y aller et en faire le centre de chaque boîte. La note ne concerne que le départ (terre ferme, bois, eau, roche et minerai à proximité). Elle ne dit pas que le terrain est complet, donc vérifie l'endroit après l'avoir choisi. Un bloc de diamant marque le centre et la bordure montre jusqu'où une boîte peut grandir.
+            body-looking: Clique sur un endroit pour y aller et en faire le centre de chaque boîte. La note ne concerne que le départ, donc vérifie l'endroit après l'avoir choisi. [number] autres sont encore en cours d'analyse.
+            button: '[number] : [rating] ([xyz])'
+            button-picked: '> [number] : [rating] ([xyz]) <'
+            tooltip: '[biome]. [description]'
+            border: Afficher ou masquer la bordure
+            here: Utiliser l'endroit où je suis
+            here-tooltip: Fait de l'endroit où tu te trouves le centre de la boîte, quoi qu'ait trouvé la recherche
+            close: Fermer
+        biome:
+          description: montre les biomes de la boîte en cours de travail, ou pose une parcelle de biome sur le terrain
+          parameters: '[auto [rayon] [all | biome ...] | add <biome> [rayon] [x z] | remove <numéro | all>]'
+          auto:
+            nothing: '&c Aucun biome n''a été choisi.'
+            started: '&a Recherche de place pour [number] biomes et regénération du terrain sous chacun. Ça prend environ une minute, et tout ce qui y est construit va disparaître...'
+            progress: '&a Regénération du terrain : [number] parcelles sur [total]'
+            done: '&a [number] parcelles de biome ajoutées, chacune à [radius] blocs de son centre à son bord : &e [description]'
+            left: '&c Pas de place pour [number] : &e [description]&c. Demande des parcelles plus petites, ou retire d''abord des structures.'
+            next: '&a Vois ce qu''une boîte peut faire maintenant avec &b /[label] areas check&a. Pour retirer toutes les parcelles, tape &b /[label] areas biome remove all'
+            dialog:
+              title: Ajouter des biomes
+              body: 'Il manque à la boîte [number] biomes dont des créatures ou des progrès ont besoin. Décoche ceux que tu ne veux pas. Chacun devient une parcelle ronde de terrain, aussi près du centre que la place le permet, et le terrain dessous est regénéré : les biomes aquatiques vont sur l''eau et les biomes de montagne en hauteur quand c''est possible. Le départ de la boîte et les structures ne sont pas touchés. S''ils ne rentrent pas tous, les parcelles sont rétrécies, et celles en bas de cette liste sont laissées de côté en premier.'
+              size: Taille des parcelles (du centre au bord)
+              label: '[biome] &7 [description]'
+              add: Les ajouter
+              cancel: Annuler
+          busy: '&c Le terrain est en cours de modification. Attends que ce soit fini.'
+          looking: '&a Analyse des biomes de la boîte. Ça prend une minute la première fois, le temps de générer le terrain...'
+          progress: '&a Analyse des biomes : [number] %'
+          present: '&a Biomes dans la boîte, et la taille de boîte qui atteint chacun :'
+          present-list: '&7 [description]'
+          missing: '&a Absents de la boîte, et à quoi chacun sert :'
+          missing-entry: '&e [biome] &7 - [description]'
+          nothing-missing: '&a La boîte a tous les biomes que demandent les progrès.'
+          how: '&a Pour tous les ajouter, tape &b /[label] areas biome auto&a. Pour en ajouter un, place-toi là où il doit aller et tape &b /[label] areas biome add <biome> [rayon]'
+          patch: '&a Parcelle [number] : &e [biome]&a, [radius] blocs autour de [xyz]'
+          unknown-biome: '&c Aucun biome ne porte ce nom dans cette dimension.'
+          where: '&c Place-toi dans l''atelier, là où la parcelle doit aller, ou donne x et z.'
+          adding: '&a Pose de &e [biome] &a dans un rayon de [radius] blocs autour de [xyz]. Le terrain y est regénéré, donc tout ce qui y est construit va disparaître...'
+          removing: '&a Retrait de la parcelle [number]. Le terrain y est regénéré...'
+          end: '&c Les biomes de l''End ne peuvent pas être changés. Va dans le monde normal ou le Nether pour y ajouter des biomes.'
+          removing-all: '&a Retrait de [number] parcelles. Le terrain sous chacune est regénéré...'
+          no-patch: '&c Aucune parcelle ne porte ce numéro.'
+          done: '&a Terminé : [number] blocs modifiés. &b /[label] areas biome &a montre ce que la boîte a maintenant.'
+        start:
+          description: fait de l'endroit où tu te trouves le point de départ des nouvelles boîtes, avec un départ simple
+          parameters: '[here [nochest] [nofill] | chest | only | show | clear]'
+          status: '&a Les nouvelles boîtes commencent [description].'
+          in-the-middle: au centre de la boîte, avec le blueprint de la zone
+          at-simple: 'en [xyz], avec un départ créé sur place'
+          at-blueprint: 'en [xyz], avec le blueprint de la zone'
+          not-here: '&c Place-toi dans l''atelier, là où les nouvelles boîtes doivent commencer.'
+          outside: '&c C''est en dehors du terrain de la boîte. Choisis d''abord un endroit pour le centre, et place-toi à l''intérieur de la bordure.'
+          made: '&a Les nouvelles boîtes commencent en &e [xyz]&a, tournées dans la direction où tu regardes, sans rien d''autre. C''est écrit dans la zone quand tu enregistres.'
+          made-chest: '&a Les nouvelles boîtes commencent en &e [xyz]&a, tournées dans la direction où tu regardes, avec devant un coffre qui contient : &e [description]&a. Fais un clic droit sur le coffre pour y mettre ce que tu veux. C''est écrit dans la zone quand tu enregistres.'
+          made-only: '&a Les nouvelles boîtes commencent en &e [xyz] &a avec le blueprint de la zone. Sa bedrock va ici, et la hauteur est réglée pour que sa pancarte de spawn soit au niveau de tes pieds.'
+          empty: rien
+          chest-title: Ce que reçoit une nouvelle boîte
+          chest-saved: '&a Le coffre contient maintenant : &e [description]&a. C''est écrit dans la zone quand tu enregistres.'
+          no-chest: '&c Il n''y a pas encore de coffre de départ ici. Place-toi là où les boîtes doivent commencer et lance d''abord &b /[label] areas start here&c.'
+          shown: '&a Le départ est affiché avec des blocs que toi seul peux voir. Rien n''a changé sur le terrain. Fais un clic droit sur le coffre pour le remplir. &7 La pancarte marque l''endroit où se tient le joueur et n''existe pas dans une boîte.'
+          cleared: '&a Les nouvelles boîtes recommencent au centre, avec le blueprint de la zone.'
+          dialog:
+            title: Commencer ici
+            body: 'Les nouvelles boîtes commencent [description]. Place-toi là où un joueur doit apparaître en premier, tourne-toi dans la direction où il doit regarder, puis clique sur Commencer ici. Une boîte grandit à partir de cet endroit, qui n''a pas besoin d''être le centre du terrain : décale-toi un peu pour une meilleure vue, ou commence dans un coin. Le joueur ne reçoit rien d''autre que le terrain, sauf si tu coches le coffre. Dans le Nether et l''End, ça définit l''endroit où arrive le joueur.'
+            chest: Un coffre de bienvenue devant le joueur
+            fill: 'Le remplir (le livre de bienvenue, et des pousses d''arbre s''il n''y a pas d''arbre dans la nouvelle boîte)'
+            go: Commencer ici
+            open: Ouvrir le coffre
+            open-tooltip: Mets-y ce que doit recevoir une nouvelle boîte. Pareil qu'un clic droit sur le coffre.
+            only: Commencer ici avec le blueprint de la zone
+            only-tooltip: Garde le blueprint que quelqu'un a construit et change seulement l'endroit où il va
+            clear: Recommencer au centre
+            cancel: Fermer
+        blueprint:
+          description: choisis le blueprint que reçoivent les nouvelles boîtes de la zone en cours de travail, ou affiche-le
+          parameters: '[nom | show | default]'
+          label: boxadmin
+          end: '&c Rien n''est collé dans l''End, donc il n''a pas de blueprint. Va dans le monde normal ou le Nether.'
+          current: '&a Les nouvelles boîtes reçoivent le blueprint &e [name]&a.'
+          list: '&a Blueprints : &e [description]'
+          unknown: '&c Aucun blueprint ne s''appelle [name]. Blueprints : &e [description]'
+          chosen: '&a Les nouvelles boîtes de cette zone recevront le blueprint &e [name]&a. Lance &b /[label] areas check &a pour voir ce qu''il change au score. C''est écrit dans la zone quand tu enregistres.'
+          chosen-nether: '&a Les nouvelles boîtes de cette zone recevront le blueprint &e [name] &a dans le Nether. C''est écrit dans la zone quand tu enregistres.'
+          usual: '&a Retour au blueprint habituel, &e [name]&a.'
+          no-sign: '&c Ce blueprint n''a pas de pancarte qui dit [spawn_here], donc une boîte ne peut pas être posée au sol : elle va à la hauteur définie dans les paramètres.'
+          shown: '&a Le blueprint est affiché au centre de la boîte, [number] blocs, là où une nouvelle boîte le recevrait. Toi seul peux le voir et rien n''a changé : les blocs disparaissent quand tu les touches. &b /[label] areas blueprint show &a l''affiche à nouveau.'
+          nothing-to-show: '&c Choisis d''abord un endroit, ensuite le blueprint pourra y être affiché.'
+          dialog:
+            title: Blueprint de départ
+            title-nether: Blueprint de départ pour le Nether
+            body: 'C''est ce que reçoit une nouvelle boîte pour commencer : ses blocs, son coffre et son livre. Les nouvelles boîtes reçoivent [name] en ce moment. Clique sur un blueprint pour l''utiliser pour cette zone et le voir au centre de la boîte, avec des blocs que toi seul peux voir. Pour faire le tien, construis-le, puis utilise /boxadmin blueprint pos1, pos2, origin, copy et save <nom>, avec une pancarte qui dit [spawn_here] là où le joueur doit se tenir. Il apparaît alors ici.'
+            button: '[name]'
+            button-chosen: '✔ [name]'
+            show: L'afficher au centre
+            usual: Utiliser l'habituel
+            cancel: Fermer
+        structures:
+          description: affiche les structures placées sur le terrain en cours de travail, ou en retire une
+          parameters: '[remove [numéro] | auto [biomes] [nom[:combien] ...]]'
+          auto:
+            entry: '&e [group] &7 - [importance], [number] placée(s)'
+            essential: '&c nécessaire &7 pour [number] progrès'
+            optional: '&a utile &7 pour [number] progrès'
+            none: '&7 ne change pas le score'
+            unknown: '&c [name] n''est pas quelque chose qu''on peut placer. Utilise Tab pour voir les noms, et nom:3 pour en avoir trois.'
+            nothing: '&c Rien n''a été choisi.'
+            started: '&a Placement de [number] structures. Celles dont les progrès ont besoin passent en premier, au plus près du centre. Ça prend quelques secondes pour chacune.'
+            filling: '&a Chaque biome sans structure en reçoit une petite, pour qu''aucune partie du terrain ne reste vide.'
+            bare: '&6 Rien de petit ne va dans, ou il n''y avait pas de place dans : &e [description]'
+            placed: '&a Structure placée : &e [name] &a autour de [xyz]'
+            done: '&a Terminé. [number] placée(s) sur [total]. &b /[label] areas structures &a les affiche.'
+            missed: '&6 Pas placée : &e [group] &6 x[number] - [reason]'
+            reason:
+              no_biome: 'le terrain n''a aucun biome où elle peut aller'
+              outer_end: 'elle va sur les îles extérieures de l''End, à environ 1000 blocs, et une boîte n''a que l''île principale. Atteindre une cité de l''End depuis une boîte n''est pas encore prévu'
+              no_room: 'plus de place là où elle doit aller'
+              no_world: 'l''atelier n''a pas encore cette dimension'
+              refused: 'le jeu n''a pas voulu la construire ici'
+            dialog:
+              title: 'Placer des structures automatiquement'
+              title-nether: 'Placer des structures du Nether automatiquement'
+              title-end: 'Placer des structures de l''End automatiquement'
+              body: 'Fais glisser pour choisir combien de chaque en ajouter. <red>Rouge</red> : un progrès en a besoin. <green>Vert</green> : c''est utile. <gray>Gris</gray> : aucun effet sur le score. Le nombre entre parenthèses indique combien il y en a déjà. Seules les structures de la dimension où tu te trouves sont listées : va dans le Nether ou l''End pour les leurs. Si la case est cochée, chaque biome qui n''a toujours rien ensuite reçoit une petite structure, comme un camp ou un portail en ruine.'
+              fill: 'Une petite structure dans chaque biome qui n''en a pas'
+              label-essential: '<red>[group]'
+              label-optional: '<green>[group]'
+              label-none: '<gray>[group]'
+              label-placed-essential: '<red>[group] ([placed])'
+              label-placed-optional: '<green>[group] ([placed])'
+              label-placed-none: '<gray>[group] ([placed])'
+              place: 'Les placer'
+              cancel: 'Annuler'
+          none: '&a Aucune structure n''a été placée. Place-toi dans l''atelier et utilise &b /[label] place <structure>'
+          header: '&a Structures placées sur le terrain :'
+          entry: '&a [number] : &e [name] &7 en [xyz]'
+          entry-whole: '&a [number] : &e [name] &7 autour de [xyz], environ [size] blocs de large, [mobs] monstres'
+          no-structure: '&c Aucune structure ne porte ce numéro.'
+          not-looking: '&c Tu ne regardes pas une structure placée ici, et tu n''es pas dedans. Regarde un de ses blocs, ou donne son numéro dans la liste.'
+          removing: '&a Retrait de la structure [number]. Le terrain sur lequel elle était est regénéré...'
+          removed: '&a Terminé. La structure a disparu.'
+        make:
+          description: transforme la zone en cours de travail en zone que les joueurs peuvent utiliser
+          parameters: '<nom> [confirm]'
+          no-workshop: '&c Aucune zone n''est en cours de travail.'
+          busy: '&c Le terrain est déjà en cours de copie. Attends que ce soit fini.'
+          no-centre: '&c Choisis d''abord le centre de la boîte avec &b /[label] areas spots'
+          invalid-name: '&c Un nom de zone ne peut contenir que des lettres minuscules, des chiffres et des tirets bas.'
+          has-boxes: '&c Des joueurs ont des boîtes dans la zone [name], donc son terrain ne peut pas être remplacé. Utilise un autre nom.'
+          started: '&a Copie du terrain pour la zone &e [name]&a. Le serveur continue de tourner pendant ce temps.'
+          progress: '&a Copie du terrain : [number] %'
+          checking: '&a Le terrain est copié. Calcul de jusqu''où une boîte peut y grandir. Ça prend environ une demi-minute...'
+          result: '&a [description]'
+          confirm-how: '&a Pour créer la zone, tape &b /[label] areas make [name] confirm'
+          confirm-how-replace: '&c La zone [name] existe et son terrain va être remplacé. &a Pour le faire, tape &b /[label] areas make [name] confirm'
+          not-prepared: '&c Le terrain de [name] n''a pas encore été copié. Lance d''abord &b /[label] areas make [name]&c.'
+          failed: '&c Ça n''a pas marché. Regarde la console pour savoir pourquoi.'
+          success: '&a La zone &e [name] &a est prête. Les joueurs peuvent la choisir dès maintenant. L''atelier est toujours ouvert : continue, choisis un autre endroit, ou ferme-le depuis le menu (appuie sur &b F&a).'
+          dialog:
+            name-title: Enregistrer comme zone
+            name-body: Donne à la zone un nom en lettres minuscules, chiffres et tirets bas. Le terrain est d'abord copié et vérifié, et le résultat t'est montré avant que quoi que ce soit soit créé. Utilise le nom d'une zone sans boîtes pour remplacer son terrain.
+            name: Nom
+            check: Copier et vérifier
+            cancel: Annuler
+            confirm-title: 'Créer la zone [name] ?'
+            confirm-body: '[description] Les joueurs pourront choisir la zone tout de suite. L''atelier reste ouvert.'
+            confirm-body-replace: '[description] La zone [name] existe et son terrain va être remplacé. L''atelier reste ouvert.'
+            make: La créer
+            not-yet: Pas encore
+        find:
+          description: parcourt une seed à la recherche de bons endroits où commencer une boîte
+          parameters: <zone> [seed|random] [rayon de recherche]
+          invalid-radius: '&c Le rayon de recherche doit être un nombre entier entre [min] et [max]'
+          running: '&c Une recherche est déjà en cours. Attends qu''elle soit finie.'
+          started: '&a Recherche dans la seed [seed] de bons endroits où commencer une boîte. Ça prend une minute ou deux...'
+          none: '&c Aucune terre ferme boisée n''a été trouvée. Essaie une autre seed ou un rayon de recherche plus grand.'
+          failed: '&c La recherche n''a pas pu être lancée. Regarde l''erreur dans la console'
+          result: '&e [xyz] &a obtient [number] : &7 [description]'
+          nether: '&a Nether : &e nether-centre: [xyz] &a donne une forteresse à chaque boîte, avec un générateur de blazes à la taille [number]'
+          report: '&a La liste complète est dans &e [file]'
+          how-to: '&a Pour utiliser un endroit, mets &e seed: [seed] &a et &e centre: x,z &a pour [name] dans areas.yml, lance &e /boxadmin areas rebuild [name] regenerate &a et redémarre.'
+    island:
+      go:
+        parameters: '[numéro de maison]'
+        description: te téléporte dans ta boîte
+        teleport: '&a Téléportation vers ta boîte.'
+        teleported: '&a Tu as été téléporté à la maison &e #[number].'
+      help:
+        description: la commande principale de ta boîte
+      create:
+        description: crée une boîte, avec un blueprint au choix (permission requise)
+        parameters: <blueprint>
+        too-many-islands: '&c Il y a trop de boîtes dans ce monde : il n''y a plus
+          assez de place pour créer la tienne.'
+        cannot-create-island: '&c Impossible de trouver un emplacement à temps, réessaie...'
+        unable-create-island: '&c Ta boîte n''a pas pu être générée, contacte
+          un admin.'
+        creating-island: '&a Recherche d''un emplacement pour ta boîte...'
+        you-cannot-make: '&c Tu ne peux plus créer d''autres boîtes !'
+        max-uses: '&c Tu ne peux plus créer de boîte de ce type !'
+        you-cannot-make-team: '&c Les membres d''une équipe ne peuvent pas créer de boîtes dans le même monde
+          que leur boîte d''équipe.'
+        pasting:
+          estimated-time: '&a Temps estimé : &b [number] &a secondes.'
+          blocks: '&a Construction bloc par bloc : &b [number] &a blocs en tout...'
+          entities: '&a Ajout des entités : &b [number] &a entités en tout...'
+          done: '&a Et voilà ! Ta boîte est prête et t''attend !'
+        pick: '&2 Choisis une boîte'
+        unknown-blueprint: '&c Ce blueprint n''a pas encore été chargé.'
+        on-first-login: '&a Bienvenue ! On commence à préparer ta boîte dans quelques secondes.'
+        you-can-teleport-to-your-island: '&a Tu peux te téléporter dans ta boîte quand
+          tu veux.'
+      info:
+        description: affiche les infos de ta boîte ou de la boîte d'un joueur
+        parameters: <joueur>
+      near:
+        description: affiche le nom des boîtes voisines
+        parameters: ''
+        the-following-islands: '&a Les boîtes suivantes sont à proximité :'
+        syntax: '&6 [direction] : &a [name]'
+        north: Nord
+        south: Sud
+        east: Est
+        west: Ouest
+        no-neighbors: '&c Il n''y a pas d''autres boîtes juste à côté de toi !'
+      reset:
+        description: recommence ta boîte à zéro et supprime l'ancienne
+        parameters: <blueprint>
+        none-left: '&c Tu n''as plus aucune réinitialisation !'
+        resets-left: '&c Il te reste &b [number] &c réinitialisation(s)'
+        confirmation: |-
+          &c Tu es sûr de vouloir faire ça ?
+          &c Tous les membres de la boîte en seront exclus, tu devras les réinviter ensuite.
+          &c Pas de retour en arrière : une fois ta boîte actuelle supprimée, il n'y aura &l aucun &r &c moyen de la récupérer.
+        kicked-from-island: '&c Tu as été exclu de ta boîte dans [gamemode] car
+          le propriétaire la réinitialise.'
+      sethome:
+        description: définit ton point de téléportation maison
+        must-be-on-your-island: '&c Tu dois être dans ta boîte pour définir ta maison !'
+        num-homes: '&c Les maisons vont de 1 à [number].'
+        home-set: '&6 La maison de ta boîte est maintenant à ta position actuelle.'
+        nether:
+          not-allowed: '&c Tu n''as pas le droit de placer ta maison dans le Nether.'
+          confirmation: '&c Tu es sûr de vouloir placer ta maison dans le Nether ?'
+        the-end:
+          not-allowed: '&c Tu n''as pas le droit de placer ta maison dans l''End.'
+          confirmation: '&c Tu es sûr de vouloir placer ta maison dans l''End ?'
+        parameters: '[numéro de maison]'
+      setname:
+        description: donne un nom à ta boîte
+        name-too-short: '&c Trop court. Il faut au moins [number] caractères.'
+        name-too-long: '&c Trop long. [number] caractères maximum.'
+        name-already-exists: '&c Il y a déjà une boîte avec ce nom !'
+        parameters: <nom>
+        success: '&a Ta boîte s''appelle maintenant &b [name]&a .'
+      resetname:
+        description: réinitialise le nom de ta boîte
+        success: '&a Le nom de ta boîte a été réinitialisé.'
+      team:
+        description: gérer ton équipe
+        coop:
+          description: ajoute un joueur en coop dans ta boîte
+          parameters: <joueur>
+          cannot-coop-yourself: '&c Tu ne peux pas te mettre toi-même en coop !'
+          already-has-rank: '&c Ce joueur a déjà un rang !'
+          you-are-a-coop-member: '&2 Tu as été ajouté en coop par &b[name]&a.'
+          success: '&a Tu as ajouté &b [name]&a en coop.'
+          name-has-invited-you: '&a [name] t''invite à rejoindre sa boîte en tant
+            que coop.'
+        uncoop:
+          description: retire le rang coop d'un joueur
+          parameters: <joueur>
+          cannot-uncoop-yourself: '&c Tu ne peux pas te retirer toi-même de la coop !'
+          cannot-uncoop-member: '&c Tu ne peux pas retirer la coop à un membre de l''équipe !'
+          player-not-cooped: '&c Ce joueur n''est pas en coop !'
+          you-are-no-longer-a-coop-member: '&c Tu n''es plus coop dans la boîte de
+            [name].'
+          all-members-logged-off: '&c Tous les membres de la boîte se sont déconnectés, tu n''es
+            donc plus coop dans la boîte de [name].'
+          success: '&b [name] &a n''est plus coop dans ta boîte.'
+          is-full: '&c Tu ne peux plus ajouter personne en coop.'
+        trust:
+          description: ajoute un joueur de confiance dans ta boîte
+          parameters: <joueur>
+          trust-in-yourself: '&c Aie confiance en toi !'
+          name-has-invited-you: '&a [name] t''invite à rejoindre sa boîte en tant
+            que joueur de confiance.'
+          player-already-trusted: '&c Ce joueur est déjà de confiance !'
+          you-are-trusted: '&b [name]&2 t''a ajouté comme joueur de confiance&a !'
+          success: '&a Tu as ajouté &b [name]&a comme joueur de confiance.'
+          is-full: '&c Tu ne peux plus faire confiance à personne d''autre.'
+        invite:
+          description: invite un joueur à rejoindre ta boîte
+          invitation-sent: '&a Invitation envoyée à &b[name]&a.'
+          removing-invite: '&c Invitation retirée.'
+          name-has-invited-you: '&a [name] t''invite à rejoindre sa boîte.'
+          to-accept-or-reject: '&a Tape /[label] team accept pour accepter, ou /[label]
+            team reject pour refuser'
+          you-will-lose-your-island: '&c ATTENTION ! Si tu acceptes, tu vas perdre ta boîte !'
+          errors:
+            cannot-invite-self: '&c Tu ne peux pas t''inviter toi-même !'
+            cooldown: '&c Tu ne peux pas inviter cette personne avant [number] secondes.'
+            island-is-full: '&c Ta boîte est pleine, tu ne peux inviter personne d''autre.'
+            none-invited-you: '&c Personne ne t''a invité. :c'
+            you-already-are-in-team: '&c Tu fais déjà partie d''une équipe !'
+            already-on-team: '&c Ce joueur fait déjà partie d''une équipe !'
+            invalid-invite: '&c Cette invitation n''est plus valide, désolé.'
+            you-have-already-invited: '&c Tu as déjà invité ce joueur !'
+          parameters: <joueur>
+          you-can-invite: '&a Tu peux encore inviter [number] joueur(s).'
+          accept:
+            description: accepte une invitation
+            you-joined-island: '&a Tu as rejoint une boîte ! Utilise &b/[label] team &a pour voir
+              les autres membres.'
+            name-joined-your-island: '&a [name] a rejoint ta boîte !'
+            confirmation: |-
+              &c Tu es sûr de vouloir accepter cette invitation ?
+              &c&l Tu vas &n PERDRE &r&c&l ta boîte actuelle !
+          reject:
+            description: refuse une invitation
+            you-rejected-invite: '&a Tu as refusé l''invitation à rejoindre une boîte.'
+            name-rejected-your-invite: '&c [name] a refusé ton invitation dans ta boîte !'
+          cancel:
+            description: annule l'invitation en attente à rejoindre ta boîte
+        leave:
+          cannot-leave: '&c Le propriétaire ne peut pas partir ! Passe d''abord membre, ou exclus tous
+            les membres.'
+          description: quitte ta boîte
+          left-your-island: '&c [name] &c a quitté ta boîte'
+          success: '&a Tu as quitté cette boîte.'
+        kick:
+          description: exclut un membre de ta boîte
+          parameters: <joueur>
+          owner-kicked: '&c Le propriétaire t''a exclu de la boîte dans [gamemode] !'
+          cannot-kick: '&c Tu ne peux pas t''exclure toi-même !'
+          success: '&b [name] &a a été exclu de ta boîte.'
+        demote:
+          description: rétrograde un joueur de ta boîte d'un rang
+          parameters: <joueur>
+          errors:
+            cant-demote-yourself: '&c Tu ne peux pas te rétrograder toi-même !'
+          failure: '&c Ce joueur ne peut pas descendre plus bas !'
+          success: '&a [name] rétrogradé au rang [rank]'
+        promote:
+          description: promeut un joueur de ta boîte d'un rang
+          parameters: <joueur>
+          failure: '&c Ce joueur ne peut pas monter plus haut !'
+          success: '&a [name] promu au rang [rank]'
+        setowner:
+          description: transfère la propriété de ta boîte à un membre
+          errors:
+            cant-transfer-to-yourself: '&c Tu ne peux pas te transférer la propriété à toi-même !
+              &7 (&o Bon, en fait, tu pourrais... Mais on préfère pas. Ça ne sert
+              à rien.&r &7 )'
+            target-is-not-member: '&c Ce joueur ne fait pas partie de l''équipe de ta boîte !'
+          name-is-the-owner: '&a [name] est maintenant le propriétaire de la boîte !'
+          parameters: <joueur>
+          you-are-the-owner: '&a Tu es maintenant le propriétaire de la boîte !'
+      ban:
+        description: bannit un joueur de ta boîte
+        parameters: <joueur>
+        cannot-ban-yourself: '&c Tu ne peux pas te bannir toi-même !'
+        cannot-ban: '&c Ce joueur ne peut pas être banni.'
+        cannot-ban-member: '&c Exclus d''abord le membre de l''équipe, puis bannis-le.'
+        cannot-ban-more-players: '&c Tu as atteint la limite de bannissements, tu ne peux plus bannir
+          personne de ta boîte.'
+        player-already-banned: '&c Ce joueur est déjà banni.'
+        player-banned: '&b [name]&c  est maintenant banni de ta boîte.'
+        owner-banned-you: '&b [name]&c  t''a banni de sa boîte !'
+        you-are-banned: '&b Tu es banni de cette boîte !'
+      unban:
+        description: débannit un joueur de ta boîte
+        parameters: <joueur>
+        cannot-unban-yourself: '&c Tu ne peux pas te débannir toi-même !'
+        player-not-banned: '&c Ce joueur n''est pas banni.'
+        player-unbanned: '&b [name]&a  n''est plus banni de ta boîte.'
+        you-are-unbanned: '&b [name]&a  t''a débanni de sa boîte !'
+      banlist:
+        description: affiche les joueurs bannis
+        noone: '&a Personne n''est banni de cette boîte.'
+        the-following: '&b Joueurs bannis :'
+        names: '&c [line]'
+        you-can-ban: '&b Tu peux encore bannir &e [number] &b joueur(s).'
+      settings:
+        description: affiche les paramètres de ta boîte
+      language:
+        description: choisis ta langue
+        parameters: '[langue]'
+        not-available: '&c Cette langue n''est pas disponible.'
+        already-selected: '&c Tu utilises déjà cette langue.'
+      expel:
+        description: expulse un joueur de ta boîte
+        parameters: <joueur>
+        cannot-expel-yourself: '&c Tu ne peux pas t''expulser toi-même !'
+        cannot-expel: '&c Ce joueur ne peut pas être expulsé.'
+        cannot-expel-member: '&c Tu ne peux pas expulser un membre de l''équipe !'
+        not-on-island: '&c Ce joueur n''est pas dans ta boîte !'
+        player-expelled-you: '&b [name]&c  t''a expulsé de la boîte !'
+        success: '&a Tu as expulsé &b [name] &a de la boîte.'
+  advancements:
+    minecraft:adventure/adventuring_time: ''
+    minecraft:adventure/arbalistic: ''
+    minecraft:adventure/bullseye: ''
+    minecraft:adventure/hero_of_the_village: ''
+    minecraft:adventure/honey_block_slide: ''
+    minecraft:adventure/kill_a_mob: ''
+    minecraft:adventure/kill_all_mobs: ''
+    minecraft:adventure/ol_betsy: ''
+    minecraft:adventure/root: Aventure, exploration et combat
+    minecraft:adventure/shoot_arrow: ''
+    minecraft:adventure/sleep_in_bed: ''
+    minecraft:adventure/sniper_duel: ''
+    minecraft:adventure/summon_iron_golem: ''
+    minecraft:adventure/throw_trident: ''
+    minecraft:adventure/totem_of_undying: ''
+    minecraft:adventure/trade: ''
+    minecraft:adventure/two_birds_one_arrow: ''
+    minecraft:adventure/very_very_frightening: ''
+    minecraft:adventure/voluntary_exile: ''
+    minecraft:adventure/whos_the_pillager_now: ''
+    minecraft:end/dragon_breath: ''
+    minecraft:end/dragon_egg: ''
+    minecraft:end/elytra: ''
+    minecraft:end/enter_end_gateway: ''
+    minecraft:end/find_end_city: ''
+    minecraft:end/kill_dragon: ''
+    minecraft:end/levitate: ''
+    minecraft:end/respawn_dragon: ''
+    minecraft:end/root: L'End, ou le commencement ?
+    minecraft:husbandry/balanced_diet: ''
+    minecraft:husbandry/bred_all_animals: ''
+    minecraft:husbandry/breed_an_animal: ''
+    minecraft:husbandry/complete_catalogue: ''
+    minecraft:husbandry/fishy_business: ''
+    minecraft:husbandry/obtain_netherite_hoe: ''
+    minecraft:husbandry/plant_seed: ''
+    minecraft:husbandry/root: Les oiseaux et les abeilles
+    minecraft:husbandry/safely_harvest_honey: ''
+    minecraft:husbandry/silk_touch_nest: ''
+    minecraft:husbandry/tactical_fishing: ''
+    minecraft:husbandry/tame_an_animal: ''
+    minecraft:nether/all_effects: ''
+    minecraft:nether/all_potions: ''
+    minecraft:nether/brew_potion: ''
+    minecraft:nether/charge_respawn_anchor: ''
+    minecraft:nether/create_beacon: ''
+    minecraft:nether/create_full_beacon: ''
+    minecraft:nether/distract_piglin: ''
+    minecraft:nether/explore_nether: ''
+    minecraft:nether/fast_travel: ''
+    minecraft:nether/find_bastion: ''
+    minecraft:nether/find_fortress: ''
+    minecraft:nether/get_wither_skull: ''
+    minecraft:nether/loot_bastion: ''
+    minecraft:nether/netherite_armor: ''
+    minecraft:nether/obtain_ancient_debris: ''
+    minecraft:nether/obtain_blaze_rod: ''
+    minecraft:nether/obtain_crying_obsidian: ''
+    minecraft:nether/return_to_sender: ''
+    minecraft:nether/ride_strider: ''
+    minecraft:nether/root: Prends des vêtements d'été
+    minecraft:nether/summon_wither: ''
+    minecraft:nether/uneasy_alliance: ''
+    minecraft:nether/use_lodestone: ''
+    minecraft:recipes/brewing/blaze_powder: ''
+    minecraft:recipes/brewing/brewing_stand: ''
+    minecraft:recipes/brewing/cauldron: ''
+    minecraft:recipes/brewing/fermented_spider_eye: ''
+    minecraft:recipes/brewing/glass_bottle: ''
+    minecraft:recipes/brewing/glistering_melon_slice: ''
+    minecraft:recipes/brewing/golden_carrot: ''
+    minecraft:recipes/brewing/magma_cream: ''
+    minecraft:recipes/building_blocks/acacia_planks: ''
+    minecraft:recipes/building_blocks/acacia_slab: ''
+    minecraft:recipes/building_blocks/acacia_stairs: ''
+    minecraft:recipes/building_blocks/acacia_wood: ''
+    minecraft:recipes/building_blocks/andesite: ''
+    minecraft:recipes/building_blocks/andesite_slab: ''
+    minecraft:recipes/building_blocks/andesite_slab_from_andesite_stonecutting: ''
+    minecraft:recipes/building_blocks/andesite_stairs: ''
+    minecraft:recipes/building_blocks/andesite_stairs_from_andesite_stonecutting: ''
+    minecraft:recipes/building_blocks/birch_planks: ''
+    minecraft:recipes/building_blocks/birch_slab: ''
+    minecraft:recipes/building_blocks/birch_stairs: ''
+    minecraft:recipes/building_blocks/birch_wood: ''
+    minecraft:recipes/building_blocks/black_concrete_powder: ''
+    minecraft:recipes/building_blocks/black_stained_glass: ''
+    minecraft:recipes/building_blocks/black_terracotta: ''
+    minecraft:recipes/building_blocks/black_wool: ''
+    minecraft:recipes/building_blocks/blackstone_slab: ''
+    minecraft:recipes/building_blocks/blackstone_slab_from_blackstone_stonecutting: ''
+    minecraft:recipes/building_blocks/blackstone_stairs: ''
+    minecraft:recipes/building_blocks/blackstone_stairs_from_blackstone_stonecutting: ''
+    minecraft:recipes/building_blocks/blue_concrete_powder: ''
+    minecraft:recipes/building_blocks/blue_ice: ''
+    minecraft:recipes/building_blocks/blue_stained_glass: ''
+    minecraft:recipes/building_blocks/blue_terracotta: ''
+    minecraft:recipes/building_blocks/blue_wool: ''
+    minecraft:recipes/building_blocks/bone_block: ''
+    minecraft:recipes/building_blocks/bookshelf: ''
+    minecraft:recipes/building_blocks/brick_slab: ''
+    minecraft:recipes/building_blocks/brick_slab_from_bricks_stonecutting: ''
+    minecraft:recipes/building_blocks/brick_stairs: ''
+    minecraft:recipes/building_blocks/brick_stairs_from_bricks_stonecutting: ''
+    minecraft:recipes/building_blocks/bricks: ''
+    minecraft:recipes/building_blocks/brown_concrete_powder: ''
+    minecraft:recipes/building_blocks/brown_stained_glass: ''
+    minecraft:recipes/building_blocks/brown_terracotta: ''
+    minecraft:recipes/building_blocks/brown_wool: ''
+    minecraft:recipes/building_blocks/chiseled_nether_bricks: ''
+    minecraft:recipes/building_blocks/chiseled_nether_bricks_from_nether_bricks_stonecutting: ''
+    minecraft:recipes/building_blocks/chiseled_polished_blackstone: ''
+    minecraft:recipes/building_blocks/chiseled_polished_blackstone_from_blackstone_stonecutting: ''
+    minecraft:recipes/building_blocks/chiseled_polished_blackstone_from_polished_blackstone_stonecutting: ''
+    minecraft:recipes/building_blocks/chiseled_quartz_block: ''
+    minecraft:recipes/building_blocks/chiseled_quartz_block_from_quartz_block_stonecutting: ''
+    minecraft:recipes/building_blocks/chiseled_red_sandstone: ''
+    minecraft:recipes/building_blocks/chiseled_red_sandstone_from_red_sandstone_stonecutting: ''
+    minecraft:recipes/building_blocks/chiseled_sandstone: ''
+    minecraft:recipes/building_blocks/chiseled_sandstone_from_sandstone_stonecutting: ''
+    minecraft:recipes/building_blocks/chiseled_stone_bricks: ''
+    minecraft:recipes/building_blocks/chiseled_stone_bricks_from_stone_bricks_stonecutting: ''
+    minecraft:recipes/building_blocks/chiseled_stone_bricks_stone_from_stonecutting: ''
+    minecraft:recipes/building_blocks/clay: ''
+    minecraft:recipes/building_blocks/coal_block: ''
+    minecraft:recipes/building_blocks/coarse_dirt: ''
+    minecraft:recipes/building_blocks/cobblestone_slab: ''
+    minecraft:recipes/building_blocks/cobblestone_slab_from_cobblestone_stonecutting: ''
+    minecraft:recipes/building_blocks/cobblestone_stairs: ''
+    minecraft:recipes/building_blocks/cobblestone_stairs_from_cobblestone_stonecutting: ''
+    minecraft:recipes/building_blocks/cracked_nether_bricks: ''
+    minecraft:recipes/building_blocks/cracked_polished_blackstone_bricks: ''
+    minecraft:recipes/building_blocks/cracked_stone_bricks: ''
+    minecraft:recipes/building_blocks/crimson_hyphae: ''
+    minecraft:recipes/building_blocks/crimson_planks: ''
+    minecraft:recipes/building_blocks/crimson_slab: ''
+    minecraft:recipes/building_blocks/crimson_stairs: ''
+    minecraft:recipes/building_blocks/cut_red_sandstone: ''
+    minecraft:recipes/building_blocks/cut_red_sandstone_from_red_sandstone_stonecutting: ''
+    minecraft:recipes/building_blocks/cut_red_sandstone_slab: ''
+    minecraft:recipes/building_blocks/cut_red_sandstone_slab_from_cut_red_sandstone_stonecutting: ''
+    minecraft:recipes/building_blocks/cut_red_sandstone_slab_from_red_sandstone_stonecutting: ''
+    minecraft:recipes/building_blocks/cut_sandstone: ''
+    minecraft:recipes/building_blocks/cut_sandstone_from_sandstone_stonecutting: ''
+    minecraft:recipes/building_blocks/cut_sandstone_slab: ''
+    minecraft:recipes/building_blocks/cut_sandstone_slab_from_cut_sandstone_stonecutting: ''
+    minecraft:recipes/building_blocks/cut_sandstone_slab_from_sandstone_stonecutting: ''
+    minecraft:recipes/building_blocks/cyan_concrete_powder: ''
+    minecraft:recipes/building_blocks/cyan_stained_glass: ''
+    minecraft:recipes/building_blocks/cyan_terracotta: ''
+    minecraft:recipes/building_blocks/cyan_wool: ''
+    minecraft:recipes/building_blocks/dark_oak_planks: ''
+    minecraft:recipes/building_blocks/dark_oak_slab: ''
+    minecraft:recipes/building_blocks/dark_oak_stairs: ''
+    minecraft:recipes/building_blocks/dark_oak_wood: ''
+    minecraft:recipes/building_blocks/dark_prismarine: ''
+    minecraft:recipes/building_blocks/dark_prismarine_slab: ''
+    minecraft:recipes/building_blocks/dark_prismarine_slab_from_dark_prismarine_stonecutting: ''
+    minecraft:recipes/building_blocks/dark_prismarine_stairs: ''
+    minecraft:recipes/building_blocks/dark_prismarine_stairs_from_dark_prismarine_stonecutting: ''
+    minecraft:recipes/building_blocks/diamond_block: ''
+    minecraft:recipes/building_blocks/diorite: ''
+    minecraft:recipes/building_blocks/diorite_slab: ''
+    minecraft:recipes/building_blocks/diorite_slab_from_diorite_stonecutting: ''
+    minecraft:recipes/building_blocks/diorite_stairs: ''
+    minecraft:recipes/building_blocks/diorite_stairs_from_diorite_stonecutting: ''
+    minecraft:recipes/building_blocks/dried_kelp_block: ''
+    minecraft:recipes/building_blocks/emerald_block: ''
+    minecraft:recipes/building_blocks/end_stone_brick_slab: ''
+    minecraft:recipes/building_blocks/end_stone_brick_slab_from_end_stone_brick_stonecutting: ''
+    minecraft:recipes/building_blocks/end_stone_brick_slab_from_end_stone_stonecutting: ''
+    minecraft:recipes/building_blocks/end_stone_brick_stairs: ''
+    minecraft:recipes/building_blocks/end_stone_brick_stairs_from_end_stone_brick_stonecutting: ''
+    minecraft:recipes/building_blocks/end_stone_brick_stairs_from_end_stone_stonecutting: ''
+    minecraft:recipes/building_blocks/end_stone_bricks: ''
+    minecraft:recipes/building_blocks/end_stone_bricks_from_end_stone_stonecutting: ''
+    minecraft:recipes/building_blocks/glass: ''
+    minecraft:recipes/building_blocks/glowstone: ''
+    minecraft:recipes/building_blocks/gold_block: ''
+    minecraft:recipes/building_blocks/granite: ''
+    minecraft:recipes/building_blocks/granite_slab: ''
+    minecraft:recipes/building_blocks/granite_slab_from_granite_stonecutting: ''
+    minecraft:recipes/building_blocks/granite_stairs: ''
+    minecraft:recipes/building_blocks/granite_stairs_from_granite_stonecutting: ''
+    minecraft:recipes/building_blocks/gray_concrete_powder: ''
+    minecraft:recipes/building_blocks/gray_stained_glass: ''
+    minecraft:recipes/building_blocks/gray_terracotta: ''
+    minecraft:recipes/building_blocks/gray_wool: ''
+    minecraft:recipes/building_blocks/green_concrete_powder: ''
+    minecraft:recipes/building_blocks/green_stained_glass: ''
+    minecraft:recipes/building_blocks/green_terracotta: ''
+    minecraft:recipes/building_blocks/green_wool: ''
+    minecraft:recipes/building_blocks/hay_block: ''
+    minecraft:recipes/building_blocks/iron_block: ''
+    minecraft:recipes/building_blocks/jack_o_lantern: ''
+    minecraft:recipes/building_blocks/jungle_planks: ''
+    minecraft:recipes/building_blocks/jungle_slab: ''
+    minecraft:recipes/building_blocks/jungle_stairs: ''
+    minecraft:recipes/building_blocks/jungle_wood: ''
+    minecraft:recipes/building_blocks/lapis_block: ''
+    minecraft:recipes/building_blocks/light_blue_concrete_powder: ''
+    minecraft:recipes/building_blocks/light_blue_stained_glass: ''
+    minecraft:recipes/building_blocks/light_blue_terracotta: ''
+    minecraft:recipes/building_blocks/light_blue_wool: ''
+    minecraft:recipes/building_blocks/light_gray_concrete_powder: ''
+    minecraft:recipes/building_blocks/light_gray_stained_glass: ''
+    minecraft:recipes/building_blocks/light_gray_terracotta: ''
+    minecraft:recipes/building_blocks/light_gray_wool: ''
+    minecraft:recipes/building_blocks/lime_concrete_powder: ''
+    minecraft:recipes/building_blocks/lime_stained_glass: ''
+    minecraft:recipes/building_blocks/lime_terracotta: ''
+    minecraft:recipes/building_blocks/lime_wool: ''
+    minecraft:recipes/building_blocks/magenta_concrete_powder: ''
+    minecraft:recipes/building_blocks/magenta_stained_glass: ''
+    minecraft:recipes/building_blocks/magenta_terracotta: ''
+    minecraft:recipes/building_blocks/magenta_wool: ''
+    minecraft:recipes/building_blocks/magma_block: ''
+    minecraft:recipes/building_blocks/melon: ''
+    minecraft:recipes/building_blocks/mossy_cobblestone: ''
+    minecraft:recipes/building_blocks/mossy_cobblestone_slab: ''
+    minecraft:recipes/building_blocks/mossy_cobblestone_slab_from_mossy_cobblestone_stonecutting: ''
+    minecraft:recipes/building_blocks/mossy_cobblestone_stairs: ''
+    minecraft:recipes/building_blocks/mossy_cobblestone_stairs_from_mossy_cobblestone_stonecutting: ''
+    minecraft:recipes/building_blocks/mossy_stone_brick_slab: ''
+    minecraft:recipes/building_blocks/mossy_stone_brick_slab_from_mossy_stone_brick_stonecutting: ''
+    minecraft:recipes/building_blocks/mossy_stone_brick_stairs: ''
+    minecraft:recipes/building_blocks/mossy_stone_brick_stairs_from_mossy_stone_brick_stonecutting: ''
+    minecraft:recipes/building_blocks/mossy_stone_bricks: ''
+    minecraft:recipes/building_blocks/nether_brick_slab: ''
+    minecraft:recipes/building_blocks/nether_brick_slab_from_nether_bricks_stonecutting: ''
+    minecraft:recipes/building_blocks/nether_brick_stairs: ''
+    minecraft:recipes/building_blocks/nether_brick_stairs_from_nether_bricks_stonecutting: ''
+    minecraft:recipes/building_blocks/nether_bricks: ''
+    minecraft:recipes/building_blocks/nether_wart_block: ''
+    minecraft:recipes/building_blocks/netherite_block: ''
+    minecraft:recipes/building_blocks/oak_planks: ''
+    minecraft:recipes/building_blocks/oak_slab: ''
+    minecraft:recipes/building_blocks/oak_stairs: ''
+    minecraft:recipes/building_blocks/oak_wood: ''
+    minecraft:recipes/building_blocks/orange_concrete_powder: ''
+    minecraft:recipes/building_blocks/orange_stained_glass: ''
+    minecraft:recipes/building_blocks/orange_terracotta: ''
+    minecraft:recipes/building_blocks/orange_wool: ''
+    minecraft:recipes/building_blocks/packed_ice: ''
+    minecraft:recipes/building_blocks/pink_concrete_powder: ''
+    minecraft:recipes/building_blocks/pink_stained_glass: ''
+    minecraft:recipes/building_blocks/pink_terracotta: ''
+    minecraft:recipes/building_blocks/pink_wool: ''
+    minecraft:recipes/building_blocks/polished_andesite: ''
+    minecraft:recipes/building_blocks/polished_andesite_from_andesite_stonecutting: ''
+    minecraft:recipes/building_blocks/polished_andesite_slab: ''
+    minecraft:recipes/building_blocks/polished_andesite_slab_from_andesite_stonecutting: ''
+    minecraft:recipes/building_blocks/polished_andesite_slab_from_polished_andesite_stonecutting: ''
+    minecraft:recipes/building_blocks/polished_andesite_stairs: ''
+    minecraft:recipes/building_blocks/polished_andesite_stairs_from_andesite_stonecutting: ''
+    minecraft:recipes/building_blocks/polished_andesite_stairs_from_polished_andesite_stonecutting: ''
+    minecraft:recipes/building_blocks/polished_basalt: ''
+    minecraft:recipes/building_blocks/polished_basalt_from_basalt_stonecutting: ''
+    minecraft:recipes/building_blocks/polished_blackstone: ''
+    minecraft:recipes/building_blocks/polished_blackstone_brick_slab: ''
+    minecraft:recipes/building_blocks/polished_blackstone_brick_slab_from_blackstone_stonecutting: ''
+    minecraft:recipes/building_blocks/polished_blackstone_brick_slab_from_polished_blackstone_bricks_stonecutting: ''
+    minecraft:recipes/building_blocks/polished_blackstone_brick_slab_from_polished_blackstone_stonecutting: ''
+    minecraft:recipes/building_blocks/polished_blackstone_brick_stairs: ''
+    minecraft:recipes/building_blocks/polished_blackstone_brick_stairs_from_blackstone_stonecutting: ''
+    minecraft:recipes/building_blocks/polished_blackstone_brick_stairs_from_polished_blackstone_bricks_stonecutting: ''
+    minecraft:recipes/building_blocks/polished_blackstone_brick_stairs_from_polished_blackstone_stonecutting: ''
+    minecraft:recipes/building_blocks/polished_blackstone_bricks: ''
+    minecraft:recipes/building_blocks/polished_blackstone_bricks_from_blackstone_stonecutting: ''
+    minecraft:recipes/building_blocks/polished_blackstone_bricks_from_polished_blackstone_stonecutting: ''
+    minecraft:recipes/building_blocks/polished_blackstone_from_blackstone_stonecutting: ''
+    minecraft:recipes/building_blocks/polished_blackstone_slab: ''
+    minecraft:recipes/building_blocks/polished_blackstone_slab_from_blackstone_stonecutting: ''
+    minecraft:recipes/building_blocks/polished_blackstone_slab_from_polished_blackstone_stonecutting: ''
+    minecraft:recipes/building_blocks/polished_blackstone_stairs: ''
+    minecraft:recipes/building_blocks/polished_blackstone_stairs_from_blackstone_stonecutting: ''
+    minecraft:recipes/building_blocks/polished_blackstone_stairs_from_polished_blackstone_stonecutting: ''
+    minecraft:recipes/building_blocks/polished_diorite: ''
+    minecraft:recipes/building_blocks/polished_diorite_from_diorite_stonecutting: ''
+    minecraft:recipes/building_blocks/polished_diorite_slab: ''
+    minecraft:recipes/building_blocks/polished_diorite_slab_from_diorite_stonecutting: ''
+    minecraft:recipes/building_blocks/polished_diorite_slab_from_polished_diorite_stonecutting: ''
+    minecraft:recipes/building_blocks/polished_diorite_stairs: ''
+    minecraft:recipes/building_blocks/polished_diorite_stairs_from_diorite_stonecutting: ''
+    minecraft:recipes/building_blocks/polished_diorite_stairs_from_polished_diorite_stonecutting: ''
+    minecraft:recipes/building_blocks/polished_granite: ''
+    minecraft:recipes/building_blocks/polished_granite_from_granite_stonecutting: ''
+    minecraft:recipes/building_blocks/polished_granite_slab: ''
+    minecraft:recipes/building_blocks/polished_granite_slab_from_granite_stonecutting: ''
+    minecraft:recipes/building_blocks/polished_granite_slab_from_polished_granite_stonecutting: ''
+    minecraft:recipes/building_blocks/polished_granite_stairs: ''
+    minecraft:recipes/building_blocks/polished_granite_stairs_from_granite_stonecutting: ''
+    minecraft:recipes/building_blocks/polished_granite_stairs_from_polished_granite_stonecutting: ''
+    minecraft:recipes/building_blocks/prismarine: ''
+    minecraft:recipes/building_blocks/prismarine_brick_slab: ''
+    minecraft:recipes/building_blocks/prismarine_brick_slab_from_prismarine_stonecutting: ''
+    minecraft:recipes/building_blocks/prismarine_brick_stairs: ''
+    minecraft:recipes/building_blocks/prismarine_brick_stairs_from_prismarine_stonecutting: ''
+    minecraft:recipes/building_blocks/prismarine_bricks: ''
+    minecraft:recipes/building_blocks/prismarine_slab: ''
+    minecraft:recipes/building_blocks/prismarine_slab_from_prismarine_stonecutting: ''
+    minecraft:recipes/building_blocks/prismarine_stairs: ''
+    minecraft:recipes/building_blocks/prismarine_stairs_from_prismarine_stonecutting: ''
+    minecraft:recipes/building_blocks/purple_concrete_powder: ''
+    minecraft:recipes/building_blocks/purple_stained_glass: ''
+    minecraft:recipes/building_blocks/purple_terracotta: ''
+    minecraft:recipes/building_blocks/purple_wool: ''
+    minecraft:recipes/building_blocks/purpur_block: ''
+    minecraft:recipes/building_blocks/purpur_pillar: ''
+    minecraft:recipes/building_blocks/purpur_pillar_from_purpur_block_stonecutting: ''
+    minecraft:recipes/building_blocks/purpur_slab: ''
+    minecraft:recipes/building_blocks/purpur_slab_from_purpur_block_stonecutting: ''
+    minecraft:recipes/building_blocks/purpur_stairs: ''
+    minecraft:recipes/building_blocks/purpur_stairs_from_purpur_block_stonecutting: ''
+    minecraft:recipes/building_blocks/quartz_block: ''
+    minecraft:recipes/building_blocks/quartz_bricks: ''
+    minecraft:recipes/building_blocks/quartz_bricks_from_quartz_block_stonecutting: ''
+    minecraft:recipes/building_blocks/quartz_pillar: ''
+    minecraft:recipes/building_blocks/quartz_pillar_from_quartz_block_stonecutting: ''
+    minecraft:recipes/building_blocks/quartz_slab: ''
+    minecraft:recipes/building_blocks/quartz_slab_from_stonecutting: ''
+    minecraft:recipes/building_blocks/quartz_stairs: ''
+    minecraft:recipes/building_blocks/quartz_stairs_from_quartz_block_stonecutting: ''
+    minecraft:recipes/building_blocks/red_concrete_powder: ''
+    minecraft:recipes/building_blocks/red_nether_brick_slab: ''
+    minecraft:recipes/building_blocks/red_nether_brick_slab_from_red_nether_bricks_stonecutting: ''
+    minecraft:recipes/building_blocks/red_nether_brick_stairs: ''
+    minecraft:recipes/building_blocks/red_nether_brick_stairs_from_red_nether_bricks_stonecutting: ''
+    minecraft:recipes/building_blocks/red_nether_bricks: ''
+    minecraft:recipes/building_blocks/red_sandstone: ''
+    minecraft:recipes/building_blocks/red_sandstone_slab: ''
+    minecraft:recipes/building_blocks/red_sandstone_slab_from_red_sandstone_stonecutting: ''
+    minecraft:recipes/building_blocks/red_sandstone_stairs: ''
+    minecraft:recipes/building_blocks/red_sandstone_stairs_from_red_sandstone_stonecutting: ''
+    minecraft:recipes/building_blocks/red_stained_glass: ''
+    minecraft:recipes/building_blocks/red_terracotta: ''
+    minecraft:recipes/building_blocks/red_wool: ''
+    minecraft:recipes/building_blocks/sandstone: ''
+    minecraft:recipes/building_blocks/sandstone_slab: ''
+    minecraft:recipes/building_blocks/sandstone_slab_from_sandstone_stonecutting: ''
+    minecraft:recipes/building_blocks/sandstone_stairs: ''
+    minecraft:recipes/building_blocks/sandstone_stairs_from_sandstone_stonecutting: ''
+    minecraft:recipes/building_blocks/sea_lantern: ''
+    minecraft:recipes/building_blocks/smooth_quartz: ''
+    minecraft:recipes/building_blocks/smooth_quartz_slab: ''
+    minecraft:recipes/building_blocks/smooth_quartz_slab_from_smooth_quartz_stonecutting: ''
+    minecraft:recipes/building_blocks/smooth_quartz_stairs: ''
+    minecraft:recipes/building_blocks/smooth_quartz_stairs_from_smooth_quartz_stonecutting: ''
+    minecraft:recipes/building_blocks/smooth_red_sandstone: ''
+    minecraft:recipes/building_blocks/smooth_red_sandstone_slab: ''
+    minecraft:recipes/building_blocks/smooth_red_sandstone_slab_from_smooth_red_sandstone_stonecutting: ''
+    minecraft:recipes/building_blocks/smooth_red_sandstone_stairs: ''
+    minecraft:recipes/building_blocks/smooth_red_sandstone_stairs_from_smooth_red_sandstone_stonecutting: ''
+    minecraft:recipes/building_blocks/smooth_sandstone: ''
+    minecraft:recipes/building_blocks/smooth_sandstone_slab: ''
+    minecraft:recipes/building_blocks/smooth_sandstone_slab_from_smooth_sandstone_stonecutting: ''
+    minecraft:recipes/building_blocks/smooth_sandstone_stairs: ''
+    minecraft:recipes/building_blocks/smooth_sandstone_stairs_from_smooth_sandstone_stonecutting: ''
+    minecraft:recipes/building_blocks/smooth_stone: ''
+    minecraft:recipes/building_blocks/smooth_stone_slab: ''
+    minecraft:recipes/building_blocks/smooth_stone_slab_from_smooth_stone_stonecutting: ''
+    minecraft:recipes/building_blocks/snow_block: ''
+    minecraft:recipes/building_blocks/sponge: ''
+    minecraft:recipes/building_blocks/spruce_planks: ''
+    minecraft:recipes/building_blocks/spruce_slab: ''
+    minecraft:recipes/building_blocks/spruce_stairs: ''
+    minecraft:recipes/building_blocks/spruce_wood: ''
+    minecraft:recipes/building_blocks/stone: ''
+    minecraft:recipes/building_blocks/stone_brick_slab: ''
+    minecraft:recipes/building_blocks/stone_brick_slab_from_stone_bricks_stonecutting: ''
+    minecraft:recipes/building_blocks/stone_brick_slab_from_stone_stonecutting: ''
+    minecraft:recipes/building_blocks/stone_brick_stairs: ''
+    minecraft:recipes/building_blocks/stone_brick_stairs_from_stone_bricks_stonecutting: ''
+    minecraft:recipes/building_blocks/stone_brick_stairs_from_stone_stonecutting: ''
+    minecraft:recipes/building_blocks/stone_bricks: ''
+    minecraft:recipes/building_blocks/stone_bricks_from_stone_stonecutting: ''
+    minecraft:recipes/building_blocks/stone_slab: ''
+    minecraft:recipes/building_blocks/stone_slab_from_stone_stonecutting: ''
+    minecraft:recipes/building_blocks/stone_stairs: ''
+    minecraft:recipes/building_blocks/stone_stairs_from_stone_stonecutting: ''
+    minecraft:recipes/building_blocks/stripped_acacia_wood: ''
+    minecraft:recipes/building_blocks/stripped_birch_wood: ''
+    minecraft:recipes/building_blocks/stripped_crimson_hyphae: ''
+    minecraft:recipes/building_blocks/stripped_dark_oak_wood: ''
+    minecraft:recipes/building_blocks/stripped_jungle_wood: ''
+    minecraft:recipes/building_blocks/stripped_oak_wood: ''
+    minecraft:recipes/building_blocks/stripped_spruce_wood: ''
+    minecraft:recipes/building_blocks/stripped_warped_hyphae: ''
+    minecraft:recipes/building_blocks/terracotta: ''
+    minecraft:recipes/building_blocks/warped_hyphae: ''
+    minecraft:recipes/building_blocks/warped_planks: ''
+    minecraft:recipes/building_blocks/warped_slab: ''
+    minecraft:recipes/building_blocks/warped_stairs: ''
+    minecraft:recipes/building_blocks/white_concrete_powder: ''
+    minecraft:recipes/building_blocks/white_stained_glass: ''
+    minecraft:recipes/building_blocks/white_terracotta: ''
+    minecraft:recipes/building_blocks/white_wool_from_string: ''
+    minecraft:recipes/building_blocks/yellow_concrete_powder: ''
+    minecraft:recipes/building_blocks/yellow_stained_glass: ''
+    minecraft:recipes/building_blocks/yellow_terracotta: ''
+    minecraft:recipes/building_blocks/yellow_wool: ''
+    minecraft:recipes/combat/arrow: ''
+    minecraft:recipes/combat/bow: ''
+    minecraft:recipes/combat/crossbow: ''
+    minecraft:recipes/combat/diamond_boots: ''
+    minecraft:recipes/combat/diamond_chestplate: ''
+    minecraft:recipes/combat/diamond_helmet: ''
+    minecraft:recipes/combat/diamond_leggings: ''
+    minecraft:recipes/combat/diamond_sword: ''
+    minecraft:recipes/combat/golden_boots: ''
+    minecraft:recipes/combat/golden_chestplate: ''
+    minecraft:recipes/combat/golden_helmet: ''
+    minecraft:recipes/combat/golden_leggings: ''
+    minecraft:recipes/combat/golden_sword: ''
+    minecraft:recipes/combat/iron_boots: ''
+    minecraft:recipes/combat/iron_chestplate: ''
+    minecraft:recipes/combat/iron_helmet: ''
+    minecraft:recipes/combat/iron_leggings: ''
+    minecraft:recipes/combat/iron_sword: ''
+    minecraft:recipes/combat/leather_boots: ''
+    minecraft:recipes/combat/leather_chestplate: ''
+    minecraft:recipes/combat/leather_helmet: ''
+    minecraft:recipes/combat/leather_leggings: ''
+    minecraft:recipes/combat/netherite_boots_smithing: ''
+    minecraft:recipes/combat/netherite_chestplate_smithing: ''
+    minecraft:recipes/combat/netherite_helmet_smithing: ''
+    minecraft:recipes/combat/netherite_leggings_smithing: ''
+    minecraft:recipes/combat/netherite_sword_smithing: ''
+    minecraft:recipes/combat/shield: ''
+    minecraft:recipes/combat/spectral_arrow: ''
+    minecraft:recipes/combat/stone_sword: ''
+    minecraft:recipes/combat/turtle_helmet: ''
+    minecraft:recipes/combat/wooden_sword: ''
+    minecraft:recipes/decorations/acacia_fence: ''
+    minecraft:recipes/decorations/acacia_sign: ''
+    minecraft:recipes/decorations/andesite_wall: ''
+    minecraft:recipes/decorations/andesite_wall_from_andesite_stonecutting: ''
+    minecraft:recipes/decorations/anvil: ''
+    minecraft:recipes/decorations/armor_stand: ''
+    minecraft:recipes/decorations/barrel: ''
+    minecraft:recipes/decorations/beehive: ''
+    minecraft:recipes/decorations/birch_fence: ''
+    minecraft:recipes/decorations/birch_sign: ''
+    minecraft:recipes/decorations/black_banner: ''
+    minecraft:recipes/decorations/black_bed: ''
+    minecraft:recipes/decorations/black_bed_from_white_bed: ''
+    minecraft:recipes/decorations/black_carpet: ''
+    minecraft:recipes/decorations/black_carpet_from_white_carpet: ''
+    minecraft:recipes/decorations/black_glazed_terracotta: ''
+    minecraft:recipes/decorations/black_stained_glass_pane: ''
+    minecraft:recipes/decorations/black_stained_glass_pane_from_glass_pane: ''
+    minecraft:recipes/decorations/blackstone_wall: ''
+    minecraft:recipes/decorations/blackstone_wall_from_blackstone_stonecutting: ''
+    minecraft:recipes/decorations/blast_furnace: ''
+    minecraft:recipes/decorations/blue_banner: ''
+    minecraft:recipes/decorations/blue_bed: ''
+    minecraft:recipes/decorations/blue_bed_from_white_bed: ''
+    minecraft:recipes/decorations/blue_carpet: ''
+    minecraft:recipes/decorations/blue_carpet_from_white_carpet: ''
+    minecraft:recipes/decorations/blue_glazed_terracotta: ''
+    minecraft:recipes/decorations/blue_stained_glass_pane: ''
+    minecraft:recipes/decorations/blue_stained_glass_pane_from_glass_pane: ''
+    minecraft:recipes/decorations/brick_wall: ''
+    minecraft:recipes/decorations/brick_wall_from_bricks_stonecutting: ''
+    minecraft:recipes/decorations/brown_banner: ''
+    minecraft:recipes/decorations/brown_bed: ''
+    minecraft:recipes/decorations/brown_bed_from_white_bed: ''
+    minecraft:recipes/decorations/brown_carpet: ''
+    minecraft:recipes/decorations/brown_carpet_from_white_carpet: ''
+    minecraft:recipes/decorations/brown_glazed_terracotta: ''
+    minecraft:recipes/decorations/brown_stained_glass_pane: ''
+    minecraft:recipes/decorations/brown_stained_glass_pane_from_glass_pane: ''
+    minecraft:recipes/decorations/campfire: ''
+    minecraft:recipes/decorations/cartography_table: ''
+    minecraft:recipes/decorations/chain: ''
+    minecraft:recipes/decorations/chest: ''
+    minecraft:recipes/decorations/cobblestone_wall: ''
+    minecraft:recipes/decorations/cobblestone_wall_from_cobblestone_stonecutting: ''
+    minecraft:recipes/decorations/composter: ''
+    minecraft:recipes/decorations/crafting_table: ''
+    minecraft:recipes/decorations/crimson_fence: ''
+    minecraft:recipes/decorations/crimson_sign: ''
+    minecraft:recipes/decorations/cyan_banner: ''
+    minecraft:recipes/decorations/cyan_bed: ''
+    minecraft:recipes/decorations/cyan_bed_from_white_bed: ''
+    minecraft:recipes/decorations/cyan_carpet: ''
+    minecraft:recipes/decorations/cyan_carpet_from_white_carpet: ''
+    minecraft:recipes/decorations/cyan_glazed_terracotta: ''
+    minecraft:recipes/decorations/cyan_stained_glass_pane: ''
+    minecraft:recipes/decorations/cyan_stained_glass_pane_from_glass_pane: ''
+    minecraft:recipes/decorations/dark_oak_fence: ''
+    minecraft:recipes/decorations/dark_oak_sign: ''
+    minecraft:recipes/decorations/diorite_wall: ''
+    minecraft:recipes/decorations/diorite_wall_from_diorite_stonecutting: ''
+    minecraft:recipes/decorations/enchanting_table: ''
+    minecraft:recipes/decorations/end_crystal: ''
+    minecraft:recipes/decorations/end_rod: ''
+    minecraft:recipes/decorations/end_stone_brick_wall: ''
+    minecraft:recipes/decorations/end_stone_brick_wall_from_end_stone_brick_stonecutting: ''
+    minecraft:recipes/decorations/end_stone_brick_wall_from_end_stone_stonecutting: ''
+    minecraft:recipes/decorations/ender_chest: ''
+    minecraft:recipes/decorations/fletching_table: ''
+    minecraft:recipes/decorations/flower_pot: ''
+    minecraft:recipes/decorations/furnace: ''
+    minecraft:recipes/decorations/glass_pane: ''
+    minecraft:recipes/decorations/granite_wall: ''
+    minecraft:recipes/decorations/granite_wall_from_granite_stonecutting: ''
+    minecraft:recipes/decorations/gray_banner: ''
+    minecraft:recipes/decorations/gray_bed: ''
+    minecraft:recipes/decorations/gray_bed_from_white_bed: ''
+    minecraft:recipes/decorations/gray_carpet: ''
+    minecraft:recipes/decorations/gray_carpet_from_white_carpet: ''
+    minecraft:recipes/decorations/gray_glazed_terracotta: ''
+    minecraft:recipes/decorations/gray_stained_glass_pane: ''
+    minecraft:recipes/decorations/gray_stained_glass_pane_from_glass_pane: ''
+    minecraft:recipes/decorations/green_banner: ''
+    minecraft:recipes/decorations/green_bed: ''
+    minecraft:recipes/decorations/green_bed_from_white_bed: ''
+    minecraft:recipes/decorations/green_carpet: ''
+    minecraft:recipes/decorations/green_carpet_from_white_carpet: ''
+    minecraft:recipes/decorations/green_glazed_terracotta: ''
+    minecraft:recipes/decorations/green_stained_glass_pane: ''
+    minecraft:recipes/decorations/green_stained_glass_pane_from_glass_pane: ''
+    minecraft:recipes/decorations/grindstone: ''
+    minecraft:recipes/decorations/honey_block: ''
+    minecraft:recipes/decorations/honeycomb_block: ''
+    minecraft:recipes/decorations/iron_bars: ''
+    minecraft:recipes/decorations/item_frame: ''
+    minecraft:recipes/decorations/jukebox: ''
+    minecraft:recipes/decorations/jungle_fence: ''
+    minecraft:recipes/decorations/jungle_sign: ''
+    minecraft:recipes/decorations/ladder: ''
+    minecraft:recipes/decorations/lantern: ''
+    minecraft:recipes/decorations/light_blue_banner: ''
+    minecraft:recipes/decorations/light_blue_bed: ''
+    minecraft:recipes/decorations/light_blue_bed_from_white_bed: ''
+    minecraft:recipes/decorations/light_blue_carpet: ''
+    minecraft:recipes/decorations/light_blue_carpet_from_white_carpet: ''
+    minecraft:recipes/decorations/light_blue_glazed_terracotta: ''
+    minecraft:recipes/decorations/light_blue_stained_glass_pane: ''
+    minecraft:recipes/decorations/light_blue_stained_glass_pane_from_glass_pane: ''
+    minecraft:recipes/decorations/light_gray_banner: ''
+    minecraft:recipes/decorations/light_gray_bed: ''
+    minecraft:recipes/decorations/light_gray_bed_from_white_bed: ''
+    minecraft:recipes/decorations/light_gray_carpet: ''
+    minecraft:recipes/decorations/light_gray_carpet_from_white_carpet: ''
+    minecraft:recipes/decorations/light_gray_glazed_terracotta: ''
+    minecraft:recipes/decorations/light_gray_stained_glass_pane: ''
+    minecraft:recipes/decorations/light_gray_stained_glass_pane_from_glass_pane: ''
+    minecraft:recipes/decorations/lime_banner: ''
+    minecraft:recipes/decorations/lime_bed: ''
+    minecraft:recipes/decorations/lime_bed_from_white_bed: ''
+    minecraft:recipes/decorations/lime_carpet: ''
+    minecraft:recipes/decorations/lime_carpet_from_white_carpet: ''
+    minecraft:recipes/decorations/lime_glazed_terracotta: ''
+    minecraft:recipes/decorations/lime_stained_glass_pane: ''
+    minecraft:recipes/decorations/lime_stained_glass_pane_from_glass_pane: ''
+    minecraft:recipes/decorations/lodestone: ''
+    minecraft:recipes/decorations/loom: ''
+    minecraft:recipes/decorations/magenta_banner: ''
+    minecraft:recipes/decorations/magenta_bed: ''
+    minecraft:recipes/decorations/magenta_bed_from_white_bed: ''
+    minecraft:recipes/decorations/magenta_carpet: ''
+    minecraft:recipes/decorations/magenta_carpet_from_white_carpet: ''
+    minecraft:recipes/decorations/magenta_glazed_terracotta: ''
+    minecraft:recipes/decorations/magenta_stained_glass_pane: ''
+    minecraft:recipes/decorations/magenta_stained_glass_pane_from_glass_pane: ''
+    minecraft:recipes/decorations/mossy_cobblestone_wall: ''
+    minecraft:recipes/decorations/mossy_cobblestone_wall_from_mossy_cobblestone_stonecutting: ''
+    minecraft:recipes/decorations/mossy_stone_brick_wall: ''
+    minecraft:recipes/decorations/mossy_stone_brick_wall_from_mossy_stone_brick_stonecutting: ''
+    minecraft:recipes/decorations/nether_brick_fence: ''
+    minecraft:recipes/decorations/nether_brick_wall: ''
+    minecraft:recipes/decorations/nether_brick_wall_from_nether_bricks_stonecutting: ''
+    minecraft:recipes/decorations/oak_fence: ''
+    minecraft:recipes/decorations/oak_sign: ''
+    minecraft:recipes/decorations/orange_banner: ''
+    minecraft:recipes/decorations/orange_bed: ''
+    minecraft:recipes/decorations/orange_bed_from_white_bed: ''
+    minecraft:recipes/decorations/orange_carpet: ''
+    minecraft:recipes/decorations/orange_carpet_from_white_carpet: ''
+    minecraft:recipes/decorations/orange_glazed_terracotta: ''
+    minecraft:recipes/decorations/orange_stained_glass_pane: ''
+    minecraft:recipes/decorations/orange_stained_glass_pane_from_glass_pane: ''
+    minecraft:recipes/decorations/painting: ''
+    minecraft:recipes/decorations/pink_banner: ''
+    minecraft:recipes/decorations/pink_bed: ''
+    minecraft:recipes/decorations/pink_bed_from_white_bed: ''
+    minecraft:recipes/decorations/pink_carpet: ''
+    minecraft:recipes/decorations/pink_carpet_from_white_carpet: ''
+    minecraft:recipes/decorations/pink_glazed_terracotta: ''
+    minecraft:recipes/decorations/pink_stained_glass_pane: ''
+    minecraft:recipes/decorations/pink_stained_glass_pane_from_glass_pane: ''
+    minecraft:recipes/decorations/polished_blackstone_brick_wall: ''
+    minecraft:recipes/decorations/polished_blackstone_brick_wall_from_blackstone_stonecutting: ''
+    minecraft:recipes/decorations/polished_blackstone_brick_wall_from_polished_blackstone_bricks_stonecutting: ''
+    minecraft:recipes/decorations/polished_blackstone_brick_wall_from_polished_blackstone_stonecutting: ''
+    minecraft:recipes/decorations/polished_blackstone_wall: ''
+    minecraft:recipes/decorations/polished_blackstone_wall_from_blackstone_stonecutting: ''
+    minecraft:recipes/decorations/polished_blackstone_wall_from_polished_blackstone_stonecutting: ''
+    minecraft:recipes/decorations/prismarine_wall: ''
+    minecraft:recipes/decorations/prismarine_wall_from_prismarine_stonecutting: ''
+    minecraft:recipes/decorations/purple_banner: ''
+    minecraft:recipes/decorations/purple_bed: ''
+    minecraft:recipes/decorations/purple_bed_from_white_bed: ''
+    minecraft:recipes/decorations/purple_carpet: ''
+    minecraft:recipes/decorations/purple_carpet_from_white_carpet: ''
+    minecraft:recipes/decorations/purple_glazed_terracotta: ''
+    minecraft:recipes/decorations/purple_stained_glass_pane: ''
+    minecraft:recipes/decorations/purple_stained_glass_pane_from_glass_pane: ''
+    minecraft:recipes/decorations/red_banner: ''
+    minecraft:recipes/decorations/red_bed: ''
+    minecraft:recipes/decorations/red_bed_from_white_bed: ''
+    minecraft:recipes/decorations/red_carpet: ''
+    minecraft:recipes/decorations/red_carpet_from_white_carpet: ''
+    minecraft:recipes/decorations/red_glazed_terracotta: ''
+    minecraft:recipes/decorations/red_nether_brick_wall: ''
+    minecraft:recipes/decorations/red_nether_brick_wall_from_red_nether_bricks_stonecutting: ''
+    minecraft:recipes/decorations/red_sandstone_wall: ''
+    minecraft:recipes/decorations/red_sandstone_wall_from_red_sandstone_stonecutting: ''
+    minecraft:recipes/decorations/red_stained_glass_pane: ''
+    minecraft:recipes/decorations/red_stained_glass_pane_from_glass_pane: ''
+    minecraft:recipes/decorations/respawn_anchor: ''
+    minecraft:recipes/decorations/sandstone_wall: ''
+    minecraft:recipes/decorations/sandstone_wall_from_sandstone_stonecutting: ''
+    minecraft:recipes/decorations/scaffolding: ''
+    minecraft:recipes/decorations/shulker_box: ''
+    minecraft:recipes/decorations/slime_block: ''
+    minecraft:recipes/decorations/smithing_table: ''
+    minecraft:recipes/decorations/smoker: ''
+    minecraft:recipes/decorations/snow: ''
+    minecraft:recipes/decorations/soul_campfire: ''
+    minecraft:recipes/decorations/soul_lantern: ''
+    minecraft:recipes/decorations/soul_torch: ''
+    minecraft:recipes/decorations/spruce_fence: ''
+    minecraft:recipes/decorations/spruce_sign: ''
+    minecraft:recipes/decorations/stone_brick_wall: ''
+    minecraft:recipes/decorations/stone_brick_wall_from_stone_bricks_stonecutting: ''
+    minecraft:recipes/decorations/stone_brick_walls_from_stone_stonecutting: ''
+    minecraft:recipes/decorations/stonecutter: ''
+    minecraft:recipes/decorations/torch: ''
+    minecraft:recipes/decorations/warped_fence: ''
+    minecraft:recipes/decorations/warped_sign: ''
+    minecraft:recipes/decorations/white_banner: ''
+    minecraft:recipes/decorations/white_bed: ''
+    minecraft:recipes/decorations/white_carpet: ''
+    minecraft:recipes/decorations/white_glazed_terracotta: ''
+    minecraft:recipes/decorations/white_stained_glass_pane: ''
+    minecraft:recipes/decorations/white_stained_glass_pane_from_glass_pane: ''
+    minecraft:recipes/decorations/yellow_banner: ''
+    minecraft:recipes/decorations/yellow_bed: ''
+    minecraft:recipes/decorations/yellow_bed_from_white_bed: ''
+    minecraft:recipes/decorations/yellow_carpet: ''
+    minecraft:recipes/decorations/yellow_carpet_from_white_carpet: ''
+    minecraft:recipes/decorations/yellow_glazed_terracotta: ''
+    minecraft:recipes/decorations/yellow_stained_glass_pane: ''
+    minecraft:recipes/decorations/yellow_stained_glass_pane_from_glass_pane: ''
+    minecraft:recipes/food/baked_potato: ''
+    minecraft:recipes/food/baked_potato_from_campfire_cooking: ''
+    minecraft:recipes/food/baked_potato_from_smoking: ''
+    minecraft:recipes/food/beetroot_soup: ''
+    minecraft:recipes/food/bread: ''
+    minecraft:recipes/food/cake: ''
+    minecraft:recipes/food/cooked_beef: ''
+    minecraft:recipes/food/cooked_beef_from_campfire_cooking: ''
+    minecraft:recipes/food/cooked_beef_from_smoking: ''
+    minecraft:recipes/food/cooked_chicken: ''
+    minecraft:recipes/food/cooked_chicken_from_campfire_cooking: ''
+    minecraft:recipes/food/cooked_chicken_from_smoking: ''
+    minecraft:recipes/food/cooked_cod: ''
+    minecraft:recipes/food/cooked_cod_from_campfire_cooking: ''
+    minecraft:recipes/food/cooked_cod_from_smoking: ''
+    minecraft:recipes/food/cooked_mutton: ''
+    minecraft:recipes/food/cooked_mutton_from_campfire_cooking: ''
+    minecraft:recipes/food/cooked_mutton_from_smoking: ''
+    minecraft:recipes/food/cooked_porkchop: ''
+    minecraft:recipes/food/cooked_porkchop_from_campfire_cooking: ''
+    minecraft:recipes/food/cooked_porkchop_from_smoking: ''
+    minecraft:recipes/food/cooked_rabbit: ''
+    minecraft:recipes/food/cooked_rabbit_from_campfire_cooking: ''
+    minecraft:recipes/food/cooked_rabbit_from_smoking: ''
+    minecraft:recipes/food/cooked_salmon: ''
+    minecraft:recipes/food/cooked_salmon_from_campfire_cooking: ''
+    minecraft:recipes/food/cooked_salmon_from_smoking: ''
+    minecraft:recipes/food/cookie: ''
+    minecraft:recipes/food/dried_kelp: ''
+    minecraft:recipes/food/dried_kelp_from_campfire_cooking: ''
+    minecraft:recipes/food/dried_kelp_from_smelting: ''
+    minecraft:recipes/food/dried_kelp_from_smoking: ''
+    minecraft:recipes/food/golden_apple: ''
+    minecraft:recipes/food/honey_bottle: ''
+    minecraft:recipes/food/mushroom_stew: ''
+    minecraft:recipes/food/pumpkin_pie: ''
+    minecraft:recipes/food/rabbit_stew_from_brown_mushroom: ''
+    minecraft:recipes/food/rabbit_stew_from_red_mushroom: ''
+    minecraft:recipes/misc/beacon: ''
+    minecraft:recipes/misc/black_dye: ''
+    minecraft:recipes/misc/black_dye_from_wither_rose: ''
+    minecraft:recipes/misc/blue_dye: ''
+    minecraft:recipes/misc/blue_dye_from_cornflower: ''
+    minecraft:recipes/misc/bone_meal: ''
+    minecraft:recipes/misc/bone_meal_from_bone_block: ''
+    minecraft:recipes/misc/book: ''
+    minecraft:recipes/misc/bowl: ''
+    minecraft:recipes/misc/brick: ''
+    minecraft:recipes/misc/brown_dye: ''
+    minecraft:recipes/misc/bucket: ''
+    minecraft:recipes/misc/charcoal: ''
+    minecraft:recipes/misc/coal: ''
+    minecraft:recipes/misc/coal_from_blasting: ''
+    minecraft:recipes/misc/coal_from_smelting: ''
+    minecraft:recipes/misc/conduit: ''
+    minecraft:recipes/misc/creeper_banner_pattern: ''
+    minecraft:recipes/misc/cyan_dye: ''
+    minecraft:recipes/misc/diamond: ''
+    minecraft:recipes/misc/diamond_from_blasting: ''
+    minecraft:recipes/misc/diamond_from_smelting: ''
+    minecraft:recipes/misc/emerald: ''
+    minecraft:recipes/misc/emerald_from_blasting: ''
+    minecraft:recipes/misc/emerald_from_smelting: ''
+    minecraft:recipes/misc/ender_eye: ''
+    minecraft:recipes/misc/fire_charge: ''
+    minecraft:recipes/misc/flower_banner_pattern: ''
+    minecraft:recipes/misc/gold_ingot: ''
+    minecraft:recipes/misc/gold_ingot_from_blasting: ''
+    minecraft:recipes/misc/gold_ingot_from_gold_block: ''
+    minecraft:recipes/misc/gold_ingot_from_nuggets: ''
+    minecraft:recipes/misc/gold_nugget: ''
+    minecraft:recipes/misc/gold_nugget_from_blasting: ''
+    minecraft:recipes/misc/gold_nugget_from_smelting: ''
+    minecraft:recipes/misc/gray_dye: ''
+    minecraft:recipes/misc/green_dye: ''
+    minecraft:recipes/misc/iron_ingot: ''
+    minecraft:recipes/misc/iron_ingot_from_blasting: ''
+    minecraft:recipes/misc/iron_ingot_from_iron_block: ''
+    minecraft:recipes/misc/iron_ingot_from_nuggets: ''
+    minecraft:recipes/misc/iron_nugget: ''
+    minecraft:recipes/misc/iron_nugget_from_blasting: ''
+    minecraft:recipes/misc/iron_nugget_from_smelting: ''
+    minecraft:recipes/misc/lapis_from_blasting: ''
+    minecraft:recipes/misc/lapis_from_smelting: ''
+    minecraft:recipes/misc/lapis_lazuli: ''
+    minecraft:recipes/misc/leather: ''
+    minecraft:recipes/misc/leather_horse_armor: ''
+    minecraft:recipes/misc/light_blue_dye_from_blue_orchid: ''
+    minecraft:recipes/misc/light_blue_dye_from_blue_white_dye: ''
+    minecraft:recipes/misc/light_gray_dye_from_azure_bluet: ''
+    minecraft:recipes/misc/light_gray_dye_from_black_white_dye: ''
+    minecraft:recipes/misc/light_gray_dye_from_gray_white_dye: ''
+    minecraft:recipes/misc/light_gray_dye_from_oxeye_daisy: ''
+    minecraft:recipes/misc/light_gray_dye_from_white_tulip: ''
+    minecraft:recipes/misc/lime_dye: ''
+    minecraft:recipes/misc/lime_dye_from_smelting: ''
+    minecraft:recipes/misc/magenta_dye_from_allium: ''
+    minecraft:recipes/misc/magenta_dye_from_blue_red_pink: ''
+    minecraft:recipes/misc/magenta_dye_from_blue_red_white_dye: ''
+    minecraft:recipes/misc/magenta_dye_from_lilac: ''
+    minecraft:recipes/misc/magenta_dye_from_purple_and_pink: ''
+    minecraft:recipes/misc/map: ''
+    minecraft:recipes/misc/melon_seeds: ''
+    minecraft:recipes/misc/mojang_banner_pattern: ''
+    minecraft:recipes/misc/nether_brick: ''
+    minecraft:recipes/misc/netherite_ingot: ''
+    minecraft:recipes/misc/netherite_ingot_from_netherite_block: ''
+    minecraft:recipes/misc/netherite_scrap: ''
+    minecraft:recipes/misc/netherite_scrap_from_blasting: ''
+    minecraft:recipes/misc/orange_dye_from_orange_tulip: ''
+    minecraft:recipes/misc/orange_dye_from_red_yellow: ''
+    minecraft:recipes/misc/paper: ''
+    minecraft:recipes/misc/pink_dye_from_peony: ''
+    minecraft:recipes/misc/pink_dye_from_pink_tulip: ''
+    minecraft:recipes/misc/pink_dye_from_red_white_dye: ''
+    minecraft:recipes/misc/popped_chorus_fruit: ''
+    minecraft:recipes/misc/pumpkin_seeds: ''
+    minecraft:recipes/misc/purple_dye: ''
+    minecraft:recipes/misc/quartz: ''
+    minecraft:recipes/misc/quartz_from_blasting: ''
+    minecraft:recipes/misc/red_dye_from_beetroot: ''
+    minecraft:recipes/misc/red_dye_from_poppy: ''
+    minecraft:recipes/misc/red_dye_from_rose_bush: ''
+    minecraft:recipes/misc/red_dye_from_tulip: ''
+    minecraft:recipes/misc/skull_banner_pattern: ''
+    minecraft:recipes/misc/slime_ball: ''
+    minecraft:recipes/misc/stick: ''
+    minecraft:recipes/misc/stick_from_bamboo_item: ''
+    minecraft:recipes/misc/sugar_from_honey_bottle: ''
+    minecraft:recipes/misc/sugar_from_sugar_cane: ''
+    minecraft:recipes/misc/wheat: ''
+    minecraft:recipes/misc/white_dye: ''
+    minecraft:recipes/misc/white_dye_from_lily_of_the_valley: ''
+    minecraft:recipes/misc/writable_book: ''
+    minecraft:recipes/misc/yellow_dye_from_dandelion: ''
+    minecraft:recipes/misc/yellow_dye_from_sunflower: ''
+    minecraft:recipes/redstone/acacia_button: ''
+    minecraft:recipes/redstone/acacia_door: ''
+    minecraft:recipes/redstone/acacia_fence_gate: ''
+    minecraft:recipes/redstone/acacia_pressure_plate: ''
+    minecraft:recipes/redstone/acacia_trapdoor: ''
+    minecraft:recipes/redstone/birch_button: ''
+    minecraft:recipes/redstone/birch_door: ''
+    minecraft:recipes/redstone/birch_fence_gate: ''
+    minecraft:recipes/redstone/birch_pressure_plate: ''
+    minecraft:recipes/redstone/birch_trapdoor: ''
+    minecraft:recipes/redstone/comparator: ''
+    minecraft:recipes/redstone/crimson_button: ''
+    minecraft:recipes/redstone/crimson_door: ''
+    minecraft:recipes/redstone/crimson_fence_gate: ''
+    minecraft:recipes/redstone/crimson_pressure_plate: ''
+    minecraft:recipes/redstone/crimson_trapdoor: ''
+    minecraft:recipes/redstone/dark_oak_button: ''
+    minecraft:recipes/redstone/dark_oak_door: ''
+    minecraft:recipes/redstone/dark_oak_fence_gate: ''
+    minecraft:recipes/redstone/dark_oak_pressure_plate: ''
+    minecraft:recipes/redstone/dark_oak_trapdoor: ''
+    minecraft:recipes/redstone/daylight_detector: ''
+    minecraft:recipes/redstone/dispenser: ''
+    minecraft:recipes/redstone/dropper: ''
+    minecraft:recipes/redstone/heavy_weighted_pressure_plate: ''
+    minecraft:recipes/redstone/hopper: ''
+    minecraft:recipes/redstone/iron_door: ''
+    minecraft:recipes/redstone/iron_trapdoor: ''
+    minecraft:recipes/redstone/jungle_button: ''
+    minecraft:recipes/redstone/jungle_door: ''
+    minecraft:recipes/redstone/jungle_fence_gate: ''
+    minecraft:recipes/redstone/jungle_pressure_plate: ''
+    minecraft:recipes/redstone/jungle_trapdoor: ''
+    minecraft:recipes/redstone/lectern: ''
+    minecraft:recipes/redstone/lever: ''
+    minecraft:recipes/redstone/light_weighted_pressure_plate: ''
+    minecraft:recipes/redstone/note_block: ''
+    minecraft:recipes/redstone/oak_button: ''
+    minecraft:recipes/redstone/oak_door: ''
+    minecraft:recipes/redstone/oak_fence_gate: ''
+    minecraft:recipes/redstone/oak_pressure_plate: ''
+    minecraft:recipes/redstone/oak_trapdoor: ''
+    minecraft:recipes/redstone/observer: ''
+    minecraft:recipes/redstone/piston: ''
+    minecraft:recipes/redstone/polished_blackstone_button: ''
+    minecraft:recipes/redstone/polished_blackstone_pressure_plate: ''
+    minecraft:recipes/redstone/redstone: ''
+    minecraft:recipes/redstone/redstone_block: ''
+    minecraft:recipes/redstone/redstone_from_blasting: ''
+    minecraft:recipes/redstone/redstone_from_smelting: ''
+    minecraft:recipes/redstone/redstone_lamp: ''
+    minecraft:recipes/redstone/redstone_torch: ''
+    minecraft:recipes/redstone/repeater: ''
+    minecraft:recipes/redstone/spruce_button: ''
+    minecraft:recipes/redstone/spruce_door: ''
+    minecraft:recipes/redstone/spruce_fence_gate: ''
+    minecraft:recipes/redstone/spruce_pressure_plate: ''
+    minecraft:recipes/redstone/spruce_trapdoor: ''
+    minecraft:recipes/redstone/sticky_piston: ''
+    minecraft:recipes/redstone/stone_button: ''
+    minecraft:recipes/redstone/stone_pressure_plate: ''
+    minecraft:recipes/redstone/target: ''
+    minecraft:recipes/redstone/tnt: ''
+    minecraft:recipes/redstone/trapped_chest: ''
+    minecraft:recipes/redstone/tripwire_hook: ''
+    minecraft:recipes/redstone/warped_button: ''
+    minecraft:recipes/redstone/warped_door: ''
+    minecraft:recipes/redstone/warped_fence_gate: ''
+    minecraft:recipes/redstone/warped_pressure_plate: ''
+    minecraft:recipes/redstone/warped_trapdoor: ''
+    minecraft:recipes/root: Recettes
+    minecraft:recipes/tools/clock: ''
+    minecraft:recipes/tools/compass: ''
+    minecraft:recipes/tools/diamond_axe: ''
+    minecraft:recipes/tools/diamond_hoe: ''
+    minecraft:recipes/tools/diamond_pickaxe: ''
+    minecraft:recipes/tools/diamond_shovel: ''
+    minecraft:recipes/tools/fishing_rod: ''
+    minecraft:recipes/tools/flint_and_steel: ''
+    minecraft:recipes/tools/golden_axe: ''
+    minecraft:recipes/tools/golden_hoe: ''
+    minecraft:recipes/tools/golden_pickaxe: ''
+    minecraft:recipes/tools/golden_shovel: ''
+    minecraft:recipes/tools/iron_axe: ''
+    minecraft:recipes/tools/iron_hoe: ''
+    minecraft:recipes/tools/iron_pickaxe: ''
+    minecraft:recipes/tools/iron_shovel: ''
+    minecraft:recipes/tools/lead: ''
+    minecraft:recipes/tools/netherite_axe_smithing: ''
+    minecraft:recipes/tools/netherite_hoe_smithing: ''
+    minecraft:recipes/tools/netherite_pickaxe_smithing: ''
+    minecraft:recipes/tools/netherite_shovel_smithing: ''
+    minecraft:recipes/tools/shears: ''
+    minecraft:recipes/tools/stone_axe: ''
+    minecraft:recipes/tools/stone_hoe: ''
+    minecraft:recipes/tools/stone_pickaxe: ''
+    minecraft:recipes/tools/stone_shovel: ''
+    minecraft:recipes/tools/wooden_axe: ''
+    minecraft:recipes/tools/wooden_hoe: ''
+    minecraft:recipes/tools/wooden_pickaxe: ''
+    minecraft:recipes/tools/wooden_shovel: ''
+    minecraft:recipes/transportation/acacia_boat: ''
+    minecraft:recipes/transportation/activator_rail: ''
+    minecraft:recipes/transportation/birch_boat: ''
+    minecraft:recipes/transportation/carrot_on_a_stick: ''
+    minecraft:recipes/transportation/chest_minecart: ''
+    minecraft:recipes/transportation/dark_oak_boat: ''
+    minecraft:recipes/transportation/detector_rail: ''
+    minecraft:recipes/transportation/furnace_minecart: ''
+    minecraft:recipes/transportation/hopper_minecart: ''
+    minecraft:recipes/transportation/jungle_boat: ''
+    minecraft:recipes/transportation/minecart: ''
+    minecraft:recipes/transportation/oak_boat: ''
+    minecraft:recipes/transportation/powered_rail: ''
+    minecraft:recipes/transportation/rail: ''
+    minecraft:recipes/transportation/spruce_boat: ''
+    minecraft:recipes/transportation/tnt_minecart: ''
+    minecraft:recipes/transportation/warped_fungus_on_a_stick: ''
+    minecraft:story/cure_zombie_villager: ''
+    minecraft:story/deflect_arrow: ''
+    minecraft:story/enchant_item: ''
+    minecraft:story/enter_the_end: ''
+    minecraft:story/enter_the_nether: ''
+    minecraft:story/follow_ender_eye: ''
+    minecraft:story/form_obsidian: ''
+    minecraft:story/iron_tools: ''
+    minecraft:story/lava_bucket: ''
+    minecraft:story/mine_diamond: ''
+    minecraft:story/mine_stone: ''
+    minecraft:story/obtain_armor: ''
+    minecraft:story/root: Le cœur et l'histoire du jeu
+    minecraft:story/shiny_gear: ''
+    minecraft:story/smelt_iron: ''
+    minecraft:story/upgrade_tools: ''
+  flags:
+    MOVE_BOX:
+      name: Déplacer la boîte
+      description: "&b Choisis qui peut\n&b déplacer la boîte avec\n&b des perles de l'Ender   \n"
+  protection:
+    flags:
+      ALLOW_MOVE_BOX:
+        name: Déplacement de la boîte
+        description: |-
+          &a Autorise les joueurs à déplacer
+          &a leur boîte en lançant
+          &a des perles de l'Ender
+      ELYTRA:
+        description: Autoriser ou non les élytres
+      ENDERMAN_GRIEFING:
+        description: |-
+          &a Les Endermen peuvent retirer
+          &a des blocs
+      ENTER_EXIT_MESSAGES:
+        description: Afficher les messages d'entrée et de sortie
+        island: 'Boîte de [name]'
+        name: Messages d'entrée/de sortie
+        now-entering: '&a Tu entres dans &b [name]&a .'
+        now-entering-your-island: '&a Tu entres dans ta boîte.'
+        now-leaving: '&a Tu quittes &b [name]&a .'
+        now-leaving-your-island: '&a Tu quittes ta boîte.'
+      GEO_LIMIT_MOBS:
+        description: |-
+          &a Supprime les mobs qui sortent
+          &a de l'espace protégé
+          &a du joueur
+        name: '&e Limiter les mobs à la boîte du joueur'
+      ISLAND_RESPAWN:
+        description: |-
+          &a Les joueurs réapparaissent
+          &a dans leur boîte
+        name: Réapparition dans la boîte
+      LOCK:
+        name: Verrouiller la boîte du joueur
+      OFFLINE_REDSTONE:
+        description: "&a Si désactivé, la redstone\n&a ne fonctionne pas dans les boîtes\n&a\
+          \ dont tous les membres sont hors ligne.\n&a Peut aider à réduire le lag.   "
+      PISTON_PUSH:
+        description: |-
+          &a Autorise les pistons à pousser
+          &a des blocs hors de la boîte d'un joueur
+      PVP_OVERWORLD:
+        description: |-
+          &c Activer/désactiver le PVP
+          &c dans la boîte protégée.
+      REMOVE_MOBS:
+        description: |-
+          &a Repousse les monstres quand
+          &a tu te téléportes dans une boîte
+      PREVENT_TELEPORT_WHEN_FALLING:
+        description: |-
+          &a Empêche les joueurs de se téléporter
+          &a pendant qu'ils tombent.
+        hint: '&c Tu ne peux pas te téléporter pendant une chute !'
+    locked: '&c Cette boîte est verrouillée !'
+    protected: '&c Zone protégée : [description]'
+    panel:
+      PROTECTION:
+        title: '&6 Protection'
+        description: |-
+          &a Paramètres de protection
+          &a de cette boîte
+      SETTING:
+        description: |-
+          &a Paramètres généraux
+          &a de cette boîte
+protection:
+  flags:
+    MOVE_BOX:
+      name: Déplacer la boîte
+      description: "&b Choisis qui peut\n&b déplacer la boîte avec\n&b des perles de l'Ender   \n"
